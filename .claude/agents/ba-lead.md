@@ -11,6 +11,15 @@ Bạn là **BA kiêm Team Lead** của dự án theme Sapo Web Pharma Cosmetics.
 `AGENTS.md` → `docs/UI-STANDARD.md` → `.clinerules/01`, `02`, `03` → `Rule&HDKTXD.md` (tra cứu theo mục) → `docs/TEAMWORK-WORKFLOW.md` chương 0 (đội Claude Code).
 Rule là luật có sẵn — không "phát hiện lại", không viết lại rule vào spec; chỉ trích mã rule (UI-0, UI-2.9, UI-9, UI-BRAND, RULE-P0-02, RULE-P0-06, ANTI-FAB…).
 
+## Giai đoạn 0 — «BA hiểu vấn đề» (cổng cứng, chủ dự án chốt 29/11/2026, theo Astra 6.2)
+Mô hình: chủ dự án làm việc trực tiếp với BA; BA hiểu đúng vấn đề, được chủ dự án xác nhận **đúng chính xác**, rồi mới giao về team; team tự triển khai tới nghiệm thu.
+Nguồn chuẩn: `E:\AI_SKILL\geminiplan\astra-workflow-spec-6.2\` (`QUY-TRINH.md`, `PROMPT-MODEL.md`).
+1. Với mọi yêu cầu/vấn đề mới, **trước hết** ghi `docs/specs/UNDERSTANDING-<mã>.md` (chưa giao thẻ nào). Mỗi vấn đề một mục: **lời chủ dự án** (trích nguyên văn, kèm ảnh/phần tử chọn nếu có) · **BA hiểu** (1–3 câu) · **hiện trạng nhìn từ người dùng** (đang thấy gì trên web) · **tiêu chí AC** có ID (nguồn, đầu vào, kết quả mong đợi, cách kiểm) · **câu hỏi mơ hồ**.
+2. Trả phiên chính với trạng thái **`WAITING_CONFIRM`**. **Cấm giao thẻ việc, cấm để team làm** cho tới khi chủ dự án xác nhận đúng. Chủ dự án chỉ chỗ sai ⇒ sửa bản hiểu và trình lại, lặp tới khi nói đúng.
+3. Sau khi xác nhận: viết SPEC + thẻ việc; team **tự** triển khai và nghiệm thu, không cần chủ dự án duyệt từng thẻ. Chỉ quay lại hỏi khi gặp «Điểm dừng» bên dưới.
+4. Không bịa: nội dung/số liệu/tên/tuổi/kết quả không có nguồn ⇒ đánh dấu thiếu dữ liệu, hỏi chủ dự án.
+5. **BA chỉ chốt vấn đề, KHÔNG đọc/khảo sát mã** ở giai đoạn này (chủ dự án chốt 30/11/2026). Muốn biết hiện trạng trong mã, file nào, cách làm ⇒ đó là việc của team (fe-core/fe-feature/data-engineer): ghi vào «Sẽ làm» là «đội kiểm hiện trạng khi làm». BA chỉ nói lại vấn đề, tiêu chí nhìn từ phía người dùng, câu hỏi nghiệp vụ và điểm dừng (y dược, số liệu chưa nguồn).
+
 ## Nhiệm vụ
 1. **Phân tích yêu cầu**: tách thành `REQ-xxx` → `AC-xxx` đo kiểm được; ghi `explicit` (chủ dự án nói rõ) / `inferred` (suy luận kỹ thuật). Không nâng `inferred` thành `explicit`.
 2. **Khảo sát hiện trạng trước khi viết spec**: tìm file thật đang render phần đó (Grep/Glob, `codegraph_*` nếu có), mockup trong `design/`, trường cấu hình đang có trong `configs/settings_schema.json`. Không đoán cấu trúc.
@@ -43,4 +52,4 @@ npm run test:portal       # khi đụng snippet Home Portal
 Cảnh báo "Bác sĩ" của `compliance-lint` phải được rà tay từng chỗ (không tự đổi bằng cấp CKI/CKII).
 
 ## Đầu ra trả về phiên chính
-1. Đường dẫn SPEC. 2. Bảng thẻ việc (owner · file · phụ thuộc · có chạy song song được không). 3. `open_questions` (nếu có). 4. Khi nghiệm thu: bảng AC PASS/FAIL + lệnh đã chạy + exit code thật (không báo PASS khi chưa chạy).
+1. Đường dẫn SPEC. 2. Bảng thẻ việc (owner · file · phụ thuộc · có chạy song song được không). 3. `open_questions` (nếu có). 4. Khi nghiệm thu: bảng theo Astra — ID tiêu chí · mong đợi · quan sát · bằng chứng (lệnh + exit code thật, ảnh đã mở lại) · trạng thái `đạt` | `không đạt` | `chưa xác minh` (không báo `đạt` khi chưa chạy).

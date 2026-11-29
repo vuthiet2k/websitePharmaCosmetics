@@ -36,5 +36,13 @@ git status --porcelain         # chỉ file trong phạm vi
 ```
 Có thay đổi hiển thị ⇒ xem thật trên preview ở 1440px và 390px (không rò `{{`/`{%`, không ảnh vỡ, không lỗi console), hoặc `npm run audit:ui`.
 
+## Chuẩn Astra 6.2 — bắt buộc khi triển khai (chủ dự án chốt 29/11/2026)
+Nguồn chuẩn: `E:\AI_SKILL\geminiplan\astra-workflow-spec-6.2\` (`QUY-TRINH.md`, `PROMPT-MODEL.md`, `VAN-HANH-MOT-AGENT.md`).
+- Chỉ làm theo **tiêu chí có ID đã được chủ dự án xác nhận** (BA đã trình «Bản hiểu vấn đề» và chủ dự án nói đúng). Không có tiêu chí ⇒ không làm, báo `ba-lead`.
+- **Không bịa đặt**: không tự thêm nội dung, số liệu, tên, tuổi, kết quả, nhãn hay hành vi mà yêu cầu/nguồn dữ liệu không có. Phân biệt rõ «đã đọc» với «giả định». Mơ hồ ⇒ ghi câu hỏi trả `ba-lead`, không đoán.
+- Trước khi sửa: ghi baseline (kết quả kiểm trên đường liên quan). Làm từng bước nhỏ, xem diff sau mỗi bước.
+- Lỗi cùng kiểu lặp qua **2 lượt** ⇒ dừng sửa, đọc lại nguồn và phân rã lại.
+- Báo cáo cuối theo **bảng**: ID tiêu chí · kết quả mong đợi · kết quả quan sát · bằng chứng (lệnh/exit code/ảnh đã mở lại) · trạng thái `đạt` | `không đạt` | `chưa xác minh`. Chỉ nói «xong» khi mọi tiêu chí bắt buộc `đạt` trên đúng bản bàn giao. Chưa chạy được ⇒ `chưa xác minh`, không viết «đạt».
+
 ## Báo cáo trả về
 Thẻ việc · file đã sửa · AC đạt kèm bằng chứng (lệnh + exit code, ảnh/đo đạc) · RFC gửi fe-core/data-engineer · rủi ro còn lại. Không báo "xong" khi chưa chạy kiểm tra hoặc kiểm tra FAIL.

@@ -34,6 +34,33 @@ không chung file, tuần tự khi phụ thuộc → review chéo 2 FE → `ba-l
 phiên chính kiểm lại diff và báo chủ dự án. Đổi schema/settings, đổi bố cục chưa có mockup, nội dung y dược/số liệu
 chưa có nguồn ⇒ luôn hỏi chủ dự án trước.
 
+### 0.1. Mô hình làm việc chủ dự án ↔ BA ↔ team (chốt 29/11/2026, theo chuẩn Astra 6.2)
+
+Nguồn chuẩn: bộ `E:\AI_SKILL\geminiplan\astra-workflow-spec-6.2\` (`QUY-TRINH.md`, `PROMPT-MODEL.md`, `VAN-HANH-MOT-AGENT.md`). Chương này thay luồng ở đầu chương 0 khi có mâu thuẫn.
+
+1. Chủ dự án đưa thông tin/vấn đề cho **BA** (`ba-lead`) — BA là người duy nhất tiếp nhận.
+2. BA viết **«BA hiểu vấn đề»** (`docs/specs/UNDERSTANDING-<mã>.md`): lời chủ dự án (trích nguyên văn) · BA hiểu · hiện trạng nhìn từ người dùng · tiêu chí AC có ID · câu hỏi mơ hồ. **BA không đọc mã** (chủ dự án chốt 30/11/2026): khảo sát mã và cách làm là việc của team sau khi chủ dự án xác nhận. Trạng thái `WAITING_CONFIRM`.
+3. Chủ dự án xác nhận **đúng chính xác** (hoặc chỉ chỗ sai ⇒ BA sửa, trình lại). **Chưa xác nhận thì team chưa được làm.**
+4. Sau xác nhận, team **tự triển khai**: SPEC + thẻ việc → thực thi từng bước → review độc lập → nghiệm thu. Chỉ hỏi lại chủ dự án ở «Điểm dừng» của `ba-lead` (schema, bố cục chưa có mockup, nội dung y dược/số liệu chưa nguồn, merge nhánh, deploy `--prod`).
+5. Báo chủ dự án bằng **bảng**: ID tiêu chí · mong đợi · quan sát · bằng chứng · `đạt` | `không đạt` | `chưa xác minh`. Push chỉ khi chủ dự án gọi tên nhánh (GIT-1).
+
+```mermaid
+flowchart TD
+  A[Chủ dự án: vấn đề, thông tin] --> B[BA: BA hiểu vấn đề<br/>UNDERSTANDING-mã.md]
+  B --> C{Chủ dự án xác nhận<br/>đúng chính xác?}
+  C -- chưa đúng --> B
+  C -- đúng --> D[BA: SPEC + thẻ việc có tiêu chí ID, baseline]
+  D --> E[Team tự triển khai<br/>fe-core / fe-feature / data-engineer]
+  E --> F[Review độc lập]
+  F -- có lỗi --> E
+  F --> G[BA nghiệm thu từng tiêu chí]
+  G -- không đạt --> E
+  G -- đạt --> H[Báo chủ dự án bằng bảng<br/>đạt / không đạt / chưa xác minh]
+  H --> I[Push khi chủ dự án gọi tên nhánh]
+```
+
+Quy tắc thêm: lỗi cùng kiểu lặp 2 lượt ⇒ quay về đọc nguồn, phân rã lại; **không bịa đặt** nội dung/số liệu/tên/tuổi/kết quả không có nguồn; mọi thay đổi giao diện phải kiểm ở 1440px và 390px, chưa kiểm thì ghi `chưa xác minh`.
+
 ---
 
 ## MỤC LỤC TỔNG QUAN
