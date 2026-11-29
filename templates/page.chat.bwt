@@ -31,20 +31,23 @@
 <script src="{{ 'skin-scoring-engine.js' | asset_url }}" defer></script>
 <script src="{{ 'skin-routine-matcher.js' | asset_url }}" defer></script>
 
-<div id="pc-chat" class="relative flex h-[100dvh] flex-col overflow-hidden bg-white text-ink" data-api="{{ pc_api | escape }}" data-min-light="{{ settings.ai_skin_scan_min_light | default: '80' | escape }}" data-model-url="{{ settings.ai_skin_scan_onnx_model_url | default: '' | escape }}" data-model-sha="{{ settings.ai_skin_scan_onnx_model_sha256 | default: '' | escape }}" data-deid="{{ settings.ai_skin_scan_deid_enable | default: true }}" data-phone="{{ pc_phone | escape }}" data-zalo="{{ pc_zalo | escape }}">
+<div id="pc-chat" class="relative flex h-[100dvh] flex-col overflow-hidden bg-white text-ink" data-api="{{ pc_api | escape }}" data-min-light="{{ settings.ai_skin_scan_min_light | default: '80' | escape }}" data-model-url="{{ settings.ai_skin_scan_onnx_model_url | default: '' | escape }}" data-model-sha="{{ settings.ai_skin_scan_onnx_model_sha256 | default: '' | escape }}" data-deid="{{ settings.ai_skin_scan_deid_enable | default: true }}" data-phone="{{ pc_phone | escape }}" data-zalo="{{ pc_zalo | escape }}" data-timeout-msg="{{ settings.ai_chat_timeout_msg | default: 'Dạ em đang phản hồi chậm hơn bình thường. Bạn bấm «Thử lại» hoặc liên hệ trực tiếp với cửa hàng giúp em nhé ạ:' | escape }}" data-retry-label="{{ settings.ai_chat_retry_label | default: 'Thử lại' | escape }}">
 	<header class="flex shrink-0 items-center gap-3 bg-primary px-4 py-3 text-white">
 		<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'comment-dots', size: 20 %}</i></span>
 		<div class="min-w-0 flex-1">
 			<h1 class="m-0 truncate text-sm font-bold">{{ pc_title | escape }}</h1>
 			<p class="m-0 truncate text-xs opacity-90">{{ settings.ai_chat_sub | default: 'Hỏi đáp · Soi da AI · Quiz' | escape }}</p>
 		</div>
+		{%- comment -%} 30/11/2026 (CH-05): nút «Cuộc trò chuyện mới» — xoá lịch sử sessionStorage, quay về lời chào + chip. {%- endcomment -%}
+		{%- assign pc_new_label = settings.ai_chat_new_label | default: 'Cuộc trò chuyện mới' -%}
+		<button type="button" class="flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-white" data-chat-new aria-label="{{ pc_new_label | escape }}" title="{{ pc_new_label | escape }}"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'refresh-cw', size: 20 %}</i></button>
 		<button type="button" class="[display:none] min-h-[44px] min-w-[44px] items-center justify-center rounded-full border-0 bg-transparent p-0 text-white data-[show=true]:flex" data-chat-close aria-label="Đóng khung chat"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'x', size: 20 %}</i></button>
 	</header>
 
 	<div class="flex flex-1 flex-col gap-2 overflow-y-auto bg-surface-soft p-3" data-chat-log role="log" aria-live="polite">
 		<p class="px-2 pb-1 text-center text-xs text-ink-muted">{{ settings.ai_chat_note | default: 'Gợi ý tự động, chỉ mang tính tham khảo — không thay thế tư vấn trực tiếp từ Chuyên gia.' | escape }}</p>
 		<div class="max-w-[88%] self-start whitespace-pre-line break-words rounded-2xl border border-line bg-white px-3 py-2 text-sm text-ink">{{ settings.ai_chat_welcome | default: 'Dạ chào bạn, em là chatbot Pharma Cosmetics ạ. Em giúp bạn tra cứu sản phẩm, bài viết, thông tin cửa hàng và hướng dẫn soi da bằng ảnh. Bạn cần em hỗ trợ gì ạ?' | escape }}</div>
-		{%- assign pc_chat_chips = settings.ai_chat_chips | default: 'Bạn có thể làm gì?;Soi da bằng ảnh;Làm quiz loại da;Địa chỉ và giờ mở cửa;Đặt lịch với chuyên gia' | split: ';' -%}
+		{%- assign pc_chat_chips = settings.ai_chat_chips | default: 'Da dầu mụn dùng gì?;Tìm kem chống nắng;Quy trình phục hồi da;Soi da bằng ảnh' | split: ';' -%}
 		{%- if pc_chat_chips.size > 0 -%}
 		<div class="flex flex-wrap gap-2" data-chat-chips>
 			{%- for _c in pc_chat_chips limit: 5 -%}{%- assign _chip = _c | strip -%}{%- if _chip != '' -%}
@@ -136,6 +139,11 @@ document.addEventListener('DOMContentLoaded', function () {
   var photos = [];      // { canvas, thumb, landmarks } theo thứ tự chính diện → má trái → má phải
   var history = [];     // tin gửi API (tối đa 6 tin gần nhất)
   var busy = false, stream = null, facing = 'user';
+  // 30/11/2026 (CH-01/02/04): timeout 12 s, nút Thử lại, lịch sử sessionStorage (chỉ chữ, không ảnh).
+  var TIMEOUT_MS = 12000, STORE_KEY = 'pc_chat_v1', MAX_ENTRIES = 60; // 60 bong bóng = 30 lượt hỏi-đáp
+  var TIMEOUT_MSG = root.dataset.timeoutMsg || '', RETRY_LABEL = root.dataset.retryLabel || '';
+  var entries = [];     // bong bóng chữ để dựng lại sau F5: { r: 'u'|'b', t: chữ, c: 1 nếu kèm nút liên hệ }
+  var gen = 0, currentCtl = null, lastRetry = null;
 
   var BOT = 'max-w-[88%] self-start break-words rounded-2xl border border-line bg-white px-3 py-2 text-sm text-ink';
   var USER = 'max-w-[88%] self-end whitespace-pre-line break-words rounded-2xl bg-primary px-3 py-2 text-sm text-white';
@@ -230,38 +238,100 @@ document.addEventListener('DOMContentLoaded', function () {
     scrollEnd();
     return el;
   }
-  function errorBubble(text) {
+  // Bong bóng lỗi: chữ + nút «Thử lại» (gửi lại đúng câu cuối, không thêm bong bóng khách) + Gọi/Zalo.
+  function errorBubble(text, retryText) {
     var el = bubble(BOT);
     el.appendChild(document.createTextNode(text));
+    if (retryText && RETRY_LABEL) {
+      var wrap = document.createElement('div');
+      wrap.className = 'mt-2 flex';
+      var rb = document.createElement('button');
+      rb.type = 'button';
+      rb.className = 'inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-solid border-primary bg-white px-4 text-sm font-bold text-primary-deep hover:bg-brand-tint disabled:cursor-default disabled:opacity-50';
+      rb.setAttribute('data-chat-retry', '');
+      rb.textContent = RETRY_LABEL;
+      rb.addEventListener('click', function () {
+        if (busy || rb.disabled) return;
+        rb.disabled = true;
+        busy = true; refreshSend();
+        ask(retryText, false).then(function () { busy = false; refreshSend(); scrollEnd(); });
+      });
+      wrap.appendChild(rb); el.appendChild(wrap);
+      lastRetry = rb;
+    }
     return addContact(el);
+  }
+
+  // ---------- Lịch sử sessionStorage (chỉ chữ; storage bị chặn thì bỏ qua, chat vẫn chạy) ----------
+  function saveStore() {
+    try {
+      var raw = JSON.stringify({ v: 1, h: history.slice(-MAX_ENTRIES), e: entries.slice(-MAX_ENTRIES) });
+      if (raw.indexOf('data:image') !== -1) return; // tuyệt đối không lưu ảnh/dataURL
+      window.sessionStorage.setItem(STORE_KEY, raw);
+    } catch (err) {}
+  }
+  function clearStore() { try { window.sessionStorage.removeItem(STORE_KEY); } catch (err) {} }
+  function restoreStore() {
+    var data = null;
+    try { data = JSON.parse(window.sessionStorage.getItem(STORE_KEY) || 'null'); } catch (err) { data = null; }
+    if (!data || data.v !== 1 || !Array.isArray(data.e) || !data.e.length) return false;
+    data.e.slice(-MAX_ENTRIES).forEach(function (it) {
+      if (!it || typeof it.t !== 'string' || (it.r !== 'u' && it.r !== 'b')) return;
+      var t = it.t.slice(0, 2000);
+      entries.push({ r: it.r, t: t, c: it.c ? 1 : 0 });
+      if (it.r === 'u') { bubble(USER).textContent = t; } // textContent: chữ thô, không phân tích HTML
+      else { var el = bubble(BOT); renderReply(el, t); if (it.c) addContact(el); }
+    });
+    (Array.isArray(data.h) ? data.h : []).slice(-MAX_ENTRIES).forEach(function (m) {
+      if (m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string') history.push({ role: m.role, content: m.content.slice(0, 2000) });
+    });
+    return entries.length > 0;
   }
 
   // ---------- 1) Chat AI (chỉ gửi chữ khách gõ) ----------
   function ask(text, withBubble) {
+    if (lastRetry) { lastRetry.disabled = true; lastRetry = null; } // câu mới thì nút Thử lại cũ hết hiệu lực
     if (withBubble !== false) bubble(USER).textContent = text;
     history.push({ role: 'user', content: text });
+    var myGen = gen;
     if (!apiOk) {
       history.pop();
-      errorBubble('Chat tra cứu chưa kết nối được máy chủ. Bạn vẫn có thể gửi ảnh để soi da, hoặc liên hệ trực tiếp với cửa hàng giúp em nhé ạ.');
+      errorBubble('Chat tra cứu chưa kết nối được máy chủ. Bạn vẫn có thể gửi ảnh để soi da, hoặc liên hệ trực tiếp với cửa hàng giúp em nhé ạ.', text);
       return Promise.resolve();
     }
     var wait = typing();
-    return fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-6) }) })
+    // CH-01: hủy request sau 12 s (AbortController) ⇒ gỡ 3 chấm + câu báo chậm + Thử lại
+    var ctl = window.AbortController ? new AbortController() : null, timedOut = false, timer = null;
+    currentCtl = ctl;
+    if (ctl) timer = setTimeout(function () { timedOut = true; ctl.abort(); }, TIMEOUT_MS);
+    var opts = { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: history.slice(-6) }) };
+    if (ctl) opts.signal = ctl.signal;
+    return fetch(ENDPOINT, opts)
       .then(function (res) { return res.json().catch(function () { return {}; }).then(function (data) { return { ok: res.ok, status: res.status, data: data }; }); })
       .then(function (r) {
+        clearTimeout(timer);
+        if (myGen !== gen) return; // khách đã bấm «Cuộc trò chuyện mới» trong lúc chờ
         wait.remove();
+        if (timedOut) { history.pop(); errorBubble(TIMEOUT_MSG, text); return; }
         if (r.ok && r.data && r.data.reply) {
-          var el = bubble(BOT);
+          var el = bubble(BOT), reply = String(r.data.reply).slice(0, 2000);
           renderReply(el, r.data.reply);
           if (r.data.needs_contact) addContact(el);
-          history.push({ role: 'assistant', content: String(r.data.reply).slice(0, 2000) });
+          history.push({ role: 'assistant', content: reply });
+          entries.push({ r: 'u', t: text, c: 0 }); entries.push({ r: 'b', t: reply, c: r.data.needs_contact ? 1 : 0 });
+          saveStore();
         } else {
-          errorBubble(r.status === 429 ? 'Bạn gửi hơi nhanh, vui lòng đợi ít phút rồi hỏi lại nhé ạ. Cần gấp bạn liên hệ trực tiếp giúp em:'
-            : ((r.data && typeof r.data.detail === 'string' && r.data.detail) || 'Hệ thống đang bận. Bạn thử lại sau hoặc liên hệ trực tiếp với cửa hàng giúp em nhé ạ:'));
           history.pop();
+          errorBubble(r.status === 429 ? 'Bạn gửi hơi nhanh, vui lòng đợi ít phút rồi hỏi lại nhé ạ. Cần gấp bạn liên hệ trực tiếp giúp em:'
+            : ((r.data && typeof r.data.detail === 'string' && r.data.detail) || 'Hệ thống đang bận. Bạn thử lại sau hoặc liên hệ trực tiếp với cửa hàng giúp em nhé ạ:'), text);
         }
       })
-      .catch(function () { wait.remove(); errorBubble('Em chưa kết nối được. Bạn kiểm tra mạng, hoặc liên hệ trực tiếp với cửa hàng giúp em nhé ạ:'); history.pop(); });
+      .catch(function () {
+        clearTimeout(timer);
+        if (myGen !== gen) return;
+        wait.remove(); history.pop();
+        errorBubble(timedOut ? TIMEOUT_MSG : 'Em chưa kết nối được. Bạn kiểm tra mạng, hoặc liên hệ trực tiếp với cửa hàng giúp em nhé ạ:', text);
+      });
   }
 
   // ---------- 2) Nhận ảnh: kiểm sáng + kiểm khuôn mặt (cùng bộ kiểm của trang soi da) ----------
@@ -544,6 +614,24 @@ document.addEventListener('DOMContentLoaded', function () {
     form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
   });
   form.addEventListener('submit', dropChips, true);
+
+  // CH-05: «Cuộc trò chuyện mới» — xoá lịch sử + sessionStorage, về lại lời chào/lưu ý và hiện lại chip.
+  var chipTpl = chipBox ? chipBox.cloneNode(true) : null;
+  $('[data-chat-new]').addEventListener('click', function () {
+    gen++;
+    if (currentCtl) { try { currentCtl.abort(); } catch (err) {} currentCtl = null; }
+    history = []; entries = []; lastRetry = null; photos = [];
+    clearStore();
+    while (log.children.length > 2) log.removeChild(log.lastChild); // giữ lưu ý + lời chào
+    chipBox = null;
+    if (chipTpl) { chipBox = chipTpl.cloneNode(true); log.appendChild(chipBox); }
+    renderTray();
+    input.value = '';
+    refreshSend();
+    log.scrollTop = 0;
+  });
+  // CH-04: F5 vẫn còn hội thoại của tab.
+  if (restoreStore()) dropChips();
   refreshSend();
 });
 </script>

@@ -36,8 +36,9 @@ export function outputText(out) {
   return null;
 }
 
-async function run(env, model, messages, maxTokens) {
-  const ms = parseInt(env.AI_TIMEOUT_MS, 10) > 0 ? parseInt(env.AI_TIMEOUT_MS, 10) : 6000;
+async function run(env, model, messages, maxTokens, maxMs) {
+  const cfg = parseInt(env.AI_TIMEOUT_MS, 10) > 0 ? parseInt(env.AI_TIMEOUT_MS, 10) : 6000;
+  const ms = maxMs > 0 ? Math.min(cfg, maxMs) : cfg; // CH-03: không vượt phần ngân sách còn lại
   let timer;
   try {
     // Gemma 4 dùng max_completion_tokens (max_tokens đã bỏ); Llama dùng max_tokens
@@ -101,12 +102,12 @@ export function leadOk(t, complianceOk) {
 }
 
 // Trả { chon: [chỉ số trong products], lead: string|null } hoặc null (lỗi / không đọc được ⇒ giữ kết quả tĩnh)
-export async function llmChoose(env, query, products, complianceOk) {
+export async function llmChoose(env, query, products, complianceOk, maxMs) {
   const list = products.map((p, i) => `${i + 1}. ${p.title}`).join("\n");
   const text = await run(env, env.AI_MODEL_REPLY || MODEL_REPLY, [
     { role: "system", content: SYSTEM_CHOOSE },
     { role: "user", content: `Câu hỏi: ${query.trim()}\nSản phẩm ứng viên:\n${list}` },
-  ], 320);
+  ], 320, maxMs);
   if (!text) return null;
   const m = text.match(/\{[\s\S]*\}/);
   if (!m) return null;
@@ -124,11 +125,11 @@ export async function llmChoose(env, query, products, complianceOk) {
 }
 
 // Trả chuỗi từ khoá đã chuẩn hoá, hoặc null
-export async function llmRewrite(env, query) {
+export async function llmRewrite(env, query, maxMs) {
   const text = await run(env, env.AI_MODEL_REWRITE || MODEL_REWRITE, [
     { role: "system", content: SYSTEM_REWRITE },
     { role: "user", content: query.trim() },
-  ], 40);
+  ], 40, maxMs);
   if (!text) return null;
   const s = text.split("\n")[0].replace(/["«»]/g, "").trim();
   if (!s || s.length > 80 || /^khong\W*$/i.test(s) || !/^[\p{L}\p{N} ,.\-]+$/u.test(s)) return null;

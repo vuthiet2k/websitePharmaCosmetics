@@ -237,6 +237,15 @@ def test_response_keeps_old_fields_and_adds_intent():
         assert k in r
 
 
+def test_product_line_key_dedupes_volumes():
+    # 30/11/2026 CH-06: bản Python phải giống bản JS (productLineKey)
+    from app.main import product_line_key as k
+    assert k("Dermafirm Purifying AC Exosome Cleanser 250ML") == k("Dermafirm Purifying AC Exosome Cleanser 1000ml")
+    assert k("Serum C (1000ML)") == k("Serum C")
+    assert k("Kem chống nắng SPF50") == "kem chống nắng spf50"
+    assert k("Sữa rửa mặt A 250ml") != k("Sữa rửa mặt B 250ml")
+
+
 def test_never_suggest_prescription_products():
     # OQ-6 (26/11/2026): cả tiêu đề có «thuốc» / isotretinoin / tên thuốc kê đơn cũng bị loại
     rx = re.compile(r"kê đơn|isotretinoin|thuốc|acuroff|goesing|finpecia|clindatre", re.I)

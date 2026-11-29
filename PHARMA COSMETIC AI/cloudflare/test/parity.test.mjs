@@ -10,7 +10,7 @@ const AI_DIR = path.resolve(HERE, "..", "..");
 const PUBLIC = path.resolve(HERE, "..", "public");
 
 const worker = (await import("../src/index.js")).default;
-const { fold, tokenize, maskPii, complianceOk } = await import("../src/index.js");
+const { fold, tokenize, maskPii, complianceOk, productLineKey } = await import("../src/index.js");
 
 // ASSETS giả: đọc file trong public/ như Cloudflare sẽ làm
 const ASSETS = {
@@ -227,6 +227,12 @@ await t("che thông tin cá nhân", () => {
   assert.ok(!maskPii("mail a@b.com").includes("a@b.com"));
   assert.ok(!maskPii("gọi 0967.194.063").includes("0967.194.063"));
   assert.ok(maskPii("giá 1850000 đồng").includes("1850000"));
+});
+await t("30/11 CH-06 khoá dòng sản phẩm: 250ML và 1000ml cùng một dòng", () => {
+  assert.equal(productLineKey("Dermafirm Purifying AC Exosome Cleanser 250ML"), productLineKey("Dermafirm Purifying AC Exosome Cleanser 1000ml"));
+  assert.equal(productLineKey("Serum C (1000ML)"), productLineKey("Serum C"));
+  assert.equal(productLineKey("Kem chống nắng SPF50"), "kem chống nắng spf50");
+  assert.notEqual(productLineKey("Sữa rửa mặt A 250ml"), productLineKey("Sữa rửa mặt B 250ml"));
 });
 await t("kiểm tra phát ngôn theo ranh giới từ", () => {
   assert.equal(complianceOk("mai chăm sóc da"), true);

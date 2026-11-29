@@ -169,6 +169,15 @@ const DISCLAIMER = "Thông tin chỉ mang tính tham khảo, không thay thế t
 const DISCLAIMER_INTENTS = ["red", "skin", "claim", "nomatch", "blocked"];
 const withExpert = (s, expert) => s.replace("{expert}", expert);
 
+// 30/11/2026 CH-06 (chủ dự án): khoá «dòng sản phẩm» để loại trùng biến thể dung tích (250ML / 1000ml).
+// Bản Python: product_line_key trong app/main.py — phải giống hệt.
+export function productLineKey(title) {
+  return nfcLower(String(title || ""))
+    .replace(/\([^)]*\)/g, " ")
+    .replace(/(?<![\p{L}\p{N}])\d+(?:[.,]\d+)?\s*(?:ml|l|g|gr|kg|oz|viên|miếng)(?![\p{L}\p{N}])/gu, " ")
+    .replace(/\s+/g, " ").trim();
+}
+
 // ---------- Tìm kiếm BM25 trên chỉ mục đã chia mảnh ----------
 const cache = new Map(); // tên mảnh -> dữ liệu (sống theo isolate)
 
@@ -185,9 +194,11 @@ export async function search(env, request, query, topK, catCode) {
   const meta = await loadJson(env, request, "meta");
   const tokens = [...new Set(tokenize(query))];
   const scores = new Map();
-  for (const q of tokens) {
-    const shard = await loadJson(env, request, `p${fnv1a(q) % meta.pshards}`);
-    const flat = shard[q];
+  // 30/11/2026 CH-03: đọc các mảnh chỉ mục SONG SONG (trước đây tuần tự ⇒ câu dài nhiều từ khoá chậm)
+  const pshards = await Promise.all(tokens.map((q) => loadJson(env, request, `p${fnv1a(q) % meta.pshards}`)));
+  for (let ti = 0; ti < tokens.length; ti++) {
+    const q = tokens[ti];
+    const flat = pshards[ti][q];
     if (!flat) continue;
     const df = flat.length / 2;
     const idf = Math.log(1 + (meta.n - df + 0.5) / (df + 0.5));
@@ -200,6 +211,7 @@ export async function search(env, request, query, topK, catCode) {
   }
   const ranked = [...scores.entries()].sort((a, b) => b[1] - a[1]).slice(0, topK);
   const out = [];
+  await Promise.all([...new Set(ranked.map(([doc]) => Math.floor(doc / meta.dshard)))].map((id) => loadJson(env, request, `d${id}`)));
   for (const [doc, score] of ranked) {
     const shard = await loadJson(env, request, `d${Math.floor(doc / meta.dshard)}`);
     const [title, url] = shard[doc % meta.dshard];
@@ -318,6 +330,8 @@ async function chat(request, env, c, cors) {
   const pick = async (catCode, k, words = content, acc = qAcc) => {
     let hits = (await search(env, request, words.join(" "), 20, catCode)).filter((d) => rel(d.title, words, acc));
     if (catCode === 2) hits = hits.filter((d) => !RX_RE.test(fold(d.title))); // OQ-6 (chủ dự án chốt 26/11/2026): không gợi ý thuốc kê đơn trong chat — tiêu đề có «kê đơn» / isotretinoin / «thuốc» / tên thuốc kê đơn
+    // CH-06: loại trùng biến thể dung tích TRƯỚC khi lấy top (và trước llmChoose) — giữ bản đứng trước
+    if (catCode === 2) { const seen = new Set(); hits = hits.filter((d) => { const k = productLineKey(d.title) || d.title; if (seen.has(k)) return false; seen.add(k); return true; }); }
     return hits.slice(0, k).map(({ title, url }) => ({ title, url }));
   };
   let products = [], articles = [];
@@ -325,10 +339,13 @@ async function chat(request, env, c, cors) {
   if (!intent) {
     // 24/11/2026 SPEC-AI-LLM-01: có Workers AI ⇒ lấy 8 SP ứng viên cho LLM chọn ≤3; không có ⇒ y hệt bản tĩnh (3 SP đầu)
     const useLlm = llmEnabled(env);
+    // CH-03: tổng thời gian LLM có trần (mặc định 7 s; env AI_BUDGET_MS) — hết ngân sách thì giữ kết quả tĩnh, không gọi tiếp
+    const llmT0 = Date.now();
+    const llmLeft = () => (parseInt(env.AI_BUDGET_MS, 10) > 0 ? parseInt(env.AI_BUDGET_MS, 10) : 7000) - (Date.now() - llmT0);
     products = await pick(2, useLlm ? 8 : 3);
     articles = await pick(1, 2);
     if (useLlm && !products.length && !articles.length) {
-      const rw = await llmRewrite(env, query); // BM25 trượt (sai chính tả, viết tắt lạ…) ⇒ nhờ LLM chuẩn hoá rồi tìm lại 1 lần
+      const rw = await llmRewrite(env, query, llmLeft()); // BM25 trượt (sai chính tả, viết tắt lạ…) ⇒ nhờ LLM chuẩn hoá rồi tìm lại 1 lần
       if (rw) {
         const rf = fold(rw).replace(ABBR_RE, (m) => ABBR[m]);
         // câu chuẩn hoá phải qua lại các ý định an toàn (đỏ, cam kết khỏi bệnh, đặt lịch, chính sách) trước khi tìm SP
@@ -349,8 +366,8 @@ async function chat(request, env, c, cors) {
         }
       }
     }
-    if (useLlm && !intent && products.length) {
-      const ch = await llmChoose(env, query, products, complianceOk);
+    if (useLlm && !intent && products.length && llmLeft() >= 1500) {
+      const ch = await llmChoose(env, query, products, complianceOk, llmLeft());
       if (ch) {
         products = ch.chon.map((i) => products[i]);
         lead = ch.chon.length ? ch.lead : null;

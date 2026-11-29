@@ -122,6 +122,19 @@ def nfc_lower(s: str) -> str:
     return unicodedata.normalize("NFC", s or "").lower()
 
 
+# 30/11/2026 CH-06: khoá «dòng sản phẩm» để loại trùng biến thể dung tích (250ML / 1000ml).
+# Bản JS: productLineKey trong cloudflare/src/index.js — phải giống hệt.
+_LINE_PAREN_RE = re.compile(r"\([^)]*\)")
+_LINE_UNIT_RE = re.compile(r"(?<![^\W_])\d+(?:[.,]\d+)?\s*(?:ml|l|g|gr|kg|oz|viên|miếng)(?![^\W_])")
+
+
+def product_line_key(title: str) -> str:
+    s = nfc_lower(title)
+    s = _LINE_PAREN_RE.sub(" ", s)
+    s = _LINE_UNIT_RE.sub(" ", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def accent_key(word: str) -> str:
     """Khoá «chữ bỏ dấu|các dấu» — phân biệt nám/nấm, mấy/mày, gọi/gội, dầu/đầu; coi hoà/hòa là một."""
     w = nfc_lower(word)
@@ -315,6 +328,14 @@ async def chat_endpoint(body: ChatRequest, request: Request):
         hits = [d for d in rag.search(" ".join(content), 20, cat) if rel(d["title"])]
         if cat == "Sản phẩm":  # 24/11/2026 AC-01.5 (OQ-2): không bao giờ gợi ý SP «kê đơn» trong chat
             hits = [d for d in hits if not RX_RE.search(fold(d["title"]))]
+            seen = set()  # CH-06: loại trùng biến thể dung tích, giữ bản đứng trước
+            deduped = []
+            for d in hits:
+                lk = product_line_key(d["title"]) or d["title"]
+                if lk not in seen:
+                    seen.add(lk)
+                    deduped.append(d)
+            hits = deduped
         return [{"title": d["title"], "url": d["url"]} for d in hits[:k]]
 
     q_acc = accent_map(query, True)

@@ -100,7 +100,8 @@
     {%- if pc_ba_hero_video != blank -%}
     <div class="aspect-video min-w-0 overflow-hidden rounded-2xl bg-brand-tint [&_iframe]:h-full [&_iframe]:w-full [&_iframe]:border-0">{{ pc_ba_hero_video }}</div>
     {%- elsif pc_ba_hero_single != blank -%}
-    <figure class="m-0 min-w-0 overflow-hidden rounded-2xl bg-brand-tint"><img class="block h-auto w-full" src="{{ pc_ba_hero_single }}" alt="{{ settings.clinical_hero_title | default: pc_ba_title | strip_html | escape }}" width="840" height="630" fetchpriority="high"></figure>
+    {%- comment -%}TS-07 (30/11/2026): khung vuông 1:1, ảnh cắt giữa — không để hero cao quá mức.{%- endcomment -%}
+    <figure class="m-0 aspect-square min-w-0 overflow-hidden rounded-2xl bg-brand-tint"><img class="block h-full w-full object-cover object-center" src="{{ pc_ba_hero_single }}" alt="{{ settings.clinical_hero_title | default: pc_ba_title | strip_html | escape }}" width="600" height="600" fetchpriority="high"></figure>
     {%- elsif pc_ba_hero_before != blank -%}
     <div class="min-w-0">{%- assign pc_ba_hero_alt = pc_ba_first_title | default: pc_ba_title -%}{%- include 'pc_ba_pair', ba_before: pc_ba_hero_before, ba_after: pc_ba_hero_after, ba_title: pc_ba_hero_alt, ba_bl: 'Trước', ba_al: 'Sau' -%}</div>
     {%- endif -%}
@@ -116,18 +117,21 @@
   <section class="container py-8 lg:py-12">
     <h2 class="m-0 text-xl font-bold text-brand-deep lg:text-3xl">{{ settings.clinical_steps_title | default: 'Chăm sóc từ xa hoạt động như thế nào' }}</h2>
     {%- if settings.clinical_steps_sub != blank -%}<p class="m-0 mt-2 text-sm text-ink-muted">{{ settings.clinical_steps_sub }}</p>{%- endif -%}
-    <div class="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    {%- comment -%}TS-08 (30/11/2026): điện thoại vuốt ngang (Swiper chung, mẫu section_expert_team), máy tính 4 cột.{%- endcomment -%}
+    <div class="swiper-container mt-4 overflow-hidden lg:overflow-visible" data-pc-slider data-gap="12" data-desktop-off>
+      <div class="swiper-wrapper lg:!grid lg:grid-cols-4 lg:gap-3">
       {%- for i in (1..4) -%}
       {%- capture pc_ba_k_t -%}clinical_step_{{ i }}_title{%- endcapture -%}
       {%- capture pc_ba_k_d -%}clinical_step_{{ i }}_desc{%- endcapture -%}
       {%- if settings[pc_ba_k_t] != blank -%}
-      <div class="rounded-2xl bg-white p-4">
+      <div class="swiper-slide !h-auto !w-64 rounded-2xl bg-white p-4 lg:!w-auto">
         <div class="text-2xl font-bold text-primary">0{{ i }}</div>
         <h3 class="m-0 mt-1 text-base font-bold text-brand-deep">{{ settings[pc_ba_k_t] }}</h3>
         {%- if settings[pc_ba_k_d] != blank -%}<p class="m-0 mt-1 text-sm text-ink-muted">{{ settings[pc_ba_k_d] }}</p>{%- endif -%}
       </div>
       {%- endif -%}
       {%- endfor -%}
+      </div>
     </div>
   </section>
 
