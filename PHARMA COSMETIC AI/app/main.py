@@ -135,6 +135,71 @@ def product_line_key(title: str) -> str:
     return re.sub(r"\s+", " ", s).strip()
 
 
+# ---------- 30/11/2026 SPEC-CHAT-AI-2 T4: kind / need / routine / contact (PHẢI khớp cloudflare/src/index.js từng ký tự) ----------
+# Quy tắc nhóm nhu cầu: chỉ dựa TIÊU ĐỀ (đã bỏ dấu) của SP/bài — chỉ mục Worker chỉ có tiêu đề + url. Nhóm không loại trừ nhau.
+# Nhận diện nhu cầu từ câu hỏi theo thứ tự ưu tiên NEED_ORDER (chống nắng thắng vì là loại SP); «nám/thâm» khớp trên chữ CÓ DẤU (nám ≠ nấm).
+NEED_ORDER = ("chong_nang", "phuc_hoi", "nam", "mun", "nhay_cam")
+NEED_Q_RE = {
+    "chong_nang": re.compile(r"chong nang|\bspf|sunscreen|sunblock|\bsun\b|\buv\b"),
+    "phuc_hoi": re.compile(r"phuc hoi|hoi phuc|sau peel|sau treatment|sau dieu tri|sau laser|barrier|hang rao"),
+    "nam": re.compile(r"\b(?:tan nhang|sac to|melasma|den sam|sam da|tranexamic|kojic|cysteamine)\b"),
+    "mun": re.compile(r"\bmun\b|acne|bit tac|salicylic|\bbha\b|trung ca"),
+    "nhay_cam": re.compile(r"nhay cam|sensitive|rosacea|couperose|mong yeu|khong dung nap|do da"),
+}
+NEED_Q_NAM_ACC_RE = re.compile(r"(?<!\w)(?:nám|thâm|nam(?!\s+gi[oớ]i))(?!\w)")
+NEED_T_RE = {
+    "chong_nang": re.compile(r"chong nang|\bspf|sunscreen|sunblock|suncare|sun protection|\bsun (?:oral|cream|essence|care)\b|\buv\b"),
+    "phuc_hoi": re.compile(r"phuc hoi|sau peel|sau treatment|sau dieu tri|sau laser|barrier|hang rao|repair|hoi phuc"),
+    "nam": re.compile(r"tranexamic|kojic|cysteamine|melasma|tan nhang|sac to|den sam|da sam|sam da"),
+    "mun": re.compile(r"\bmun\b|acne|bit tac|salicylic|\bbha\b|benzoyl|trung ca"),
+    "nhay_cam": re.compile(r"nhay cam|lam diu|soothing|sensitive|couperose|rosacea|mong yeu|dung nap|redness|do da|man do"),
+}
+NEED_T_NAM_ACC_RE = re.compile(r"(?<!\w)(?:nám|thâm)(?!\w)")
+NEED_T_EXCLUDE = {"phuc_hoi": re.compile(r"\btoc\b|\bmong\b|vung kin|niem mac")}
+NEED_ANCHOR = {"chong_nang": "chong nang", "phuc_hoi": "phuc hoi", "nam": "nam", "mun": "mun", "nhay_cam": "nhay cam"}
+PREG_RE = re.compile(r"\b(me bau|ba bau|bau \d+ (?:thang|tuan)|cho be bu|dang cho bu|dang bu|mang thai|co thai|dang bau|mang bau|co bau|thai ky|bau bi|cho con bu|nuoi con bu)\b")
+ROUTINE_RE = re.compile(r"\b(chu trinh|routine|quy trinh)\b")
+SKIN_OILY_RE = re.compile(r"\b(da dau|thien dau|hon hop|nhon|oily)\b")
+ROUTINE_AM_STEPS = ("Làm sạch", "Dưỡng/Treatment", "Chống nắng")
+ROUTINE_PM_STEPS = ("Làm sạch", "Dưỡng/Treatment", "Dưỡng ẩm")
+ROUTINE_OPEN = "Dạ, em gợi ý chu trình tối giản theo buổi để bạn tham khảo ạ:"
+# 4 loại bước: từ khoá tìm + điều kiện tiêu đề (đã bỏ dấu). Bản JS: ROUTINE_KINDS.
+ROUTINE_KINDS = {
+    "clean": ("sua rua mat", re.compile(r"sua rua mat|gel rua mat|cleanser|cleansing|tay trang|face wash"), re.compile(r"\btoc\b|long mi|long may|\bmong\b|vung kin|\bbody\b|toan than")),
+    "treat": ("serum", re.compile(r"serum|tinh chat|treatment|essence|ampoule"), re.compile(r"\btoc\b|long mi|long may|\bmong\b|vung kin|\bbody\b|toan than|chong nang|vien uong")),
+    "sun": ("chong nang", NEED_T_RE["chong_nang"], re.compile(r"vien uong|\boral\b|gummies|keo deo|capsule|\btoc\b")),
+    "moist": ("kem duong am", re.compile(r"kem duong|duong am|moisturi[sz]|\bcream\b|lotion"), re.compile(r"\btoc\b|long mi|long may|\bmong\b|vung kin|\bbody\b|toan than|chong nang|vien uong|tay trang|cleans|sua rua mat")),
+}
+
+
+def in_need(need: str, title: str) -> bool:
+    f = fold(title)
+    if need == "nam" and NEED_T_NAM_ACC_RE.search(nfc_lower(title)):
+        return True
+    if not NEED_T_RE[need].search(f):
+        return False
+    ex = NEED_T_EXCLUDE.get(need)
+    return not (ex and ex.search(f))
+
+
+def detect_need(folded: str, query: str) -> Optional[str]:
+    acc = nfc_lower(query)
+    for n in NEED_ORDER:
+        if NEED_Q_RE[n].search(folded):
+            return n
+        if n == "nam" and NEED_Q_NAM_ACC_RE.search(acc):
+            return n
+    return None
+
+
+def product_handle(url: str) -> str:
+    return re.sub(r"/+$", "", (url or "").split("?")[0]).split("/")[-1]
+
+
+def product_ref(p: Dict[str, str]) -> Dict[str, str]:
+    return {"url": p["url"], "handle": product_handle(p["url"]), "title": p["title"]}
+
+
 def accent_key(word: str) -> str:
     """Khoá «chữ bỏ dấu|các dấu» — phân biệt nám/nấm, mấy/mày, gọi/gội, dầu/đầu; coi hoà/hòa là một."""
     w = nfc_lower(word)
@@ -170,7 +235,7 @@ PRODUCT_OPEN = "Dạ, em tìm được vài gợi ý liên quan để bạn tham
 PRODUCT_OPEN_GREET = "Dạ em chào bạn ạ. Em tìm được vài gợi ý liên quan để bạn tham khảo ạ:"
 PRODUCT_OPEN_ALSO = "Em cũng tìm được vài gợi ý liên quan để bạn tham khảo ạ:"
 PRODUCT_CLOSE = "Bạn muốn em gợi ý kỹ hơn theo loại da, hay đặt lịch với {expert} để được tư vấn trực tiếp ạ?"
-PRICE_NOTE = "Giá có thể thay đổi theo thời điểm, bạn bấm vào từng sản phẩm để xem giá mới nhất ạ."
+PRICE_NOTE = "Giá có thể thay đổi theo thời điểm, bạn bấm vào từng sản phẩm để xem giá mới nhất tại trang sản phẩm ạ."
 PRICE_ASK = ("Dạ giá sản phẩm thay đổi theo thời điểm nên em không báo giá trực tiếp ạ. Bạn đang quan tâm sản phẩm nào hoặc vấn đề da gì, "
              "em gửi đường dẫn để bạn xem giá mới nhất nhé.")
 STORE_OPEN = "Dạ, thông tin cửa hàng bên em đây ạ:"
@@ -235,6 +300,12 @@ class ChatResponse(BaseModel):
     related_articles: List[Dict[str, Any]] = []
     store_info: Optional[Dict[str, Any]] = None
     needs_contact: bool = False
+    kind: str = "other"  # 30/11/2026 SPEC-CHAT-AI-2 mục 3: products | routine | pregnancy | irritation | store | other
+    need: Optional[str] = None  # mun | nam | phuc_hoi | chong_nang | nhay_cam | null
+    products: List[Dict[str, Any]] = []  # tối đa 3 {url, handle, title} — không giá/ảnh
+    articles: List[Dict[str, Any]] = []  # tối đa 2 {url, title}
+    routine: Optional[Dict[str, Any]] = None  # {am:[3], pm:[3]} khi kind=routine
+    contact: bool = False  # hiện nhóm 3 nút liên hệ
     intent: str = ""  # 24/11/2026 SPEC-AI-CHAT-TONE-01 AC-01.2: trường thêm mới (red, claim, book, skin, callback, faq, price, store, bye, thanks, ack, greet, help, vent, product, nomatch, blocked)
 
 
@@ -314,7 +385,22 @@ async def chat_endpoint(body: ChatRequest, request: Request):
 
     store_info = STORE if (STORE and (has_store_key or intent in ("book", "red", "faq", "claim", "callback"))) else None
 
-    def pick(cat: str, k: int) -> List[Dict[str, str]]:
+    def rx_dedupe(hits: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        hits = [d for d in hits if not RX_RE.search(fold(d["title"]))]  # 24/11/2026 AC-01.5 (OQ-2): không bao giờ gợi ý SP «kê đơn» trong chat
+        seen = set()  # CH-06: loại trùng biến thể dung tích, giữ bản đứng trước
+        out = []
+        for d in hits:
+            lk = product_line_key(d["title"]) or d["title"]
+            if lk not in seen:
+                seen.add(lk)
+                out.append(d)
+        return out
+
+    def ranked(query_words: str, top: int, cat: str) -> List[Dict[str, Any]]:
+        # đường mới (need/routine): xếp lại theo (điểm giảm dần, url) để hai bản không lệch khi điểm bằng nhau
+        return sorted(rag.search(query_words, top, cat), key=lambda d: (-d["score"], d["url"]))
+
+    def pick(cat: str, k: int, need: Optional[str] = None) -> List[Dict[str, str]]:
         # Ngưỡng liên quan: tiêu đề phải chứa ≥1 từ khoá thật của câu hỏi (điểm BM25 tuyệt đối không tách được câu lạc đề)
         # 24/11/2026 SPEC-AI-LLM-01: khách gõ CÓ DẤU thì từ khớp phải cùng dấu (nám ≠ nấm) — xét 20 ứng viên thay vì 8 để bù phần bị loại
         cs = set(content)
@@ -325,33 +411,58 @@ async def chat_endpoint(body: ChatRequest, request: Request):
                 return False  # có từ khoá trùng chữ nhưng khác dấu (nám/nấm) ⇒ lạc đề dù từ khác có khớp
             return any(t in tt for t in cs)
 
+        if need:  # 30/11/2026 C2-13: có nhu cầu ⇒ chỉ nhận SP/bài thuộc nhóm; thiếu thì bổ sung theo từ neo của nhóm
+            hits = [d for d in ranked(" ".join(content), 60, cat) if rel(d["title"]) and in_need(need, d["title"])]
+            if len(hits) < k:
+                have = {d["url"] for d in hits}
+                hits = hits + [d for d in ranked(NEED_ANCHOR[need], 60, cat) if d["url"] not in have and in_need(need, d["title"])]
+            if cat == "Sản phẩm":
+                hits = rx_dedupe(hits)
+            return [{"title": d["title"], "url": d["url"]} for d in hits[:k]]
         hits = [d for d in rag.search(" ".join(content), 20, cat) if rel(d["title"])]
-        if cat == "Sản phẩm":  # 24/11/2026 AC-01.5 (OQ-2): không bao giờ gợi ý SP «kê đơn» trong chat
-            hits = [d for d in hits if not RX_RE.search(fold(d["title"]))]
-            seen = set()  # CH-06: loại trùng biến thể dung tích, giữ bản đứng trước
-            deduped = []
-            for d in hits:
-                lk = product_line_key(d["title"]) or d["title"]
-                if lk not in seen:
-                    seen.add(lk)
-                    deduped.append(d)
-            hits = deduped
+        if cat == "Sản phẩm":
+            hits = rx_dedupe(hits)
         return [{"title": d["title"], "url": d["url"]} for d in hits[:k]]
+
+    def build_routine() -> Dict[str, Any]:
+        oily = " dau" if SKIN_OILY_RE.search(folded) else ""
+        best: Dict[str, Optional[Dict[str, str]]] = {}
+        for kd, (words, ok_re, ex_re) in ROUTINE_KINDS.items():
+            cands = [d for d in ranked(words + oily, 60, "Sản phẩm") if ok_re.search(fold(d["title"])) and not ex_re.search(fold(d["title"]))]
+            cands = rx_dedupe(cands)
+            best[kd] = product_ref(cands[0]) if cands else None
+        am = [best["clean"], best["treat"], best["sun"]]
+        pm = [best["clean"], best["treat"], best["moist"]]
+        return {"am": [{"step": i, "product": p} for i, p in enumerate(am)], "pm": [{"step": i, "product": p} for i, p in enumerate(pm)]}
 
     q_acc = accent_map(query, True)
     products: List[Dict[str, str]] = []
     articles: List[Dict[str, str]] = []
+    need: Optional[str] = None
+    routine: Optional[Dict[str, Any]] = None
     if not intent:
-        products = pick("Sản phẩm", 3)
-        articles = pick("Bài viết", 2)
-        if products or articles:
+        if ROUTINE_RE.search(folded):  # 30/11/2026 C2-07: hỏi chu trình ⇒ 2 khối Sáng/Tối, mỗi bước 1 SP đúng loại (nếu tìm được)
+            routine = build_routine()
+            seen_u = set()
+            for blk in (routine["am"], routine["pm"]):
+                for st in blk:
+                    pr = st["product"]
+                    if pr and pr["url"] not in seen_u:
+                        seen_u.add(pr["url"])
+                        products.append({"title": pr["title"], "url": pr["url"]})
             intent = "product"
-        elif VENT_RE.search(folded):
-            intent = "vent"
-        elif store_info:
-            intent = "store"
         else:
-            intent = "nomatch"
+            need = detect_need(folded, query)
+            products = pick("Sản phẩm", 3, need)
+            articles = pick("Bài viết", 2, need)
+            if products or articles:
+                intent = "product"
+            elif VENT_RE.search(folded):
+                intent = "vent"
+            elif store_info:
+                intent = "store"
+            else:
+                intent = "nomatch"
     if intent not in ("store", "book", "red", "faq", "claim", "callback", "product"):
         store_info = None  # intent không in khối cửa hàng ⇒ không trả store_info
 
@@ -440,12 +551,18 @@ async def chat_endpoint(body: ChatRequest, request: Request):
             parts.append(store_block(store_info))
             parts.append(PRODUCT_OPEN_ALSO)
         else:
-            parts.append(PRODUCT_OPEN_GREET if GREET_RE.search(folded) else PRODUCT_OPEN)
+            parts.append(ROUTINE_OPEN if routine else (PRODUCT_OPEN_GREET if GREET_RE.search(folded) else PRODUCT_OPEN))
         if PRICE_RE.search(folded):
             parts.append(PRICE_NOTE)  # hỏi giá: không báo số tiền, chỉ dẫn xem tại trang sản phẩm
-        if products:
-            parts.append("**Sản phẩm tham khảo** (xem giá và thành phần chi tiết tại trang sản phẩm):\n"
-                         + "\n".join(f"- [{p['title']}]({p['url']})" for p in products))
+        if routine:
+            for label, blk, names in (("Sáng", routine["am"], ROUTINE_AM_STEPS), ("Tối", routine["pm"], ROUTINE_PM_STEPS)):
+                lines = [f"**{label}**:"]
+                for st in blk:
+                    pr = st["product"]
+                    lines.append(f"- {names[st['step']]}" + (f": [{pr['title']}]({pr['url']})" if pr else ""))
+                parts.append("\n".join(lines))
+        elif products:
+            parts.append("**Sản phẩm tham khảo**:\n" + "\n".join(f"- [{p['title']}]({p['url']})" for p in products))
         if articles:
             parts.append("**Bài viết tham khảo**:\n" + "\n".join(f"- [{a['title']}]({a['url']})" for a in articles))
         if is_faq:
@@ -462,9 +579,23 @@ async def chat_endpoint(body: ChatRequest, request: Request):
     reply = "\n\n".join(parts)
     ok, _ = check_medical_compliance(reply)
     if not ok:
-        reply, products, articles = SAFE_FALLBACK, [], []
+        reply, products, articles, routine, need = SAFE_FALLBACK, [], [], None, None
         needs_contact = True
         intent = "blocked"
 
+    # 30/11/2026 SPEC-CHAT-AI-2 mục 3: phân loại kind + trường mới (chữ y dược do trang lấy từ cấu hình, không sinh ở đây)
+    if intent == "red":
+        kind = "pregnancy" if PREG_RE.search(folded) else "irritation"
+    elif intent in ("store", "book"):
+        kind = "store"
+    elif intent == "product":
+        kind = "routine" if routine else "products"
+    else:
+        kind = "other"
+    contact = kind in ("pregnancy", "irritation", "store")
+    new_products = [product_ref(p) for p in products[:3]] if kind == "products" else []
+    new_articles = [{"url": a["url"], "title": a["title"]} for a in articles[:2]] if kind == "products" else []
+
     return ChatResponse(reply=reply, related_products=products, related_articles=articles, store_info=store_info,
-                        needs_contact=needs_contact, intent=intent)
+                        needs_contact=needs_contact, intent=intent, kind=kind, need=need if kind == "products" else None,
+                        products=new_products, articles=new_articles, routine=routine if kind == "routine" else None, contact=contact)

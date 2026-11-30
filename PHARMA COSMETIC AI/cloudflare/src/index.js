@@ -145,7 +145,7 @@ const PRODUCT_OPEN = "Dạ, em tìm được vài gợi ý liên quan để bạ
 const PRODUCT_OPEN_GREET = "Dạ em chào bạn ạ. Em tìm được vài gợi ý liên quan để bạn tham khảo ạ:";
 const PRODUCT_OPEN_ALSO = "Em cũng tìm được vài gợi ý liên quan để bạn tham khảo ạ:";
 const PRODUCT_CLOSE = "Bạn muốn em gợi ý kỹ hơn theo loại da, hay đặt lịch với {expert} để được tư vấn trực tiếp ạ?";
-const PRICE_NOTE = "Giá có thể thay đổi theo thời điểm, bạn bấm vào từng sản phẩm để xem giá mới nhất ạ.";
+const PRICE_NOTE = "Giá có thể thay đổi theo thời điểm, bạn bấm vào từng sản phẩm để xem giá mới nhất tại trang sản phẩm ạ.";
 const PRICE_ASK = "Dạ giá sản phẩm thay đổi theo thời điểm nên em không báo giá trực tiếp ạ. Bạn đang quan tâm sản phẩm nào hoặc vấn đề da gì, " +
   "em gửi đường dẫn để bạn xem giá mới nhất nhé.";
 const STORE_OPEN = "Dạ, thông tin cửa hàng bên em đây ạ:";
@@ -177,6 +177,62 @@ export function productLineKey(title) {
     .replace(/(?<![\p{L}\p{N}])\d+(?:[.,]\d+)?\s*(?:ml|l|g|gr|kg|oz|viên|miếng)(?![\p{L}\p{N}])/gu, " ")
     .replace(/\s+/g, " ").trim();
 }
+
+// ---------- 30/11/2026 SPEC-CHAT-AI-2 T4: kind / need / routine / contact (PHẢI khớp app/main.py từng ký tự) ----------
+// Quy tắc nhóm nhu cầu: chỉ dựa TIÊU ĐỀ (đã bỏ dấu) của SP/bài — chỉ mục Worker chỉ có tiêu đề + url. Nhóm không loại trừ nhau.
+// Nhận diện nhu cầu từ câu hỏi theo thứ tự ưu tiên NEED_ORDER (chống nắng thắng vì là loại SP); «nám/thâm» khớp trên chữ CÓ DẤU (nám ≠ nấm).
+const NEED_ORDER = ["chong_nang", "phuc_hoi", "nam", "mun", "nhay_cam"];
+const NEED_Q_RE = {
+  chong_nang: /chong nang|\bspf|sunscreen|sunblock|\bsun\b|\buv\b/,
+  phuc_hoi: /phuc hoi|hoi phuc|sau peel|sau treatment|sau dieu tri|sau laser|barrier|hang rao/,
+  nam: /\b(?:tan nhang|sac to|melasma|den sam|sam da|tranexamic|kojic|cysteamine)\b/,
+  mun: /\bmun\b|acne|bit tac|salicylic|\bbha\b|trung ca/,
+  nhay_cam: /nhay cam|sensitive|rosacea|couperose|mong yeu|khong dung nap|do da/,
+};
+const NEED_Q_NAM_ACC_RE = /(?<![\p{L}\p{N}_])(?:nám|thâm|nam(?!\s+gi[oớ]i))(?![\p{L}\p{N}_])/u;
+const NEED_T_RE = {
+  chong_nang: /chong nang|\bspf|sunscreen|sunblock|suncare|sun protection|\bsun (?:oral|cream|essence|care)\b|\buv\b/,
+  phuc_hoi: /phuc hoi|sau peel|sau treatment|sau dieu tri|sau laser|barrier|hang rao|repair|hoi phuc/,
+  nam: /tranexamic|kojic|cysteamine|melasma|tan nhang|sac to|den sam|da sam|sam da/,
+  mun: /\bmun\b|acne|bit tac|salicylic|\bbha\b|benzoyl|trung ca/,
+  nhay_cam: /nhay cam|lam diu|soothing|sensitive|couperose|rosacea|mong yeu|dung nap|redness|do da|man do/,
+};
+const NEED_T_NAM_ACC_RE = /(?<![\p{L}\p{N}_])(?:nám|thâm)(?![\p{L}\p{N}_])/u;
+const NEED_T_EXCLUDE = { phuc_hoi: /\btoc\b|\bmong\b|vung kin|niem mac/ };
+const NEED_ANCHOR = { chong_nang: "chong nang", phuc_hoi: "phuc hoi", nam: "nam", mun: "mun", nhay_cam: "nhay cam" };
+const PREG_RE = /\b(me bau|ba bau|bau \d+ (?:thang|tuan)|cho be bu|dang cho bu|dang bu|mang thai|co thai|dang bau|mang bau|co bau|thai ky|bau bi|cho con bu|nuoi con bu)\b/;
+const ROUTINE_RE = /\b(chu trinh|routine|quy trinh)\b/;
+const SKIN_OILY_RE = /\b(da dau|thien dau|hon hop|nhon|oily)\b/;
+const ROUTINE_OPEN = "Dạ, em gợi ý chu trình tối giản theo buổi để bạn tham khảo ạ:";
+const ROUTINE_AM_STEPS = ["Làm sạch", "Dưỡng/Treatment", "Chống nắng"];
+const ROUTINE_PM_STEPS = ["Làm sạch", "Dưỡng/Treatment", "Dưỡng ẩm"];
+// 4 loại bước: từ khoá tìm + điều kiện tiêu đề (đã bỏ dấu). Bản Python: ROUTINE_KINDS.
+const ROUTINE_KINDS = {
+  clean: ["sua rua mat", /sua rua mat|gel rua mat|cleanser|cleansing|tay trang|face wash/, /\btoc\b|long mi|long may|\bmong\b|vung kin|\bbody\b|toan than/],
+  treat: ["serum", /serum|tinh chat|treatment|essence|ampoule/, /\btoc\b|long mi|long may|\bmong\b|vung kin|\bbody\b|toan than|chong nang|vien uong/],
+  sun: ["chong nang", NEED_T_RE.chong_nang, /vien uong|\boral\b|gummies|keo deo|capsule|\btoc\b/],
+  moist: ["kem duong am", /kem duong|duong am|moisturi[sz]|\bcream\b|lotion/, /\btoc\b|long mi|long may|\bmong\b|vung kin|\bbody\b|toan than|chong nang|vien uong|tay trang|cleans|sua rua mat/],
+};
+
+export function inNeed(need, title) {
+  const f = fold(title);
+  if (need === "nam" && NEED_T_NAM_ACC_RE.test(nfcLower(title))) return true;
+  if (!NEED_T_RE[need].test(f)) return false;
+  const ex = NEED_T_EXCLUDE[need];
+  return !(ex && ex.test(f));
+}
+
+export function detectNeed(folded, query) {
+  const acc = nfcLower(query);
+  for (const n of NEED_ORDER) {
+    if (NEED_Q_RE[n].test(folded)) return n;
+    if (n === "nam" && NEED_Q_NAM_ACC_RE.test(acc)) return n;
+  }
+  return null;
+}
+
+const productHandle = (url) => String(url || "").split("?")[0].replace(/\/+$/, "").split("/").pop();
+const productRef = (p) => ({ url: p.url, handle: productHandle(p.url), title: p.title });
 
 // ---------- Tìm kiếm BM25 trên chỉ mục đã chia mảnh ----------
 const cache = new Map(); // tên mảnh -> dữ liệu (sống theo isolate)
@@ -327,27 +383,64 @@ async function chat(request, env, c, cors) {
     if (words.some((t) => tt.has(t) && acc.has(t) && ![...acc.get(t)].some((k) => (ta.get(t) || new Set()).has(k)))) return false;
     return words.some((t) => tt.has(t));
   };
-  const pick = async (catCode, k, words = content, acc = qAcc) => {
-    let hits = (await search(env, request, words.join(" "), 20, catCode)).filter((d) => rel(d.title, words, acc));
-    if (catCode === 2) hits = hits.filter((d) => !RX_RE.test(fold(d.title))); // OQ-6 (chủ dự án chốt 26/11/2026): không gợi ý thuốc kê đơn trong chat — tiêu đề có «kê đơn» / isotretinoin / «thuốc» / tên thuốc kê đơn
+  const rxDedupe = (hits) => {
+    hits = hits.filter((d) => !RX_RE.test(fold(d.title))); // OQ-6 (chủ dự án chốt 26/11/2026): không gợi ý thuốc kê đơn trong chat — tiêu đề có «kê đơn» / isotretinoin / «thuốc» / tên thuốc kê đơn
     // CH-06: loại trùng biến thể dung tích TRƯỚC khi lấy top (và trước llmChoose) — giữ bản đứng trước
-    if (catCode === 2) { const seen = new Set(); hits = hits.filter((d) => { const k = productLineKey(d.title) || d.title; if (seen.has(k)) return false; seen.add(k); return true; }); }
+    const seen = new Set();
+    return hits.filter((d) => { const k = productLineKey(d.title) || d.title; if (seen.has(k)) return false; seen.add(k); return true; });
+  };
+  // đường mới (need/routine): xếp lại theo (điểm giảm dần, url) để hai bản không lệch khi điểm bằng nhau
+  const ranked = async (q, top, catCode) => (await search(env, request, q, top, catCode))
+    .sort((a, b) => (b.score - a.score) || (a.url < b.url ? -1 : a.url > b.url ? 1 : 0));
+  const pick = async (catCode, k, words = content, acc = qAcc, need = null) => {
+    if (need) { // 30/11/2026 C2-13: có nhu cầu ⇒ chỉ nhận SP/bài thuộc nhóm; thiếu thì bổ sung theo từ neo của nhóm
+      let hs = (await ranked(words.join(" "), 60, catCode)).filter((d) => rel(d.title, words, acc) && inNeed(need, d.title));
+      if (hs.length < k) {
+        const have = new Set(hs.map((d) => d.url));
+        hs = hs.concat((await ranked(NEED_ANCHOR[need], 60, catCode)).filter((d) => !have.has(d.url) && inNeed(need, d.title)));
+      }
+      if (catCode === 2) hs = rxDedupe(hs);
+      return hs.slice(0, k).map(({ title, url }) => ({ title, url }));
+    }
+    let hits = (await search(env, request, words.join(" "), 20, catCode)).filter((d) => rel(d.title, words, acc));
+    if (catCode === 2) hits = rxDedupe(hits);
     return hits.slice(0, k).map(({ title, url }) => ({ title, url }));
   };
-  let products = [], articles = [];
+  const buildRoutine = async () => {
+    const oily = SKIN_OILY_RE.test(folded) ? " dau" : "";
+    const kinds = Object.keys(ROUTINE_KINDS);
+    const lists = await Promise.all(kinds.map((kd) => ranked(ROUTINE_KINDS[kd][0] + oily, 60, 2)));
+    const best = {};
+    kinds.forEach((kd, i) => {
+      const [, okRe, exRe] = ROUTINE_KINDS[kd];
+      const c = rxDedupe(lists[i].filter((d) => okRe.test(fold(d.title)) && !exRe.test(fold(d.title))));
+      best[kd] = c.length ? productRef(c[0]) : null;
+    });
+    const mk = (arr) => arr.map((p, step) => ({ step, product: p }));
+    return { am: mk([best.clean, best.treat, best.sun]), pm: mk([best.clean, best.treat, best.moist]) };
+  };
+  let products = [], articles = [], need = null, routine = null, rwFold = "";
   let source = "static", lead = null; // X-Answer-Source: static | llm | llm-rewrite (theo dõi tầng LLM, không đổi JSON trả về)
-  if (!intent) {
+  if (!intent && ROUTINE_RE.test(folded)) {
+    // 30/11/2026 C2-07: hỏi chu trình ⇒ 2 khối Sáng/Tối, mỗi bước 1 SP đúng loại (nếu tìm được); không dùng LLM
+    routine = await buildRoutine();
+    const seenU = new Set();
+    for (const blk of [routine.am, routine.pm]) for (const st of blk) if (st.product && !seenU.has(st.product.url)) { seenU.add(st.product.url); products.push({ title: st.product.title, url: st.product.url }); }
+    intent = "product";
+  } else if (!intent) {
+    need = detectNeed(folded, query);
     // 24/11/2026 SPEC-AI-LLM-01: có Workers AI ⇒ lấy 8 SP ứng viên cho LLM chọn ≤3; không có ⇒ y hệt bản tĩnh (3 SP đầu)
     const useLlm = llmEnabled(env);
     // CH-03: tổng thời gian LLM có trần (mặc định 7 s; env AI_BUDGET_MS) — hết ngân sách thì giữ kết quả tĩnh, không gọi tiếp
     const llmT0 = Date.now();
     const llmLeft = () => (parseInt(env.AI_BUDGET_MS, 10) > 0 ? parseInt(env.AI_BUDGET_MS, 10) : 7000) - (Date.now() - llmT0);
-    products = await pick(2, useLlm ? 8 : 3);
-    articles = await pick(1, 2);
+    products = await pick(2, useLlm ? 8 : 3, content, qAcc, need);
+    articles = await pick(1, 2, content, qAcc, need);
     if (useLlm && !products.length && !articles.length) {
       const rw = await llmRewrite(env, query, llmLeft()); // BM25 trượt (sai chính tả, viết tắt lạ…) ⇒ nhờ LLM chuẩn hoá rồi tìm lại 1 lần
       if (rw) {
         const rf = fold(rw).replace(ABBR_RE, (m) => ABBR[m]);
+        rwFold = rf;
         // câu chuẩn hoá phải qua lại các ý định an toàn (đỏ, cam kết khỏi bệnh, đặt lịch, chính sách) trước khi tìm SP
         const rIntent = (RED_RE.test(rf) || ACC_RED_RE.test(nfcLower(rw))) ? "red"
           : (CLAIM_RE.test(rf) || (COMMIT_RE.test(rf) && !FAQ_RE.test(rf))) ? "claim"
@@ -359,8 +452,9 @@ async function chat(request, env, c, cors) {
           const w2 = keywords(rf);
           if (w2.length) {
             const a2 = accentMap(rw, true);
-            products = await pick(2, 8, w2, a2);
-            articles = await pick(1, 2, w2, a2);
+            need = detectNeed(rf, rw);
+            products = await pick(2, 8, w2, a2, need);
+            articles = await pick(1, 2, w2, a2, need);
             if (products.length || articles.length) source = "llm-rewrite";
           }
         }
@@ -450,10 +544,14 @@ async function chat(request, env, c, cors) {
     if (storeInfo) {
       parts.push(STORE_OPEN, storeBlock(storeInfo), PRODUCT_OPEN_ALSO);
     } else {
-      parts.push(lead || (GREET_RE.test(folded) ? PRODUCT_OPEN_GREET : PRODUCT_OPEN));
+      parts.push(routine ? ROUTINE_OPEN : (lead || (GREET_RE.test(folded) ? PRODUCT_OPEN_GREET : PRODUCT_OPEN)));
     }
     if (PRICE_RE.test(folded)) parts.push(PRICE_NOTE); // hỏi giá: không báo số tiền, chỉ dẫn xem tại trang sản phẩm
-    if (products.length) parts.push("**Sản phẩm tham khảo** (xem giá và thành phần chi tiết tại trang sản phẩm):\n" + products.map((p) => `- [${p.title}](${p.url})`).join("\n"));
+    if (routine) {
+      for (const [label, blk, names] of [["Sáng", routine.am, ROUTINE_AM_STEPS], ["Tối", routine.pm, ROUTINE_PM_STEPS]]) {
+        parts.push([`**${label}**:`, ...blk.map((st) => `- ${names[st.step]}` + (st.product ? `: [${st.product.title}](${st.product.url})` : ""))].join("\n"));
+      }
+    } else if (products.length) parts.push("**Sản phẩm tham khảo**:\n" + products.map((p) => `- [${p.title}](${p.url})`).join("\n"));
     if (articles.length) parts.push("**Bài viết tham khảo**:\n" + articles.map((a) => `- [${a.title}](${a.url})`).join("\n"));
     if (isFaq) { parts.push(FAQ_MIXED); needsContact = true; }
     parts.push(withExpert(PRODUCT_CLOSE, expert));
@@ -469,8 +567,18 @@ async function chat(request, env, c, cors) {
   if (products.length || articles.length || DISCLAIMER_INTENTS.includes(intent)) parts.push(withExpert(DISCLAIMER, expert));
 
   let reply = parts.join("\n\n");
-  if (!complianceOk(reply)) { reply = SAFE_FALLBACK; products = []; articles = []; needsContact = true; intent = "blocked"; }
-  return json({ reply, related_products: products, related_articles: articles, store_info: storeInfo, needs_contact: needsContact, intent }, 200,
+  if (!complianceOk(reply)) { reply = SAFE_FALLBACK; products = []; articles = []; routine = null; need = null; needsContact = true; intent = "blocked"; }
+  // 30/11/2026 SPEC-CHAT-AI-2 mục 3: phân loại kind + trường mới (chữ y dược do trang lấy từ cấu hình, không sinh ở đây)
+  let kind;
+  if (intent === "red") kind = (PREG_RE.test(folded) || (rwFold && PREG_RE.test(rwFold))) ? "pregnancy" : "irritation";
+  else if (intent === "store" || intent === "book") kind = "store";
+  else if (intent === "product") kind = routine ? "routine" : "products";
+  else kind = "other";
+  const contact = ["pregnancy", "irritation", "store"].includes(kind);
+  const newProducts = kind === "products" ? products.slice(0, 3).map(productRef) : [];
+  const newArticles = kind === "products" ? articles.slice(0, 2).map((a) => ({ url: a.url, title: a.title })) : [];
+  return json({ reply, related_products: products, related_articles: articles, store_info: storeInfo, needs_contact: needsContact, intent,
+    kind, need: kind === "products" ? need : null, products: newProducts, articles: newArticles, routine: kind === "routine" ? routine : null, contact }, 200,
     { ...cors, "X-Answer-Source": intent === "blocked" ? "static" : source });
 }
 

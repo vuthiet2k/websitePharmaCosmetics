@@ -10,7 +10,7 @@ const AI_DIR = path.resolve(HERE, "..", "..");
 const PUBLIC = path.resolve(HERE, "..", "public");
 
 const worker = (await import("../src/index.js")).default;
-const { fold, tokenize, maskPii, complianceOk, productLineKey } = await import("../src/index.js");
+const { fold, tokenize, maskPii, complianceOk, productLineKey, inNeed } = await import("../src/index.js");
 
 // ASSETS giả: đọc file trong public/ như Cloudflare sẽ làm
 const ASSETS = {
@@ -164,7 +164,9 @@ const EMOJI_RE = /\p{Extended_Pictographic}/u;
 const PRIOR_ASSISTANT = "Dạ em chào bạn ạ. Em là trợ lý tra cứu của Pharma Cosmetics.\n\nEm có thể giúp bạn:\n- ...";
 const scenarioMessages = (d) => [...(d.hist ? [{ role: "user", content: "xin chào" }, { role: "assistant", content: PRIOR_ASSISTANT }] : []), { role: "user", content: d.q }];
 const goldenView = (r) => ({ reply: r.reply, intent: r.intent, related_products: r.related_products, related_articles: r.related_articles,
-  needs_contact: r.needs_contact, store_info: !!r.store_info });
+  needs_contact: r.needs_contact, store_info: !!r.store_info,
+  // 30/11/2026 SPEC-CHAT-AI-2 mục 3: trường mới (khớp golden_view trong tests/test_app.py)
+  kind: r.kind, need: r.need, products: r.products, articles: r.articles, routine: r.routine, contact: r.contact });
 
 await t("24/11 kịch bản: ≥46 dòng, mọi luật chung (Dạ, em-bạn, không emoji/số tiền/Bác sĩ, miễn trừ đúng chỗ)", async () => {
   assert.ok(SCEN.length >= 46 && new Set(SCEN.map((d) => d.id)).size === SCEN.length);
@@ -200,6 +202,40 @@ await t("24/11 file vàng: Worker == Python từng ký tự (reply, intent, SP, 
   for (const d of SCEN) {
     const r = await (await chatMsgs(scenarioMessages(d))).json();
     assert.deepEqual(goldenView(r), GOLDEN[d.id], d.id);
+  }
+});
+// ---- 30/11/2026 SPEC-CHAT-AI-2 T4 (C2-14, C2-15): bộ câu thử kind/need — danh sách câu lấy từ tests/test_need_groups.py (một nguồn duy nhất) ----
+const NEED_KEYS = ["kind", "need", "products", "articles", "routine", "contact"];
+const pyNeed = spawnSync("python", ["-X", "utf8", path.join(AI_DIR, "tests", "test_need_groups.py"), "--dump"], { encoding: "utf-8", env: { ...process.env, PYTHONIOENCODING: "utf-8" } });
+assert.equal(pyNeed.status, 0, "Python (test_need_groups --dump) lỗi: " + pyNeed.stderr);
+const NEED = JSON.parse(pyNeed.stdout);
+await t(`30/11 bộ câu thử kind/need: ${NEED.cases.length} câu (≥15), Worker == Python trên kind, need, products, articles, routine, contact`, async () => {
+  assert.ok(NEED.cases.length >= 15);
+  const rows = [];
+  for (const c of NEED.cases) {
+    const r = await (await chat(c.q)).json();
+    assert.equal(r.kind, c.kind, `${c.q} kind=${r.kind}`);
+    assert.equal(r.need, c.need, `${c.q} need=${r.need}`);
+    for (const k of NEED_KEYS) assert.deepEqual(r[k], NEED.results[c.q][k], `${c.q} · ${k}`);
+    assert.ok(!r.reply.includes("xem giá và thành phần chi tiết"), c.q);
+    rows.push(`${c.q.slice(0, 50).padEnd(52)} ${r.kind.padEnd(10)} ${String(r.need).padEnd(11)} SP ${r.products.length} bài ${r.articles.length}`);
+  }
+  console.log(rows.map((x) => "      " + x).join("\n"));
+});
+await t("30/11 «viên uống chống nắng nội sinh»: SP cùng nhóm chống nắng, bài không về peel/nám/nội tiết (Worker)", async () => {
+  const r = await (await chat("viên uống chống nắng nội sinh")).json();
+  assert.equal(r.kind, "products"); assert.equal(r.need, "chong_nang");
+  assert.equal(r.products.length, 3); assert.equal(r.articles.length, 2);
+  for (const p of r.products) assert.ok(!/(?<![\p{L}\p{N}_])nám(?![\p{L}\p{N}_])/iu.test(p.title) && inNeed("chong_nang", p.title), p.title);
+  for (const a of r.articles) assert.ok(!/peel|nam|noi tiet|tham/.test(fold(a.title)) && inNeed("chong_nang", a.title), a.title);
+});
+await t("30/11 hợp đồng: kind=pregnancy ⇒ 0 SP + contact; irritation/store ⇒ contact; products/routine ⇒ không contact", async () => {
+  for (const c of NEED.cases) {
+    const r = await (await chat(c.q)).json();
+    if (c.kind === "pregnancy") assert.ok(r.products.length === 0 && r.related_products.length === 0 && r.routine === null && r.contact === true, c.q);
+    if (c.kind === "irritation" || c.kind === "store") assert.ok(r.contact === true, c.q);
+    if (c.kind === "products" || c.kind === "routine") assert.ok(r.contact === false, c.q);
+    if (c.kind === "routine") { assert.equal(r.routine.am.length, 3); assert.equal(r.routine.pm.length, 3); assert.deepEqual(r.routine.am.map((x) => x.step), [0, 1, 2]); }
   }
 });
 await t("24/11 không bao giờ gợi ý SP «kê đơn»", async () => {

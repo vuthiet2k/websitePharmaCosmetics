@@ -50,6 +50,14 @@
 	window.addEventListener('message', function(e){
 		if (e.source === frame.contentWindow && e.data && e.data.type === 'pc-ai-chat:close') setOpen(false);
 	});
+	// 30/11/2026 (C2-04): khách bấm «Thêm vào giỏ» trong khung chat ⇒ cập nhật số giỏ ở trang cha, không cần F5.
+	window.addEventListener('message', function(e){
+		if (e.origin !== location.origin || e.source !== frame.contentWindow || !e.data || e.data.type !== 'pc-ai-chat:cart') return;
+		var n = parseInt(e.data.count, 10);
+		if (isNaN(n) || n < 0) return;
+		document.querySelectorAll('.count_item_pr').forEach(function(c){ c.textContent = n; c.classList.toggle('hidden-count', n === 0); });
+		if (window.ajaxCart && typeof window.ajaxCart.load === 'function') { try { window.ajaxCart.load(); } catch (err) {} }
+	});
 })();
 </script>
 {%- endif -%}

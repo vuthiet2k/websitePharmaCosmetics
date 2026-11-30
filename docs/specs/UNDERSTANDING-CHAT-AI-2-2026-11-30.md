@@ -1,6 +1,7 @@
 # UNDERSTANDING-CHAT-AI-2 — Chatbot /chat-ai, đợt yêu cầu thứ hai (30/11/2026)
 
-Trạng thái: **WAITING_CONFIRM** — chưa giao thẻ, chưa sửa mã.
+Trạng thái: **CONFIRMED** (30/11/2026) — chủ dự án xác nhận bản hiểu, chọn «làm theo đề xuất của BA» cho Q1–Q4. SPEC + thẻ: `SPEC-CHAT-AI-2-2026-11-30.md`.
+Chốt: Q1 bộ chip đợt hai (cấu hình `ai_chat_chips`) · Q2 đội soạn nháp thận trọng trong cấu hình, công tắc «đã duyệt» mặc định TẮT, tắt thì không hiện · Q3 mở trang đặt lịch hiện có · Q4 ẩn giá, giữ «Xem chi tiết».
 Mở rộng đợt một (`docs/specs/SPEC-CHAT-AI-2026-11-30.md`, BA khác lập — không làm lại).
 Theo dặn của chủ dự án (qua điều phối): BA chỉ chốt nghiệp vụ; hiện trạng mã do đội kiểm khi làm.
 

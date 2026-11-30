@@ -21,6 +21,10 @@
 {%- assign pc_zalo = '' -%}{%- if settings.contact_zalo_enable and settings.contact_zalo != blank -%}{%- assign pc_zalo = settings.contact_zalo | remove: ' ' | remove: '.' -%}{%- endif -%}
 {%- capture pc_ic_phone -%}{% include 'ui_icon', name: 'phone', size: 18 %}{%- endcapture -%}
 {%- capture pc_ic_zalo -%}{% include 'ui_icon', name: 'message-circle', size: 18 %}{%- endcapture -%}
+{%- comment -%} 30/11/2026 (C2-04/06): icon giỏ + lịch cho thẻ SP và nhóm nút liên hệ; đường dẫn đặt lịch dùng trường sẵn có (portal_booking_url → nút Hero 1 → /dat-lich-tu-van), không thêm trường mới. {%- endcomment -%}
+{%- capture pc_ic_cart -%}{% include 'ui_icon', name: 'shopping-cart', size: 16 %}{%- endcapture -%}
+{%- capture pc_ic_cal -%}{% include 'ui_icon', name: 'calendar-check', size: 18 %}{%- endcapture -%}
+{%- assign pc_booking = settings.portal_booking_url | default: settings.home_hero_btn1_url | default: '/dat-lich-tu-van' | strip -%}
 
 <script src="{{ 'skin-liqa-lighting.js' | asset_url }}" defer></script>
 <script src="{{ 'skin-liqa-mesh.js' | asset_url }}" defer></script>
@@ -47,7 +51,7 @@
 	<div class="flex flex-1 flex-col gap-2 overflow-y-auto bg-surface-soft p-3" data-chat-log role="log" aria-live="polite">
 		<p class="px-2 pb-1 text-center text-xs text-ink-muted">{{ settings.ai_chat_note | default: 'Gợi ý tự động, chỉ mang tính tham khảo — không thay thế tư vấn trực tiếp từ Chuyên gia.' | escape }}</p>
 		<div class="max-w-[88%] self-start whitespace-pre-line break-words rounded-2xl border border-line bg-white px-3 py-2 text-sm text-ink">{{ settings.ai_chat_welcome | default: 'Dạ chào bạn, em là chatbot Pharma Cosmetics ạ. Em giúp bạn tra cứu sản phẩm, bài viết, thông tin cửa hàng và hướng dẫn soi da bằng ảnh. Bạn cần em hỗ trợ gì ạ?' | escape }}</div>
-		{%- assign pc_chat_chips = settings.ai_chat_chips | default: 'Da dầu mụn dùng gì?;Tìm kem chống nắng;Quy trình phục hồi da;Soi da bằng ảnh' | split: ';' -%}
+		{%- assign pc_chat_chips = settings.ai_chat_chips | default: 'Da dầu mụn dùng gì?;KCN cho da nhạy cảm;Routine tối giản;Đặt lịch soi da 1:1' | split: ';' -%}
 		{%- if pc_chat_chips.size > 0 -%}
 		<div class="flex flex-wrap gap-2" data-chat-chips>
 			{%- for _c in pc_chat_chips limit: 5 -%}{%- assign _chip = _c | strip -%}{%- if _chip != '' -%}
@@ -120,11 +124,33 @@ window.PharmaSkinScanProductLabels = {
 </script>
 
 <script>
+/* 30/11/2026 (T3 chat-ai-2): cấu hình chữ/nhãn cho thẻ SP, routine, nhóm nút. Chữ y dược (tips/reason/notes) CHỈ hiện khi ai_chat_med_approved bật (Q2, C2-11). */
+window.PC_CHAT_CFG = {
+  approved: {% if settings.ai_chat_med_approved %}true{% else %}false{% endif %},
+  productsIntro: {{ settings.ai_chat_products_intro | default: 'Dưới đây là một số sản phẩm tại cửa hàng phù hợp với nhu cầu bạn hỏi:' | json }},
+  routineIntro: {{ settings.ai_chat_routine_intro | default: 'Gợi ý chu trình tối giản theo buổi:' | json }},
+  amSteps: {{ settings.ai_chat_routine_am_steps | default: 'Làm sạch;Dưỡng/Treatment;Chống nắng' | json }},
+  pmSteps: {{ settings.ai_chat_routine_pm_steps | default: 'Làm sạch;Dưỡng/Treatment;Dưỡng ẩm' | json }},
+  amNotes: {{ settings.ai_chat_routine_am_notes | default: '' | json }},
+  pmNotes: {{ settings.ai_chat_routine_pm_notes | default: '' | json }},
+  tips: { mun: {{ settings.ai_chat_tips_mun | default: '' | json }}, nam: {{ settings.ai_chat_tips_nam | default: '' | json }}, phuc_hoi: {{ settings.ai_chat_tips_phuc_hoi | default: '' | json }}, chong_nang: {{ settings.ai_chat_tips_chong_nang | default: '' | json }}, nhay_cam: {{ settings.ai_chat_tips_nhay_cam | default: '' | json }} },
+  reason: { mun: {{ settings.ai_chat_reason_mun | default: '' | json }}, nam: {{ settings.ai_chat_reason_nam | default: '' | json }}, phuc_hoi: {{ settings.ai_chat_reason_phuc_hoi | default: '' | json }}, chong_nang: {{ settings.ai_chat_reason_chong_nang | default: '' | json }}, nhay_cam: {{ settings.ai_chat_reason_nhay_cam | default: '' | json }} },
+  pregnancyNote: {{ settings.ai_chat_pregnancy_note | default: '' | json }},
+  irritationNote: {{ settings.ai_chat_irritation_note | default: '' | json }},
+  label: { detail: {{ settings.ai_chat_label_detail | default: 'Xem chi tiết' | json }}, cart: {{ settings.ai_chat_label_cart | default: 'Thêm vào giỏ' | json }}, added: {{ settings.skin_plan_added_label | default: 'Đã thêm vào giỏ' | json }}, booking: {{ settings.ai_chat_label_booking | default: 'Đặt lịch trị liệu 1:1' | json }}, call: {{ settings.ai_chat_label_call | default: 'Gọi' | json }}, zalo: {{ settings.ai_chat_label_zalo | default: 'Chat Zalo' | json }} },
+  booking: {{ pc_booking | json }},
+  /* SP kê toa (danh mục product_rx_collection) ⇒ ẩn giá + không «Thêm vào giỏ» — cùng nguồn alias như layouts/theme.bwt (pcRxAliases). */
+  rx: [{%- if settings.product_rx_collection != blank -%}{%- for pc_rx_p in collections[settings.product_rx_collection].products -%}{{ pc_rx_p.alias | json }}{%- unless forloop.last -%},{%- endunless -%}{%- endfor -%}{%- endif -%}]
+};
+</script>
+
+<script>
 document.addEventListener('DOMContentLoaded', function () {
   'use strict';
   var root = document.getElementById('pc-chat');
   if (!root) return;
   var COPY = window.PC_CHAT_COPY || {};
+  var CFG = window.PC_CHAT_CFG || {}, LBL = CFG.label || {};
   function $(sel) { return root.querySelector(sel); }
   var log = $('[data-chat-log]'), form = $('[data-chat-form]'), input = $('[data-chat-input]'), sendBtn = $('[data-chat-send]');
   var plus = $('[data-chat-plus]'), menu = $('[data-chat-menu]'), tray = $('[data-chat-tray]'), fileIn = $('[data-chat-file]');
@@ -213,24 +239,37 @@ document.addEventListener('DOMContentLoaded', function () {
   var IC_PHONE = {{ pc_ic_phone | strip_newlines | json }}, IC_ZALO = {{ pc_ic_zalo | strip_newlines | json }};
   var PHONE = (root.dataset.phone || '').replace(/[^0-9+]/g, ''), ZALO = (root.dataset.zalo || '').replace(/[^0-9]/g, '');
   function fmtPhone(n) { return /^0\d{9}$/.test(n) ? n.slice(0, 4) + '.' + n.slice(4, 7) + '.' + n.slice(7) : n; }
-  function addContact(el) {
-    if (PHONE || ZALO) {
+  var IC_CART = {{ pc_ic_cart | strip_newlines | json }}, IC_CAL = {{ pc_ic_cal | strip_newlines | json }};
+  var BOOKING = /^(\/(?!\/)|https:\/\/)/i.test(String(CFG.booking || '')) ? String(CFG.booking) : '';
+  var CHIP_BASE = 'inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-bold no-underline';
+  // 30/11/2026 (C2-06): withBooking ⇒ nhóm 3 nút «Đặt lịch / Gọi / Zalo» (số, Zalo, link đặt lịch đều từ cấu hình). Bong bóng lỗi chỉ Gọi/Zalo như đợt một.
+  function addContact(el, withBooking) {
+    var showBook = !!(withBooking && BOOKING);
+    if (PHONE || ZALO || showBook) {
       var row = document.createElement('div');
       row.className = 'mt-2 flex flex-wrap gap-2';
+      if (showBook) {
+        var bk = document.createElement('a');
+        bk.className = CHIP_BASE + ' border border-solid border-primary bg-btn text-btn-text hover:bg-btn-hover';
+        bk.href = BOOKING; bk.target = '_top';
+        bk.innerHTML = '<span aria-hidden="true">' + IC_CAL + '</span>';
+        bk.appendChild(document.createTextNode(LBL.booking || ''));
+        row.appendChild(bk);
+      }
       if (PHONE) {
         var a = document.createElement('a');
-        a.className = 'inline-flex min-h-[44px] items-center gap-2 rounded-full bg-btn px-4 text-sm font-bold text-btn-text no-underline hover:bg-btn-hover';
+        a.className = CHIP_BASE + ' bg-btn text-btn-text hover:bg-btn-hover';
         a.href = 'tel:' + PHONE;
         a.innerHTML = '<span aria-hidden="true">' + IC_PHONE + '</span>';
-        a.appendChild(document.createTextNode('Gọi ' + fmtPhone(PHONE)));
+        a.appendChild(document.createTextNode((LBL.call || 'Gọi') + ' ' + fmtPhone(PHONE)));
         row.appendChild(a);
       }
       if (ZALO) {
         var z = document.createElement('a');
-        z.className = 'inline-flex min-h-[44px] items-center gap-2 rounded-full border border-solid border-primary bg-white px-4 text-sm font-bold text-primary-deep no-underline hover:bg-brand-tint';
+        z.className = CHIP_BASE + ' border border-solid border-primary bg-white text-primary-deep hover:bg-brand-tint';
         z.href = 'https://zalo.me/' + ZALO; z.target = '_blank'; z.rel = 'noopener';
         z.innerHTML = '<span aria-hidden="true">' + IC_ZALO + '</span>';
-        z.appendChild(document.createTextNode('Chat Zalo'));
+        z.appendChild(document.createTextNode(LBL.zalo || 'Chat Zalo'));
         row.appendChild(z);
       }
       el.appendChild(row);
@@ -238,6 +277,196 @@ document.addEventListener('DOMContentLoaded', function () {
     scrollEnd();
     return el;
   }
+
+  // ---------- 30/11/2026 (T3 chat-ai-2): thẻ SP, routine, bài viết dựng từ dữ liệu cấu trúc (không innerHTML cho chữ động — C2-18) ----------
+  var NEEDS = { mun: 1, nam: 1, phuc_hoi: 1, chong_nang: 1, nhay_cam: 1 };
+  var RICH = 'w-full max-w-[96%] self-start break-words rounded-2xl border border-line bg-white p-3 text-sm text-ink';
+  var CARD_W = 'w-[152px] shrink-0 snap-start';
+  var infoCache = {};
+  function safeUrl(u) { u = String(u || ''); return /^(\/(?!\/)|https:\/\/)/i.test(u) ? u.slice(0, 500) : ''; }
+  function cleanProd(p) {
+    if (!p || typeof p !== 'object') return null;
+    var url = safeUrl(p.url), handle = String(p.handle || '');
+    if (!url) return null;
+    if (!/^[A-Za-z0-9._-]{1,200}$/.test(handle)) handle = (url.split('?')[0].split('/').filter(Boolean).pop() || '');
+    if (!/^[A-Za-z0-9._-]{1,200}$/.test(handle)) handle = '';
+    return { url: url, handle: handle, title: String(p.title || '').slice(0, 200) };
+  }
+  function cleanData(d) {
+    if (!d || typeof d !== 'object') return null;
+    var kinds = { products: 1, routine: 1, pregnancy: 1, irritation: 1, store: 1, other: 1 };
+    var out = { kind: kinds[d.kind] ? d.kind : 'other', need: NEEDS[d.need] ? d.need : null, contact: d.contact === true, products: [], articles: [], routine: null };
+    (Array.isArray(d.products) ? d.products : []).slice(0, 3).forEach(function (p) { var c = cleanProd(p); if (c) out.products.push(c); });
+    (Array.isArray(d.articles) ? d.articles : []).slice(0, 2).forEach(function (a) {
+      var u = a && safeUrl(a.url); if (u) out.articles.push({ url: u, title: String(a.title || '').slice(0, 200) });
+    });
+    if (out.kind === 'pregnancy') { out.products = []; out.contact = true; }
+    if (d.routine && typeof d.routine === 'object') {
+      var rt = { am: [], pm: [] };
+      ['am', 'pm'].forEach(function (k) {
+        (Array.isArray(d.routine[k]) ? d.routine[k] : []).slice(0, 3).forEach(function (it, i) {
+          var st = it && parseInt(it.step, 10);
+          rt[k].push({ step: (st >= 0 && st <= 2) ? st : i, product: it ? cleanProd(it.product) : null });
+        });
+      });
+      if (rt.am.length || rt.pm.length) out.routine = rt;
+    }
+    return out;
+  }
+  function lines(t) { return String(t || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean); }
+  function approved() { return CFG.approved === true; }
+  function fmtMoney(v) { return new Intl.NumberFormat('vi-VN').format(v) + ' ₫'; }
+  function imgUrl(u) {
+    u = String(u || '');
+    if (u.indexOf('//') === 0) u = 'https:' + u;
+    if (!/^https:\/\//i.test(u)) return '';
+    u = u.split('?')[0];
+    return u.indexOf('bizweb.dktcdn.net/thumb/') === -1 ? u.replace('bizweb.dktcdn.net/', 'bizweb.dktcdn.net/thumb/medium/') : u;
+  }
+  // Giá/ảnh lấy lúc hiển thị từ dữ liệu SP thật của Sapo (/products/<handle>.js), hạn 6 giây; lỗi ⇒ null (C2-02).
+  function fetchInfo(handle) {
+    if (!handle) return Promise.resolve(null);
+    if (infoCache[handle]) return infoCache[handle];
+    var ctl = window.AbortController ? new AbortController() : null, t = ctl ? setTimeout(function () { ctl.abort(); }, 6000) : null;
+    var pr = fetch('/products/' + encodeURIComponent(handle) + '.js', ctl ? { credentials: 'same-origin', signal: ctl.signal } : { credentials: 'same-origin' })
+      .then(function (res) { if (!res.ok) throw new Error('p'); return res.json(); })
+      .then(function (j) { clearTimeout(t); return j && typeof j === 'object' ? j : null; })
+      .catch(function () { clearTimeout(t); delete infoCache[handle]; return null; });
+    infoCache[handle] = pr;
+    return pr;
+  }
+  function notifyCart(count) {
+    if (window.parent && window.parent !== window) { try { window.parent.postMessage({ type: 'pc-ai-chat:cart', count: count }, window.location.origin); } catch (err) {} }
+  }
+  function addToCart(variantId, btn, url) {
+    btn.disabled = true;
+    fetch('/cart/add.js', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'quantity=1&variantId=' + encodeURIComponent(variantId) })
+      .then(function (res) { if (!res.ok) throw new Error('add'); return res.json(); })
+      .then(function () { return fetch('/cart.js', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).catch(function () { return null; }); })
+      .then(function (cart) {
+        var old = btn.getAttribute('data-label');
+        btn.querySelector('[data-cart-text]').textContent = LBL.added || '';
+        btn.disabled = false;
+        if (cart && typeof cart.item_count === 'number') notifyCart(cart.item_count);
+        setTimeout(function () { var s = btn.querySelector('[data-cart-text]'); if (s) s.textContent = old; }, 2500);
+      })
+      .catch(function () { window.open(url, '_top'); }); // không thêm được ⇒ mở trang SP để khách chọn/mua tại đó
+  }
+  function productCard(p, reason) {
+    var card = el('article', CARD_W + ' flex flex-col overflow-hidden rounded-xl border border-line bg-white');
+    var media = el('a', 'block aspect-square w-full overflow-hidden bg-surface-soft');
+    media.href = p.url; media.target = '_top'; media.tabIndex = -1; media.setAttribute('aria-hidden', 'true');
+    var body = el('div', 'flex flex-1 flex-col gap-1 p-2');
+    var name = el('a', 'line-clamp-2 break-words text-sm font-semibold text-ink no-underline', p.title);
+    name.href = p.url; name.target = '_top';
+    body.appendChild(name);
+    var priceBox = el('div', 'flex flex-wrap items-baseline gap-x-2');
+    body.appendChild(priceBox);
+    if (reason) body.appendChild(el('p', 'm-0 text-xs text-ink-muted', reason));
+    var acts = el('div', 'mt-auto flex flex-col gap-2 pt-1');
+    var detail = el('a', 'flex min-h-[44px] items-center justify-center rounded-full border border-solid border-primary bg-white px-3 text-center text-xs font-bold text-primary-deep no-underline hover:bg-brand-tint', LBL.detail || '');
+    detail.href = p.url; detail.target = '_top';
+    acts.appendChild(detail);
+    body.appendChild(acts);
+    card.appendChild(media); card.appendChild(body);
+    fetchInfo(p.handle).then(function (info) {
+      if (!info) return; // C2-02: không lấy được dữ liệu ⇒ không giá, không ảnh, giữ «Xem chi tiết»
+      var vs = Array.isArray(info.variants) ? info.variants : [];
+      var rx = (CFG.rx || []).indexOf(info.alias || p.handle) !== -1;
+      var src = imgUrl(typeof info.featured_image === 'string' ? info.featured_image : (info.featured_image && info.featured_image.src) || (info.images && info.images[0]));
+      if (src) {
+        var im = document.createElement('img');
+        im.className = 'block h-full w-full object-cover'; im.width = 300; im.height = 300; im.loading = 'lazy'; im.decoding = 'async';
+        im.alt = p.title || info.title || ''; im.src = src;
+        im.addEventListener('error', function () { if (im.parentNode) im.parentNode.removeChild(im); });
+        media.removeAttribute('aria-hidden'); media.appendChild(im);
+      }
+      var best = null;
+      vs.forEach(function (v) { var pr = Number(v && v.price); if (pr > 0 && (!best || pr < Number(best.price))) best = v; });
+      if (best && !rx) {
+        priceBox.appendChild(el('span', 'text-sm font-bold text-price', fmtMoney(Number(best.price))));
+        var cmp = Number(best.compare_at_price);
+        if (cmp > Number(best.price)) priceBox.appendChild(el('span', 'text-xs text-ink-muted line-through', fmtMoney(cmp)));
+      }
+      // C2-04: «Thêm vào giỏ» chỉ khi 1 biến thể + còn hàng + không phải SP kê toa
+      if (!rx && vs.length === 1 && vs[0].available === true && Number(vs[0].price) > 0 && vs[0].id) {
+        var cb = el('button', 'flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-1 rounded-full border-0 bg-btn px-3 text-xs font-bold text-btn-text hover:bg-btn-hover disabled:opacity-60');
+        cb.type = 'button'; cb.setAttribute('data-label', LBL.cart || '');
+        var ic = el('span', ''); ic.setAttribute('aria-hidden', 'true'); ic.innerHTML = IC_CART;
+        var tx = el('span', '', LBL.cart || ''); tx.setAttribute('data-cart-text', '');
+        cb.appendChild(ic); cb.appendChild(tx);
+        cb.addEventListener('click', function () { addToCart(vs[0].id, cb, p.url); });
+        acts.insertBefore(cb, detail);
+      }
+    });
+    return card;
+  }
+  function cardsRow(items) {
+    var row = el('div', 'mt-2 flex snap-x gap-2 overflow-x-auto pb-1');
+    items.forEach(function (c) { row.appendChild(c); });
+    return row;
+  }
+  function articlesList(box, articles) {
+    if (!articles.length) return;
+    var ul = el('ul', 'm-0 mt-3 flex list-none flex-col gap-1 p-0');
+    articles.forEach(function (a) {
+      var li = el('li', ''), l = el('a', LINK + ' inline-block min-h-[44px] leading-[44px]', a.title || a.url);
+      l.href = a.url; l.target = '_top'; li.appendChild(l); ul.appendChild(li);
+    });
+    box.appendChild(ul);
+  }
+  function renderRoutine(box, d) {
+    var names = { am: String(CFG.amSteps || '').split(';'), pm: String(CFG.pmSteps || '').split(';') };
+    var notes = { am: lines(CFG.amNotes), pm: lines(CFG.pmNotes) };
+    [['am', 'Sáng'], ['pm', 'Tối']].forEach(function (b) {
+      var items = d.routine[b[0]]; if (!items || !items.length) return;
+      box.appendChild(el('p', 'm-0 mt-3 text-sm font-bold text-primary-deep', b[1]));
+      var row = el('div', 'mt-1 flex snap-x gap-2 overflow-x-auto pb-1');
+      items.forEach(function (it, i) {
+        var col = el('div', CARD_W + ' flex flex-col gap-1');
+        col.appendChild(el('p', 'm-0 text-xs font-bold text-ink', (i + 1) + '. ' + (String(names[b[0]][it.step] || '').trim())));
+        if (approved() && notes[b[0]][it.step]) col.appendChild(el('p', 'm-0 text-xs text-ink-muted', notes[b[0]][it.step]));
+        if (it.product) col.appendChild(productCard(it.product, ''));
+        row.appendChild(col);
+      });
+      box.appendChild(row);
+    });
+  }
+  // Dựng bong bóng trả lời từ dữ liệu cấu trúc; trả về true nếu đã dựng (false ⇒ dùng đường chữ cũ).
+  function renderData(d, reply, needsContact) {
+    var box;
+    if (d.kind === 'products' && (d.products.length || d.articles.length)) {
+      box = bubble(RICH);
+      if (CFG.productsIntro) box.appendChild(el('p', 'm-0', CFG.productsIntro));
+      if (approved() && d.need) lines(CFG.tips && CFG.tips[d.need]).slice(0, 3).forEach(function (t) { box.appendChild(el('p', 'm-0 mt-1 pl-3', '• ' + t)); });
+      var reason = approved() && d.need ? String((CFG.reason && CFG.reason[d.need]) || '').trim() : '';
+      if (d.products.length) box.appendChild(cardsRow(d.products.map(function (p) { return productCard(p, reason); })));
+      articlesList(box, d.articles);
+      if (d.contact || needsContact) addContact(box, true);
+      scrollEnd(); return true;
+    }
+    if (d.kind === 'routine' && d.routine) {
+      box = bubble(RICH);
+      if (CFG.routineIntro) box.appendChild(el('p', 'm-0', CFG.routineIntro));
+      renderRoutine(box, d);
+      if (d.contact || needsContact) addContact(box, true);
+      scrollEnd(); return true;
+    }
+    if (d.kind === 'pregnancy' || d.kind === 'irritation' || d.kind === 'store' || d.contact) {
+      box = bubble(BOT);
+      renderReply(box, reply);
+      var note = d.kind === 'pregnancy' ? CFG.pregnancyNote : d.kind === 'irritation' ? CFG.irritationNote : '';
+      if (approved() && String(note || '').trim()) {
+        var nb = el('div', 'mt-2 rounded-xl bg-brand-tint p-2 text-sm');
+        lines(note).forEach(function (t) { nb.appendChild(el('p', 'm-0 mt-1 first:mt-0', t)); });
+        box.appendChild(nb);
+      }
+      addContact(box, true);
+      return true;
+    }
+    return false;
+  }
+
   // Bong bóng lỗi: chữ + nút «Thử lại» (gửi lại đúng câu cuối, không thêm bong bóng khách) + Gọi/Zalo.
   function errorBubble(text, retryText) {
     var el = bubble(BOT);
@@ -278,9 +507,10 @@ document.addEventListener('DOMContentLoaded', function () {
     data.e.slice(-MAX_ENTRIES).forEach(function (it) {
       if (!it || typeof it.t !== 'string' || (it.r !== 'u' && it.r !== 'b')) return;
       var t = it.t.slice(0, 2000);
-      entries.push({ r: it.r, t: t, c: it.c ? 1 : 0 });
+      var dd = it.r === 'b' ? cleanData(it.d) : null; // C2-17: dựng lại thẻ SP/nút từ dữ liệu cấu trúc, giá lấy lại lúc dựng
+      entries.push({ r: it.r, t: t, c: it.c ? 1 : 0, d: dd });
       if (it.r === 'u') { bubble(USER).textContent = t; } // textContent: chữ thô, không phân tích HTML
-      else { var el = bubble(BOT); renderReply(el, t); if (it.c) addContact(el); }
+      else if (!(dd && renderData(dd, t, it.c ? 1 : 0))) { var be = bubble(BOT); renderReply(be, t); if (it.c) addContact(be); }
     });
     (Array.isArray(data.h) ? data.h : []).slice(-MAX_ENTRIES).forEach(function (m) {
       if (m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string') history.push({ role: m.role, content: m.content.slice(0, 2000) });
@@ -314,11 +544,14 @@ document.addEventListener('DOMContentLoaded', function () {
         wait.remove();
         if (timedOut) { history.pop(); errorBubble(TIMEOUT_MSG, text); return; }
         if (r.ok && r.data && r.data.reply) {
-          var el = bubble(BOT), reply = String(r.data.reply).slice(0, 2000);
-          renderReply(el, r.data.reply);
-          if (r.data.needs_contact) addContact(el);
+          var reply = String(r.data.reply).slice(0, 2000), d = cleanData(r.data), nc = r.data.needs_contact ? 1 : 0;
+          if (!d || !renderData(d, r.data.reply, nc)) {
+            var be = bubble(BOT);
+            renderReply(be, r.data.reply);
+            if (nc) addContact(be);
+          }
           history.push({ role: 'assistant', content: reply });
-          entries.push({ r: 'u', t: text, c: 0 }); entries.push({ r: 'b', t: reply, c: r.data.needs_contact ? 1 : 0 });
+          entries.push({ r: 'u', t: text, c: 0 }); entries.push({ r: 'b', t: reply, c: nc, d: d });
           saveStore();
         } else {
           history.pop();

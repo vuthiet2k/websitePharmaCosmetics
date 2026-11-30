@@ -200,7 +200,10 @@ def check_scenario(d, r):
 
 def golden_view(r):
     return {"reply": r["reply"], "intent": r["intent"], "related_products": r["related_products"],
-            "related_articles": r["related_articles"], "needs_contact": r["needs_contact"], "store_info": bool(r["store_info"])}
+            "related_articles": r["related_articles"], "needs_contact": r["needs_contact"], "store_info": bool(r["store_info"]),
+            # 30/11/2026 SPEC-CHAT-AI-2 mục 3: trường mới (khớp goldenView trong cloudflare/test/parity.test.mjs)
+            "kind": r["kind"], "need": r["need"], "products": r["products"], "articles": r["articles"], "routine": r["routine"],
+            "contact": r["contact"]}
 
 
 def test_scenarios_count_and_ids():
@@ -233,7 +236,8 @@ def test_golden_replies_match():
 
 def test_response_keeps_old_fields_and_adds_intent():
     r = chat("retinol").json()
-    for k in ("reply", "related_products", "related_articles", "store_info", "needs_contact", "intent"):
+    for k in ("reply", "related_products", "related_articles", "store_info", "needs_contact", "intent",
+              "kind", "need", "products", "articles", "routine", "contact"):  # 30/11/2026 SPEC-CHAT-AI-2: giữ trường cũ + thêm trường mới
         assert k in r
 
 
