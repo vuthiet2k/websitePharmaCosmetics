@@ -394,28 +394,24 @@
   .swiper-container:not(.swiper-container-initialized) > .swiper-wrapper > .swiper-slide {
     flex: 0 0 auto;
   }
-  /* Skeleton Shimmer cho khung ảnh sản phẩm khi mạng chậm */
+  /* Skeleton shimmer: CHỈ khi khung còn ảnh lazy chưa tải xong (LazyLoad thêm .loaded/.error ⇒ tự dừng, không chạy vô hạn, không đụng link menu .image_thumb không có ảnh) */
   @keyframes pc-shimmer {
     0% { background-position: -200% 0; }
     100% { background-position: 200% 0; }
   }
-  .product-thumbnail,
-  .image_thumb,
-  .gallery-top .swiper-slide {
-    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+  .product-thumbnail:has(img[data-src]:not(.loaded):not(.error)),
+  .image_thumb:has(img[data-src]:not(.loaded):not(.error)),
+  .gallery-top .swiper-slide:has(img[data-src]:not(.loaded):not(.error)) {
+    background: linear-gradient(90deg, var(--pc-color-surface-soft) 25%, var(--pc-color-line-soft) 50%, var(--pc-color-surface-soft) 75%);
     background-size: 200% 100%;
-    animation: pc-shimmer 1.4s infinite linear;
+    animation: pc-shimmer 1.4s linear 6;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .product-thumbnail:has(img[data-src]:not(.loaded):not(.error)),
+    .image_thumb:has(img[data-src]:not(.loaded):not(.error)),
+    .gallery-top .swiper-slide:has(img[data-src]:not(.loaded):not(.error)) { animation: none; }
   }
 </style>
-<script>
-  window.addEventListener('pageshow', function (e) {
-    if (e.persisted) {
-      document.documentElement.classList.remove('is-loading');
-      var loader = document.getElementById('pc-page-loader');
-      if (loader) loader.style.display = 'none';
-    }
-  });
-</script>
 </head>
 	<body class="{{ template | replace: '.', ' ' | truncatewords: 1, '' }} pc-site-v3{% if template contains 'index' and is_skinhealthy_content == false %} pc-home-v3{% endif %}{% if settings.mobile_header_sticky %} pc-mh-sticky{% endif %}{% if settings.mobile_bottom_nav_enable %} max-[991px]:!pb-[calc(68px+env(safe-area-inset-bottom,0px))]{% endif %}" id="{{ page_title | alias }}">
 		<div class="opacity_menu"></div>

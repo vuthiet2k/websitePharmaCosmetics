@@ -32,6 +32,8 @@ Bổ sung cho `01-quy-chuan-theme-sapo.md` (quy chuẩn nền tảng Sapo). File
 | Sheet quản lý blog | `npm run sheet:blog` (= `python scripts/export-blog-sheet.py`) → `exports/quan-ly-blog.xlsx`: Hướng dẫn tag · Danh mục (giao diện, cấu hình đang trỏ tới) · Bài viết (cột tag tách riêng, cột "Tag dán vào Sapo" tự ghép bằng công thức). Nguồn bài = `data/articles.js`. Giá trị tag KHÔNG được chứa dấu phẩy (Sapo tách tag theo dấu phẩy) |
 
 ## 3. Quy ước code
+- **`assets/pc-ui.css` được cắt tự động (30/11/2026):** `npm run build:pc` chạy thêm `scripts/purge-pc-css.mjs` — gỡ selector có class/id không còn ở layouts/templates/snippets/JS riêng của theme (948 → ~678 KB). Class ghép động phải có dạng `tiền-tố-{{ biến }}` / `'tiền-tố-' + x` (script tự nhận tiền tố) hoặc thêm vào `SAFELIST` trong script; class do app bên thứ ba/Sapo sinh ra phải vào SAFELIST. Thấy CSS "mất" sau build ⇒ kiểm tra việc này trước.
+
 
 - Comment **tiếng Việt**, nêu **lý do** + ngày + mã vấn đề khi liên quan (`REOPEN 2026-09-11`,
   `T-106`, `MOPS`, `Zero-Wait 2026-08-10`...) — theo đúng phong cách có sẵn trong `dev-server.js`,
