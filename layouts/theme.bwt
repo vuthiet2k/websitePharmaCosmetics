@@ -124,13 +124,27 @@
 					if (i < 0 || title.length !== f.length) return esc(title);
 					return esc(title.slice(0, i)) + '<strong class="font-bold text-ink">' + esc(title.slice(i, i + qf.length)) + '</strong>' + esc(title.slice(i + qf.length));
 				}
-				function row(href, inner, label) {
-					return '<a href="' + esc(href) + '" class="pc-suggest-row flex min-h-[44px] items-center gap-3 border-0 border-b border-solid border-line-soft px-4 py-2 text-sm text-ink no-underline transition-colors hover:bg-surface-soft">'
+				function row(href, inner, label, rawTitle) {
+					var fillBtn = rawTitle
+						? '<button type="button" data-pc-fill="' + esc(rawTitle) + '" class="inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent text-sm text-ink-muted hover:bg-brand-tint hover:text-primary" aria-label="Điền từ khoá">&#8599;</button>'
+						: '';
+					return '<div class="pc-suggest-row flex min-h-[44px] items-center gap-2 border-0 border-b border-solid border-line-soft px-4 py-1.5 transition-colors hover:bg-surface-soft">'
+						+ '<a href="' + esc(href) + '" class="flex min-w-0 flex-1 items-center gap-3 py-1 text-sm text-ink no-underline">'
 						+ '<span class="shrink-0 text-ink-muted" aria-hidden="true">' + PC_SI_ICON + '</span>'
 						+ '<span class="min-w-0 flex-1 truncate">' + inner + '</span>'
 						+ (label ? '<span class="shrink-0 rounded-full bg-brand-tint px-2 py-0.5 text-xs font-semibold text-primary-deep">' + esc(label) + '</span>' : '')
-						+ '</a>';
+						+ '</a>'
+						+ fillBtn
+						+ '</div>';
 				}
+				var TRENDING_HTML = '<div class="border-0 border-t border-solid border-line-soft px-4 py-3">'
+					+ '<p class="m-0 mb-2 text-xs font-bold uppercase tracking-wider text-ink-muted">Xu hướng tìm kiếm</p>'
+					+ '<div class="flex flex-wrap gap-2">'
+					+ ['#Phục hồi da treatment', '#Kem chống nắng không cồn', '#Serum HA B5', '#BHA trị mụn ẩn'].map(function (tag) {
+						var q = tag.replace(/^#/, '');
+						return '<a href="/search?q=' + encodeURIComponent(q) + '&type=product" class="inline-flex items-center rounded-full bg-surface-soft px-3 py-1.5 text-xs font-medium text-ink no-underline hover:bg-brand-tint hover:text-brand-deep">' + esc(tag) + '</a>';
+					}).join('')
+					+ '</div></div>';
 				// Trả về HTML gợi ý cho từ khoá term. Có kết quả ⇒ danh sách + dòng «Tìm … trong cửa hàng»; không có ⇒ khối trống + nút hỏi AI (nếu bật chatbot).
 				window.pcSearchSuggest = function (term) {
 					var qf = fold(term).trim();
@@ -147,14 +161,28 @@
 						var k = h.it.k;
 						if (counts[k] >= CAP[k]) return;
 						counts[k]++; n++;
-						out += row(h.it.u, highlight(h.it.t, qf), PC_SI_L[k]);
+						out += row(h.it.u, highlight(h.it.t, qf), PC_SI_L[k], h.it.t);
 					});
-					var allRow = row('/search?q=' + encodeURIComponent(term) + '&type=product', esc(PC_SI_L.all.replace('{q}', term)), '');
-					if (n > 0) return '<div class="pc-suggest bg-white">' + out + allRow + '</div>';
+					var allRow = row('/search?q=' + encodeURIComponent(term) + '&type=product', esc(PC_SI_L.all.replace('{q}', term)), '', '');
+					if (n > 0) return '<div class="pc-suggest bg-white">' + out + allRow + TRENDING_HTML + '</div>';
 					// Không có gợi ý: dòng «Tìm …» + KHUNG TRỐNG DÙNG CHUNG (ui_search_empty: thông báo, nút hỏi trợ lý AI, chip từ khoá)
 					var empty = (typeof window.pcSearchEmptyHtml === 'function' && window.pcSearchEmptyHtml(term)) || '';
-					return '<div class="pc-suggest bg-white">' + allRow + empty + '</div>';
+					return '<div class="pc-suggest bg-white">' + allRow + empty + TRENDING_HTML + '</div>';
 				};
+				// Nút chèn nhanh (↗): điền từ khoá vào ô tìm kiếm đang mở
+				document.addEventListener('click', function (e) {
+					var fill = e.target.closest && e.target.closest('[data-pc-fill]');
+					if (!fill) return;
+					e.preventDefault();
+					e.stopPropagation();
+					var val = fill.getAttribute('data-pc-fill') || '';
+					var inp = document.querySelector('#mb-search-popup.is-active #mb-search-input') || document.querySelector('.search-overlay input[name="q"], input[name="query"]');
+					if (inp) {
+						inp.value = val;
+						inp.focus();
+						inp.dispatchEvent(new Event('input', { bubbles: true }));
+					}
+				});
 				// Nút «Hỏi trợ lý AI»: mở khung chat (snippets/ai_chat.bwt) kèm câu hỏi
 				document.addEventListener('click', function (e) {
 					var b = e.target.closest && e.target.closest('[data-ai-ask]');
@@ -354,6 +382,40 @@
 {{ content_for_header }}
 {%- comment -%} D06: Tailwind cũ dựng sẵn thay CDN — CUỐI <head> như <style> CDN cũ (xem chú thích đầu <head>). {%- endcomment -%}
 {{ 'pc-ui.css' | asset_url | stylesheet_tag }}
+<style>
+  /* Critical CSS: tránh vỡ dọc Swiper trước khi JS khởi tạo */
+  .swiper:not(.swiper-initialized) > .swiper-wrapper,
+  .swiper-container:not(.swiper-container-initialized) > .swiper-wrapper {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .swiper:not(.swiper-initialized) > .swiper-wrapper > .swiper-slide,
+  .swiper-container:not(.swiper-container-initialized) > .swiper-wrapper > .swiper-slide {
+    flex: 0 0 auto;
+  }
+  /* Skeleton Shimmer cho khung ảnh sản phẩm khi mạng chậm */
+  @keyframes pc-shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+  .product-thumbnail,
+  .image_thumb,
+  .gallery-top .swiper-slide {
+    background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
+    background-size: 200% 100%;
+    animation: pc-shimmer 1.4s infinite linear;
+  }
+</style>
+<script>
+  window.addEventListener('pageshow', function (e) {
+    if (e.persisted) {
+      document.documentElement.classList.remove('is-loading');
+      var loader = document.getElementById('pc-page-loader');
+      if (loader) loader.style.display = 'none';
+    }
+  });
+</script>
 </head>
 	<body class="{{ template | replace: '.', ' ' | truncatewords: 1, '' }} pc-site-v3{% if template contains 'index' and is_skinhealthy_content == false %} pc-home-v3{% endif %}{% if settings.mobile_header_sticky %} pc-mh-sticky{% endif %}{% if settings.mobile_bottom_nav_enable %} max-[991px]:!pb-[calc(68px+env(safe-area-inset-bottom,0px))]{% endif %}" id="{{ page_title | alias }}">
 		<div class="opacity_menu"></div>

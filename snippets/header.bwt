@@ -397,12 +397,15 @@
 
 	const handleScroll = () => {
 		const currentY = window.scrollY || window.pageYOffset || 0;
-		// 20/11/2026 SPEC-HOME-HEADER-01: ngưỡng >= 20 để mốc scrollY=20 đã ở trạng thái cuộn (AC-01.3/03.1), một nguồn duy nhất sau khi gỡ listener ở footer_script
-		const isScrolled = currentY >= 20;
+		// 30/11/2026: Scroll Hysteresis — cuộn xuống > 80px mới thu gọn, cuộn lên < 30px mới mở rộng lại để tránh giật/nhấp nháy
+		const wasScrolled = header.classList.contains('is-scrolled');
+		const isScrolled = wasScrolled ? currentY >= 30 : currentY > 80;
 
 		// 1. Khi ở đầu trang chủ có Hero thì nền trong suốt (header-transparent)
 		if (isHomeWithHero) {
 			header.classList.toggle('header-transparent', !isScrolled);
+		} else {
+			header.classList.remove('header-transparent');
 		}
 
 		// 2. Khi scroll thì card-header (topbar) ẩn đi (is-scrolled)
