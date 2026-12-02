@@ -12,13 +12,31 @@
 			<div class="filter-group border-0 border-b border-solid border-line-soft pb-2 last:border-b-0">
 				<h3 class="m-0"><button type="button" class="filter-group-toggle [&[aria-expanded=true]>svg]:rotate-180 [&>svg]:transition-transform flex min-h-[44px] min-[992px]:min-h-0 min-[992px]:py-2 w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent p-0 text-left text-sm font-bold uppercase tracking-wider text-brand-deep" aria-expanded="true"><span>{{ settings.filter_type_title | default: 'LOẠI SẢN PHẨM' }}</span>{% include 'ui_icon', name: 'chevron-down', size: 20 %}</button></h3>
 				<div class="filter-items-list flex flex-col">
+					{%- comment -%} 03/12/2026 (bộ lọc v2, tiêu chí 3): gộp loại chỉ khác hoa/thường (strip + downcase) thành 1 dòng — hiển thị cách viết đầu tiên, tick = OR mọi biến thể. Dùng tiền tố '§' + contains, không so sánh sau slice. {%- endcomment -%}
+					{%- assign afw_seen = '§' -%}
 					{%- for type in collection.all_types -%}
-					{%- if type != '' -%}
-					<label class="sapo-filter-item flex min-h-[44px] min-[992px]:min-h-0 min-[992px]:py-1 cursor-pointer items-center gap-2.5 text-sm text-ink [&.is-active]:font-semibold [&.is-active]:text-brand-deep">
-						<input type="checkbox" class="sapo-filter-checkbox filter-checkbox-input h-5 w-5 shrink-0 cursor-pointer accent-primary" data-group="PRODUCT_TYPE" data-field="product_type.filter_key" data-text="{{ type }}" data-operator="OR" value="(&#34;{{ type }}&#34;)">
-						<span class="sapo-filter-text">{{ type }}</span>
-					</label>
+					{%- assign afw_tk = type | strip | downcase -%}
+					{%- assign afw_probe = '§' | append: afw_tk | append: '§' -%}
+					{%- if afw_tk != '' -%}{%- unless afw_seen contains afw_probe -%}
+					{%- assign afw_seen = afw_seen | append: afw_tk | append: '§' -%}
+					{%- assign afw_vars = '' -%}
+					{%- assign afw_val = '' -%}
+					{%- assign afw_n = 0 -%}
+					{%- for t2 in collection.all_types -%}
+					{%- assign afw_tk2 = t2 | strip | downcase -%}
+					{%- if afw_tk2 == afw_tk -%}
+					{%- assign afw_n = afw_n | plus: 1 -%}
+					{%- if afw_n > 1 -%}{%- assign afw_val = afw_val | append: ' OR ' -%}{%- assign afw_vars = afw_vars | append: '§' -%}{%- endif -%}
+					{%- assign afw_val = afw_val | append: '(&#34;' | append: t2 | append: '&#34;)' -%}
+					{%- assign afw_vars = afw_vars | append: t2 -%}
 					{%- endif -%}
+					{%- endfor -%}
+					{%- if afw_n > 1 -%}{%- assign afw_val = '(' | append: afw_val | append: ')' -%}{%- endif -%}
+					<label class="sapo-filter-item flex min-h-[44px] min-[992px]:min-h-0 min-[992px]:py-1 cursor-pointer items-center gap-2.5 text-sm text-ink [&.is-active]:font-semibold [&.is-active]:text-brand-deep">
+						<input type="checkbox" class="sapo-filter-checkbox filter-checkbox-input h-5 w-5 shrink-0 cursor-pointer accent-primary" data-group="PRODUCT_TYPE" data-field="product_type.filter_key" data-text="{{ type }}" data-variants="{{ afw_vars | escape }}" data-operator="OR" value="{{ afw_val }}">
+						<span class="sapo-filter-text">{{ type }}</span><span class="text-ink-muted" data-afw-count></span>
+					</label>
+					{%- endunless -%}{%- endif -%}
 					{%- endfor -%}
 				</div>
 			</div>
@@ -34,7 +52,7 @@
 					{%- if tag != '' -%}
 					<label class="sapo-filter-item flex min-h-[44px] min-[992px]:min-h-0 min-[992px]:py-1 cursor-pointer items-center gap-2.5 text-sm text-ink [&.is-active]:font-semibold [&.is-active]:text-brand-deep">
 						<input type="checkbox" class="sapo-filter-checkbox filter-checkbox-input h-5 w-5 shrink-0 cursor-pointer accent-primary" data-group="{{ settings.filter_tag1_title | default: 'tag1' }}" data-field="tags" data-text="{{ tag }}" data-operator="OR" value="(&#34;{{ tag }}&#34;)">
-						<span class="sapo-filter-text">{{ tag }}</span>
+						<span class="sapo-filter-text">{{ tag }}</span><span class="text-ink-muted" data-afw-count></span>
 					</label>
 					{%- endif -%}
 					{%- endfor -%}
@@ -53,7 +71,7 @@
 					{%- if tag != '' -%}
 					<label class="sapo-filter-item flex min-h-[44px] min-[992px]:min-h-0 min-[992px]:py-1 cursor-pointer items-center gap-2.5 text-sm text-ink [&.is-active]:font-semibold [&.is-active]:text-brand-deep">
 						<input type="checkbox" class="sapo-filter-checkbox filter-checkbox-input h-5 w-5 shrink-0 cursor-pointer accent-primary" data-group="{{ settings.filter_tag2_title | default: 'tag2' }}" data-field="tags" data-text="{{ tag }}" data-operator="OR" value="(&#34;{{ tag }}&#34;)">
-						<span class="sapo-filter-text">{{ tag }}</span>
+						<span class="sapo-filter-text">{{ tag }}</span><span class="text-ink-muted" data-afw-count></span>
 					</label>
 					{%- endif -%}
 					{%- endfor -%}
@@ -71,7 +89,7 @@
 					{%- if tag != '' -%}
 					<label class="sapo-filter-item flex min-h-[44px] min-[992px]:min-h-0 min-[992px]:py-1 cursor-pointer items-center gap-2.5 text-sm text-ink [&.is-active]:font-semibold [&.is-active]:text-brand-deep">
 						<input type="checkbox" class="sapo-filter-checkbox filter-checkbox-input h-5 w-5 shrink-0 cursor-pointer accent-primary" data-group="{{ settings.filter_tag3_title | default: 'tag3' }}" data-field="tags" data-text="{{ tag }}" data-operator="OR" value="(&#34;{{ tag }}&#34;)">
-						<span class="sapo-filter-text">{{ tag }}</span>
+						<span class="sapo-filter-text">{{ tag }}</span><span class="text-ink-muted" data-afw-count></span>
 					</label>
 					{%- endif -%}
 					{%- endfor -%}
@@ -87,7 +105,7 @@
 					{%- if vendor != '' -%}
 					<label class="sapo-filter-item flex min-h-[44px] min-[992px]:min-h-0 min-[992px]:py-1 cursor-pointer items-center gap-2.5 text-sm text-ink [&.is-active]:font-semibold [&.is-active]:text-brand-deep">
 						<input type="checkbox" class="sapo-filter-checkbox filter-checkbox-input h-5 w-5 shrink-0 cursor-pointer accent-primary" data-group="Hãng" data-field="vendor" data-text="{{ vendor }}" data-operator="OR" value="(&#34;{{ vendor }}&#34;)">
-						<span class="sapo-filter-text">{{ vendor }}</span>
+						<span class="sapo-filter-text">{{ vendor }}</span><span class="text-ink-muted" data-afw-count></span>
 					</label>
 					{%- endif -%}
 					{%- endfor -%}
@@ -177,7 +195,7 @@
 			thumbMin.style.left = pMin + '%';
 			thumbMax.style.left = pMax + '%';
 			lblMin.textContent = formatPrice(min);
-			lblMax.textContent = max >= PRICE_MAX ? '5.000.000đ+' : formatPrice(max);
+			lblMax.textContent = max >= PRICE_MAX ? formatPrice(PRICE_MAX) + '+' : formatPrice(max);
 		}
 		function valueAt(clientX) {
 			var r = track.getBoundingClientRect();
@@ -205,6 +223,18 @@
 		elMin.addEventListener('input', updateSlider);
 		elMax.addEventListener('input', updateSlider);
 		updateSlider();
+		/* 03/12/2026 (bộ lọc v2, tiêu chí 4): đặt lại trần thanh kéo = giá cao nhất của danh mục (col.js dùng chung PRICE_CAP). */
+		window.afwSetPriceMax = function (n) {
+			var old = PRICE_MAX;
+			if (!(n >= PRICE_STEP) || n === old) return;
+			var atTop = parseInt(elMax.value, 10) >= old;
+			PRICE_MAX = n;
+			window.PRICE_CAP = n;
+			elMin.max = n; elMax.max = n;
+			if (atTop || parseInt(elMax.value, 10) > n) elMax.value = n;
+			if (parseInt(elMin.value, 10) > n) elMin.value = n;
+			updateSlider();
+		};
 	}
 
 	/* ════════════════════════════════════════════════
@@ -215,6 +245,11 @@
 	var FILTER_LIMIT = 8;
 
 	function isHidden(el) { return el.classList.contains('hidden'); }
+
+	/* 03/12/2026 (bộ lọc v2): mục có 0 sản phẩm bị ẩn bằng data-afw-zero — logic "Xem thêm"/tìm kiếm chỉ tính mục còn sống (getItems). */
+	function liveItems(list) {
+		return Array.prototype.slice.call(list.querySelectorAll('.sapo-filter-item')).filter(function (i) { return !i.hasAttribute('data-afw-zero'); });
+	}
 
 	/* Collapse: ẩn item > LIMIT (trừ item đang bật) */
 	function applyCollapse(items, isOn) {
@@ -233,11 +268,11 @@
 	function checkedItem(item) { return !!item.querySelector('input:checked'); }
 	function activePill(item) { return item.classList.contains('active'); }
 
-	function makeMoreButton(list, items, collapse) {
+	function makeMoreButton(list, getItems, collapse) {
 		var btn = document.getElementById('afw-more-tpl').content.firstElementChild.cloneNode(true);
 		list.parentNode.insertBefore(btn, list.nextSibling);
 		function updateBtn() {
-			var h = items.filter(isHidden).length;
+			var h = getItems().filter(isHidden).length;
 			btn.querySelector('.afw-more-label').textContent = h > 0 ? 'Xem thêm (' + h + ')' : 'Thu gọn';
 			btn.querySelector('.afw-more-ico-down').classList.toggle('hidden', h === 0);
 			btn.querySelector('.afw-more-ico-up').classList.toggle('hidden', h > 0);
@@ -247,6 +282,7 @@
 			list.classList.toggle('pr-1', h === 0);
 		}
 		btn.addEventListener('click', function () {
+			var items = getItems();
 			if (items.some(isHidden)) items.forEach(function (i) { i.classList.remove('hidden'); });
 			else collapse();
 			updateBtn();
@@ -259,9 +295,9 @@
 	function initCheckboxGroup(group) {
 		var list = group.querySelector('.filter-items-list');
 		if (!list) return;
-		var items = Array.prototype.slice.call(list.querySelectorAll('.sapo-filter-item'));
-		if (items.length <= FILTER_LIMIT) return;
-		var collapse = function () { applyCollapse(items, checkedItem); };
+		var getItems = function () { return liveItems(list); };
+		if (getItems().length <= FILTER_LIMIT) return;
+		var collapse = function () { applyCollapse(getItems(), checkedItem); };
 		collapse();
 
 		var frag = document.getElementById('afw-search-tpl').content.cloneNode(true);
@@ -269,7 +305,7 @@
 		var noResults = frag.querySelector('.filter-no-results');
 		list.parentNode.insertBefore(searchWrap, list);
 		list.parentNode.insertBefore(noResults, list);
-		var more = makeMoreButton(list, items, collapse);
+		var more = makeMoreButton(list, getItems, collapse);
 
 		searchWrap.querySelector('.filter-group-search').addEventListener('input', function () {
 			var q = this.value.trim().toLowerCase();
@@ -282,7 +318,7 @@
 				return;
 			}
 			more.btn.classList.add('hidden');
-			items.forEach(function (item) {
+			getItems().forEach(function (item) {
 				var text = (item.querySelector('.sapo-filter-text') || item).textContent.trim().toLowerCase();
 				var show = text.indexOf(q) !== -1;
 				item.classList.toggle('hidden', !show);
@@ -300,6 +336,21 @@
 			}
 			more.update();
 		});
+
+		/* Sau khi ẩn mục 0 SP: còn ≤ LIMIT mục ⇒ bỏ ô tìm + nút Xem thêm, hiện hết; ngược lại thu gọn lại theo mục còn sống. */
+		group._afwRefresh = function () {
+			var few = getItems().length <= FILTER_LIMIT;
+			searchWrap.classList.toggle('hidden', few);
+			noResults.classList.add('hidden');
+			more.btn.classList.toggle('hidden', few);
+			if (few) {
+				getItems().forEach(function (i) { i.classList.remove('hidden'); });
+				list.classList.remove('max-h-64', 'overflow-y-auto', 'pr-1');
+			} else {
+				collapse();
+				more.update();
+			}
+		};
 	}
 
 	/* ── Pill group (filter-pills-wrapper) ── */
@@ -310,7 +361,114 @@
 		if (items.length <= FILTER_LIMIT) return;
 		var collapse = function () { applyCollapse(items, activePill); };
 		collapse();
-		makeMoreButton(list, items, collapse);
+		makeMoreButton(list, function () { return items; }, collapse);
+	}
+
+	/* ════════════════════════════════════════════════
+	   ── Đếm SP theo từng lựa chọn (03/12/2026, bộ lọc v2, tiêu chí 1–2) ──
+	   Sau khi trang hiện, hỏi Sapo /search?view=data&q=collections:<id> AND <field>:<value> (đúng chuỗi mà bộ lọc sẽ gửi),
+	   đọc số trong .sort-count-num; không có = 0. Mục 0 ⇒ ẩn; nhóm hết mục ⇒ ẩn cả nhóm. Lỗi mạng ⇒ giữ nguyên hiện (không ẩn bừa).
+	   ════════════════════════════════════════════════ */
+	var COUNT_PARALLEL = 4;
+	var COUNT_MAX_PER_GROUP = 40; /* nhóm loại/hãng quá dài (danh mục lớn) ⇒ không đếm, tránh bắn hàng trăm request */
+
+	function collectionId() {
+		var f = window.filter && window.filter.fields && window.filter.fields.collection;
+		var v = f && f.values && f.values[0] && f.values[0].value;
+		return /^\d+$/.test(String(v || '')) ? String(v) : '';
+	}
+	function searchUrl(q, sortby) {
+		return '/search?view=data&q=' + encodeURIComponent(q) + (sortby ? '&sortby=' + encodeURIComponent(sortby) : '');
+	}
+	function fetchText(url) {
+		return fetch(url, { credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest' } }).then(function (r) {
+			if (!r.ok) throw new Error('http ' + r.status);
+			return r.text();
+		});
+	}
+	function readCount(html) {
+		var m = /sort-count-num"[^>]*>\s*(\d[\d.,]*)/.exec(html);
+		return m ? parseInt(m[1].replace(/[^\d]/g, ''), 10) : 0;
+	}
+
+	function runQueue(tasks, limit) {
+		var next = 0;
+		function worker() {
+			if (next >= tasks.length) return;
+			var t = tasks[next++];
+			t().then(worker, worker);
+		}
+		for (var i = 0; i < limit; i++) worker();
+	}
+
+	function applyCounts(cid) {
+		var tasks = [];
+		var groups = Array.prototype.slice.call(document.querySelectorAll('.aside-filter-groups .filter-group'));
+		groups.forEach(function (group) {
+			var items = Array.prototype.slice.call(group.querySelectorAll('.sapo-filter-item'));
+			if (!items.length) return;
+			var first = items[0].querySelector('input');
+			if (!first) return;
+			if (first.getAttribute('data-field') !== 'tags' && items.length > COUNT_MAX_PER_GROUP) return;
+			var pending = items.length;
+			function done() {
+				pending--;
+				if (pending > 0) return;
+				var live = items.filter(function (i) { return !i.hasAttribute('data-afw-zero'); });
+				if (typeof group._afwRefresh === 'function') group._afwRefresh();
+				group.classList.toggle('hidden', live.length === 0);
+			}
+			items.forEach(function (item) {
+				var input = item.querySelector('input');
+				var q = 'collections:' + cid + ' AND ' + input.getAttribute('data-field') + ':' + input.value;
+				tasks.push(function () {
+					return fetchText(searchUrl(q)).then(function (html) {
+						var n = readCount(html);
+						var badge = item.querySelector('[data-afw-count]');
+						if (badge) badge.textContent = ' (' + n.toLocaleString('vi-VN') + ')';
+						/* tag có 0 SP ⇒ ẩn (trừ mục đang tick). Loại/hãng lấy từ collection nên luôn ≥ 1 — chỉ hiện số. */
+						if (n === 0 && !input.checked) {
+							item.setAttribute('data-afw-zero', '1');
+							item.classList.add('hidden');
+						}
+						done();
+					}, function () { done(); });
+				});
+			});
+		});
+		runQueue(tasks, COUNT_PARALLEL);
+	}
+
+	/* Trần thanh giá = giá cao nhất danh mục: sort price_min:desc, lấy giá lớn nhất trong các thẻ trang đầu (Liquid chỉ có trang hiện tại). */
+	function applyPriceMax(cid) {
+		if (typeof window.afwSetPriceMax !== 'function') return;
+		fetchText(searchUrl('collections:' + cid, 'price_min:desc')).then(function (html) {
+			var doc = new DOMParser().parseFromString(html, 'text/html');
+			var max = 0;
+			doc.querySelectorAll('article .text-price, article .text-flash-text').forEach(function (el) {
+				var n = parseInt((el.textContent || '').replace(/[^\d]/g, ''), 10);
+				if (n > max) max = n;
+			});
+			if (!(max > 0)) return; /* thiếu dữ liệu ⇒ giữ 5.000.000 */
+			var step = max <= 1000000 ? 100000 : (max <= 5000000 ? 500000 : 1000000);
+			window.afwSetPriceMax(Math.ceil(max / step) * step);
+			/* URL đang có khoảng giá lớn hơn trần cũ (đã bị kẹp lúc nạp) ⇒ khôi phục theo trần mới rồi lọc lại */
+			var params = new URLSearchParams(location.search);
+			var pm = typeof _parsePrice === 'function' ? _parsePrice(params.get('q') || '') : null;
+			var eMin = document.getElementById('afw-price-min'), eMax = document.getElementById('afw-price-max');
+			if (pm && eMin && eMax && (parseInt(eMin.value, 10) !== pm[0] || parseInt(eMax.value, 10) !== pm[1])) {
+				eMin.value = pm[0]; eMax.value = pm[1];
+				eMin.dispatchEvent(new Event('input')); eMax.dispatchEvent(new Event('input'));
+				if (typeof doSearch === 'function') doSearch(parseInt(params.get('page'), 10) || 1);
+			}
+		}).catch(function () { /* lỗi mạng ⇒ giữ 5.000.000 */ });
+	}
+
+	function startCounts() {
+		var cid = collectionId();
+		if (!cid || !window.fetch) return; /* trang /search không có danh mục ⇒ không đếm */
+		applyCounts(cid);
+		applyPriceMax(cid);
 	}
 
 	/* Chạy sau tất cả DOMContentLoaded handlers (kể cả jQuery restore-from-URL) */
@@ -327,6 +485,9 @@
 				var tg = group.querySelector('.filter-group-toggle');
 				if (tg && tg.getAttribute('aria-expanded') === 'true') tg.click();
 			});
+			/* Đếm sau khi lưới SP đã hiện — không chặn trang */
+			if (document.readyState === 'complete') startCounts();
+			else window.addEventListener('load', function () { setTimeout(startCounts, 0); });
 		}, 0);
 	});
 })();

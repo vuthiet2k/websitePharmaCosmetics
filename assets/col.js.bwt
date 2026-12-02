@@ -24,7 +24,7 @@ function _formatPrice(val) {
      Trước đây gửi &price_min=&price_max= rời ⇒ Sapo bỏ qua, lọc giá không có tác dụng. */
 var SAPO_SORT = { 'price-asc': 'price_min:asc', 'price-desc': 'price_min:desc', 'alpha-asc': 'name:asc', 'alpha-desc': 'name:desc', 'created-desc': 'created_on:desc', 'created-asc': 'created_on:asc' };
 function _sapoSort(val) { return SAPO_SORT[val] || ''; }
-var PRICE_CAP = 5000000; /* bằng max của thanh trượt (aside-filter.bwt) — kéo hết ⇒ không giới hạn trên */
+var PRICE_CAP = 5000000; /* bằng max của thanh trượt (aside-filter.bwt) — kéo hết ⇒ không giới hạn trên. 03/12/2026: aside-filter.bwt gọi afwSetPriceMax() đặt lại = giá cao nhất danh mục (biến toàn cục này đổi theo). */
 function _priceExpr(min, max) {
 	var parts = [];
 	if (min > 0) parts.push('>' + (min - 1));
@@ -85,6 +85,20 @@ var CollectionFilter = (function () {
 	}
 
 	/* 20/11/2026: nhãn chip = tên nhóm chứa ô tick (data-group, vd "Thành phần hoạt tính" / "Vấn đề về da") — trước dùng cố định "Tình trạng da" cho MỌI tag. */
+	/* 03/12/2026 (bộ lọc v2, tiêu chí 3): loại SP chỉ khác hoa/thường được gộp 1 dòng (data-variants, ngăn bằng §) ⇒ mọi biến thể quy về cách viết của dòng đó (data-text): chip chỉ hiện 1 nhãn, bỏ chip bỏ đủ biến thể. */
+	function _canon(field, v) {
+		var lv = String(v).trim().toLowerCase();
+		var els = document.querySelectorAll('.filter-checkbox-input[data-variants]');
+		for (var i = 0; i < els.length; i++) {
+			if (els[i].getAttribute('data-field') !== field) continue;
+			var vs = (els[i].getAttribute('data-variants') || '').split('§');
+			for (var k = 0; k < vs.length; k++) {
+				if (vs[k].trim().toLowerCase() === lv) return els[i].getAttribute('data-text');
+			}
+		}
+		return v;
+	}
+
 	function _groupLabel(field, val, fallback) {
 		var els = document.querySelectorAll('.filter-checkbox-input[data-field], .filter-pill-btn[data-field]');
 		for (var i = 0; i < els.length; i++) {
@@ -123,8 +137,9 @@ var CollectionFilter = (function () {
 			var qvs = inner.match(/"([^"]+)"/g);
 			if (qvs) {
 				qvs.forEach(function (v) {
-					var val = v.replace(/"/g, '');
-					filters.push({ field: field, value: val, display: val, label: _groupLabel(field, val, lbl) });
+					var val = _canon(field, v.replace(/"/g, ''));
+					var dup = filters.some(function (f) { return f.field === field && f.value === val; });
+					if (!dup) filters.push({ field: field, value: val, display: val, label: _groupLabel(field, val, lbl) });
 				});
 			} else {
 				/* Single unquoted: vendor:(Kozilar) or tags:(Da khô) */
@@ -155,7 +170,7 @@ var CollectionFilter = (function () {
 			if (qvs) {
 				var remaining = qvs
 					.map(function (v) { return v.replace(/"/g, ''); })
-					.filter(function (v) { return v !== removeValue; });
+					.filter(function (v) { return _canon(removeField, v) !== _canon(removeField, removeValue); });
 				if (!remaining.length) return; // drop clause
 				if (remaining.length === 1) {
 					newClauses.push(removeField + ':(("' + remaining[0] + '"))');
