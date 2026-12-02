@@ -19,7 +19,7 @@
 {%- assign pc_bd_group = pc_bs_group -%}{%- assign pc_bd_plan = pc_bs_plan -%}{%- assign pc_bd_body = pc_bs_body -%}
 {%- assign pc_bd_age = pc_bs_age -%}{%- assign pc_bd_city = pc_bs_city -%}{%- assign pc_bd_weeks = pc_bs_weeks -%}
 {%- assign pc_bd_cond = pc_bs_cond | default: pc_bs_group -%}{%- assign pc_bd_photo = pc_bs_photo -%}
-{%- assign pc_bd_lt = pc_bs_lt -%}{%- assign pc_bd_sp = pc_bs_sp -%}{%- assign pc_bd_lt_first = pc_bs_lt_first -%}
+{%- assign pc_bd_service = pc_bs_service -%}{%- assign pc_bd_lt = pc_bs_lt -%}{%- assign pc_bd_sp = pc_bs_sp -%}{%- assign pc_bd_lt_first = pc_bs_lt_first -%}
 {%- assign pc_bd_ok = false -%}{%- if pc_bd_before != blank and pc_bd_after != blank -%}{%- assign pc_bd_ok = true -%}{%- endif -%}
 {%- assign pc_bd_blog_handle = settings.clinical_case_blog_handle | default: 'truoc-va-sau' -%}{%- if blogs[pc_bd_blog_handle] == blank -%}{%- assign pc_bd_blog_handle = 'truoc-va-sau' -%}{%- endif -%}
 {%- assign pc_bd_back_link = settings.clinical_article_back_link | default: '/truoc-va-sau' -%}
@@ -78,6 +78,26 @@
 {%- endif -%}
 {%- endcapture -%}
 {%- if pc_bd_tl_n > 0 -%}{%- assign pc_bd_body = pc_bd_body | remove_first: pc_bd_ofull -%}{%- endif -%}
+
+{%- comment -%}
+  03/12/2026 (chủ dự án chốt: thân bài theo cấu trúc bài tin tức chuẩn): KHUNG VIDEO chuẩn ở đầu nội dung.
+  Nguồn video = snippets/video_source (tag youtube:/facebook: ⇒ metafield ⇒ iframe trong nội dung). Video đã nhúng sẵn trong nội dung
+  ⇒ gỡ iframe đầu tiên cùng video khỏi thân bài để không hiện 2 lần. Khung dọc 9:16 (Shorts/Reels, mặc định của blog này) hoặc ngang 16:9
+  khi bài gắn tag khung:ngang.
+{%- endcomment -%}
+{%- assign pc_vs_article = article -%}{%- include 'video_source' -%}
+{%- assign pc_bd_vid_src = pc_vs_src -%}{%- assign pc_bd_vid_id = pc_vs_id -%}{%- assign pc_bd_vid_fb = pc_vs_fb -%}
+{%- assign pc_bd_tags_all = article.tags | join: '|' | downcase -%}
+{%- assign pc_bd_portrait = true -%}
+{%- if pc_bd_tags_all contains 'khung:ngang' -%}{%- assign pc_bd_portrait = false -%}{%- endif -%}
+{%- if pc_bd_vid_src != blank and pc_bd_body contains '<iframe' -%}
+  {%- assign pc_bd_ifr_parts = pc_bd_body | split: '<iframe' -%}
+  {%- assign pc_bd_ifr_seg = pc_bd_ifr_parts[1] | split: '</iframe>' | first -%}
+  {%- assign pc_bd_ifr_same = false -%}
+  {%- if pc_bd_vid_src == 'youtube' and pc_bd_vid_id != blank and pc_bd_ifr_seg contains pc_bd_vid_id -%}{%- assign pc_bd_ifr_same = true -%}{%- endif -%}
+  {%- if pc_bd_vid_src == 'facebook' and pc_bd_ifr_seg contains 'facebook.com' -%}{%- assign pc_bd_ifr_same = true -%}{%- endif -%}
+  {%- if pc_bd_ifr_same -%}{%- assign pc_bd_body = pc_bd_body | remove_first: '<iframe' | remove_first: pc_bd_ifr_seg | remove_first: '</iframe>' -%}{%- endif -%}
+{%- endif -%}
 
 {%- assign pc_ld_base = store.url | remove: 'https:' | remove: 'http:' | prepend: 'https:' -%}
 {%- if article.image.src != blank -%}{%- assign pc_bd_ld_img = article.image.src | img_url: 'grande' -%}{%- elsif pc_bd_ok -%}{%- assign pc_bd_ld_img = pc_bd_after -%}{%- else -%}{%- assign pc_bd_ld_img = 'logo_share.png' | asset_url -%}{%- endif -%}
@@ -154,6 +174,19 @@
             {%- if pc_bd_profile_s != blank -%}<ul class="pc-bd-profile">{{ pc_bd_profile }}</ul>{%- endif -%}
           </header>
 
+          {%- comment -%} Khung video chuẩn ở đầu nội dung (03/12/2026): iframe lazy, không autoplay; dọc 9:16 rộng tối đa 360px căn giữa, ngang 16:9 full. {%- endcomment -%}
+          {%- if pc_bd_vid_src != blank -%}
+          <section class="mb-4 rounded-xl border border-solid border-line-soft bg-white p-3 shadow-sm sm:p-4" aria-label="{{ settings.video_inline_title | default: 'Video' | escape }}">
+            <div class="relative w-full overflow-hidden rounded-lg bg-slate-900 {% if pc_bd_portrait %}mx-auto max-w-[360px] aspect-[9/16]{% else %}aspect-video{% endif %}">
+              {%- if pc_bd_vid_src == 'youtube' -%}
+              <iframe class="absolute inset-0 h-full w-full border-0" src="https://www.youtube.com/embed/{{ pc_bd_vid_id }}?rel=0&amp;playsinline=1" title="{{ article.title | escape }}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+              {%- else -%}
+              <iframe class="absolute inset-0 h-full w-full border-0" src="https://www.facebook.com/plugins/video.php?href={{ pc_bd_vid_fb | url_encode }}&amp;show_text=false" title="{{ article.title | escape }}" loading="lazy" allow="clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen scrolling="no"></iframe>
+              {%- endif -%}
+            </div>
+          </section>
+          {%- endif -%}
+
           {%- comment -%} Ảnh TRƯỚC / SAU 50/50 có nhãn tuần. {%- endcomment -%}
           {%- if pc_bd_ok -%}
           {%- assign pc_bd_bl = settings.clinical_article_before_label | default: 'Trước điều trị' -%}
@@ -198,6 +231,94 @@
             {%- if settings.clinical_article_story_title != blank -%}<h2 class="pc-bd-h2">{{ settings.clinical_article_story_title | escape }}</h2>{%- endif -%}
             <div class="rte article-content-main">{{ pc_bd_body }}</div>
           </div>
+          {%- endif -%}
+
+          {%- comment -%}
+            03/12/2026: các khối chuẩn của trang chi tiết bài tin tức (templates/article.bwt) — Nguồn · Từ khoá (tag) · thanh chia sẻ/sao chép/in · Bài viết liên quan.
+            Bình luận & thanh công cụ dọc bên trái của trang tin tức CHƯA đưa sang trang ca (chờ chủ dự án xác nhận).
+          {%- endcomment -%}
+          {%- capture pc_bd_tags_html -%}
+            {%- assign pc_bd_tag_n = 0 -%}
+            {%- for pc_bd_raw_tag in article.tags -%}
+              {%- assign pc_bd_tg = pc_bd_raw_tag | strip -%}
+              {%- unless pc_bd_tg contains ':' or pc_bd_tg contains 'duocsi_' or pc_bd_tg contains 'video' or pc_bd_tg contains 'noibat' -%}
+                {%- assign pc_bd_tg = pc_bd_tg | replace: '#', '' | strip -%}
+                {%- if pc_bd_tg != blank and pc_bd_tag_n < 5 -%}
+                  {%- assign pc_bd_tag_n = pc_bd_tag_n | plus: 1 -%}
+                  <a class="inline-flex min-h-[44px] items-center rounded-full bg-slate-100 px-3 py-1 text-xs text-slate-700 no-underline transition-colors hover:bg-primary hover:text-white" href="/search?query=tags:(({{ pc_bd_tg | replace: ' ', '%20' }}))&amp;type=article">#{{ pc_bd_tg | escape }}</a>
+                {%- endif -%}
+              {%- endunless -%}
+            {%- endfor -%}
+          {%- endcapture -%}
+          {%- assign pc_bd_tags_trim = pc_bd_tags_html | strip -%}
+          <div class="mt-4 flex items-center gap-1.5 text-xs text-ink-muted">
+            <i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'link', size: 14 %}</i>
+            <span>Nguồn: <strong>{{ settings.store_name | default: store.name | default: 'Pharma Cosmetics' }}</strong></span>
+          </div>
+          {%- if pc_bd_tags_trim != blank -%}
+          <div class="mt-4 flex flex-wrap items-center gap-3 rounded-lg border border-solid border-line-soft bg-surface-soft p-3">
+            <div class="flex shrink-0 items-center gap-1 text-xs font-bold text-brand-deep"><span>#</span><span>Từ khoá:</span></div>
+            <div class="flex flex-wrap gap-2 text-xs">{{ pc_bd_tags_html }}</div>
+          </div>
+          {%- endif -%}
+          <div class="my-6 flex items-center justify-end gap-2 rounded-xl border border-solid border-line-soft bg-white p-2 shadow-sm">
+            <button type="button" class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-solid border-slate-200 bg-white text-slate-600 transition-colors hover:border-primary hover:text-primary" title="Chia sẻ" aria-label="Chia sẻ bài viết" data-bd-share>
+              <i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'share', size: 16 %}</i>
+            </button>
+            <button type="button" class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-solid border-slate-200 bg-white text-slate-600 transition-colors hover:border-primary hover:text-primary" title="Sao chép liên kết" aria-label="Sao chép liên kết" data-bd-copy>
+              <i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'link', size: 16 %}</i>
+            </button>
+            <button type="button" class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-solid border-slate-200 bg-white text-slate-600 transition-colors hover:border-primary hover:text-primary" title="In bài viết" aria-label="In bài viết" data-bd-print>
+              <i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'file-text', size: 16 %}</i>
+            </button>
+          </div>
+
+          {%- comment -%} Bài viết liên quan cuối bài: cùng blog, ưu tiên cùng nhóm dịch vụ (tag dichvu:), thiếu thì bù bài mới nhất cùng blog; loại bài đang xem; tối đa 6. {%- endcomment -%}
+          {%- assign pc_bd_rel2_n = 0 -%}{%- assign pc_bd_rel2_seen = '|' -%}
+          {%- capture pc_bd_rel2 -%}
+            {%- for pc_bd_pass in (1..2) -%}
+              {%- for pc_bd_a in blogs[pc_bd_blog_handle].articles limit: 50 -%}
+                {%- assign pc_bd_a_key = '|' | append: pc_bd_a.url | append: '|' -%}
+                {%- if pc_bd_rel2_n < 6 and pc_bd_a.url != article.url -%}{%- unless pc_bd_rel2_seen contains pc_bd_a_key -%}
+                  {%- assign pc_bs_article = pc_bd_a -%}{%- include 'ba_case_source' -%}
+                  {%- assign pc_bd_pick = false -%}
+                  {%- if pc_bd_pass == 2 -%}{%- assign pc_bd_pick = true -%}{%- elsif pc_bd_service != blank and pc_bs_service == pc_bd_service -%}{%- assign pc_bd_pick = true -%}{%- endif -%}
+                  {%- if pc_bd_pick -%}
+                    {%- assign pc_bd_rel2_n = pc_bd_rel2_n | plus: 1 -%}
+                    {%- assign pc_bd_rel2_seen = pc_bd_rel2_seen | append: pc_bd_a.url | append: '|' -%}
+                    {%- assign pc_bd_thumb = '' -%}
+                    {%- if pc_bd_a.image.src != blank -%}{%- assign pc_bd_thumb = pc_bd_a.image.src | img_url: 'medium' -%}
+                    {%- elsif pc_bs_after != blank -%}{%- assign pc_bd_thumb = pc_bs_after -%}
+                    {%- elsif pc_bs_imgs != blank -%}{%- assign pc_bd_thumb = pc_bs_imgs | split: '|' | first -%}{%- endif -%}
+                    <a class="group flex flex-col overflow-hidden rounded-xl border border-solid border-line-soft bg-white no-underline transition-colors hover:border-primary" href="{{ pc_bd_a.url }}" title="{{ pc_bd_a.title | escape }}">
+                      <span class="block aspect-[3/4] w-full overflow-hidden bg-brand-tint">
+                        {%- if pc_bd_thumb != blank -%}<img class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" src="{{ pc_bd_thumb }}" alt="{{ pc_bd_a.title | escape }}" width="360" height="480" loading="lazy">{%- endif -%}
+                      </span>
+                      <span class="flex flex-1 flex-col gap-1 p-2.5">
+                        {%- if pc_bs_time != blank -%}<span class="text-xs font-bold text-primary">{{ pc_bs_time | escape }}</span>{%- endif -%}
+                        <span class="line-clamp-3 text-sm font-bold leading-snug text-slate-800 group-hover:text-primary">{{ pc_bd_a.title }}</span>
+                        <time class="mt-auto text-xs text-slate-500" datetime="{{ pc_bd_a.published_on | date: '%Y-%m-%dT%H:%M:%S' }}">{{ pc_bd_a.published_on | date: 'dd/MM/yyyy' }}</time>
+                      </span>
+                    </a>
+                  {%- endif -%}
+                {%- endunless -%}{%- endif -%}
+              {%- endfor -%}
+            {%- endfor -%}
+          {%- endcapture -%}
+          {%- if pc_bd_rel2_n > 0 -%}
+          <section class="mt-6 rounded-xl border border-solid border-line-soft bg-white p-4 shadow-sm sm:p-5" aria-label="Bài viết liên quan">
+            <div class="mb-4 flex items-center justify-between gap-3 border-0 border-b border-solid border-line-soft pb-3">
+              <h2 class="m-0 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-deep sm:text-sm">
+                <i class="leading-none text-primary" aria-hidden="true">{% include 'ui_icon', name: 'newspaper', size: 16 %}</i>
+                <span>BÀI VIẾT LIÊN QUAN</span>
+              </h2>
+              <a href="{{ pc_bd_back_link }}" class="inline-flex min-h-[44px] items-center gap-0.5 text-xs font-semibold text-primary no-underline hover:underline">
+                <span>Xem tất cả</span>
+                <i class="leading-none" aria-hidden="true">{% include 'ui_icon', name: 'chevron-right', size: 12 %}</i>
+              </a>
+            </div>
+            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">{{ pc_bd_rel2 }}</div>
+          </section>
           {%- endif -%}
         </div>
 
@@ -285,6 +406,23 @@
     {%- if pc_bd_tel != blank -%}<a href="tel:{{ pc_bd_tel }}" class="pc-ba-btn pc-ba-btn--outline" tabindex="-1" aria-label="{{ pc_bd_hotline | escape }}"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'phone', size: 'em' %}</i></a>{%- endif -%}
   </div>
 </section>
+<script>
+/* Chia sẻ / sao chép / in (03/12/2026) — cùng hành vi nút ở templates/article.bwt. */
+(function () {
+  function bind(sel, fn) { document.querySelectorAll(sel).forEach(function (b) { b.addEventListener('click', fn); }); }
+  bind('[data-bd-print]', function () { window.print(); });
+  bind('[data-bd-copy]', function () {
+    if (navigator.clipboard) navigator.clipboard.writeText(location.href).then(function () { alert('Đã sao chép liên kết bài viết!'); });
+  });
+  bind('[data-bd-share]', function () {
+    var h1 = document.querySelector('h1');
+    var d = { title: document.title, text: h1 ? h1.innerText.trim() : document.title, url: location.href };
+    if (navigator.share) { navigator.share(d).catch(function () {}); }
+    else if (navigator.clipboard) { navigator.clipboard.writeText(location.href).then(function () { alert('Đã sao chép liên kết bài viết để chia sẻ!'); }); }
+    else { window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(location.href), '_blank', 'noopener,noreferrer,width=600,height=400'); }
+  });
+})();
+</script>
 <script>
 (function () {
   var bar = document.getElementById('pc-bd-sticky'), head = document.getElementById('pc-bd-head'), cta = document.getElementById('pc-bd-cta');
