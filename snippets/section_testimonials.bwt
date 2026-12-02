@@ -59,19 +59,15 @@
           {%- if testi_channel_url != blank and testi_channel_t != blank %} <a href="{{ testi_channel_url | escape }}" target="_blank" rel="noopener" class="font-semibold text-primary-deep underline underline-offset-2 hover:text-primary">{{ testi_channel_t | escape }}</a>.{%- endif -%}
         </p>
         {%- endif -%}
-        {%- comment -%} 26/11/2026 (chủ dự án: «phải nằm bên trên»): link «Xem tất cả» đặt ở đầu khối, không còn ở cuối. {%- endcomment -%}
-        {%- if testi_more_url != blank and testi_more_lb != blank -%}
-        <div><a href="{{ testi_more_url | escape }}" class="mt-2 inline-flex min-h-[44px] shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-primary-deep no-underline hover:text-primary md:min-h-0">{{ testi_more_lb | escape }} {% include 'ui_icon', name: 'arrow-right', size: 16 %}</a></div>
-        {%- endif -%}
       </div>
-      <div class="flex shrink-0 items-center gap-3 max-md:hidden">
-        <button type="button" data-reels-prev aria-label="Hành trình trước" class="inline-flex h-12 w-12 items-center justify-center rounded-full border border-solid border-primary-deep bg-white text-primary-deep transition-colors hover:bg-primary-tint disabled:cursor-default disabled:opacity-40">
-          {%- include 'ui_icon', name: 'arrow-left', size: 20 -%}
-        </button>
-        <button type="button" data-reels-next aria-label="Hành trình kế tiếp" class="inline-flex h-12 w-12 items-center justify-center rounded-full border border-solid border-primary-deep bg-primary-deep text-white transition-colors hover:bg-primary-darkest disabled:cursor-default disabled:opacity-40">
-          {%- include 'ui_icon', name: 'arrow-right', size: 20 -%}
-        </button>
-      </div>
+      {%- comment -%} 02/12/2026 (chủ dự án: «vị trí này phải là nút Xem tất cả, nút swiper để đồng bộ»): góc phải đầu khối = link «Xem tất cả»
+        cùng kiểu ui_section_head (mobile: nút tròn icon); mũi tên chuyển xuống hai bên băng video như section_featured_products. {%- endcomment -%}
+      {%- if testi_more_url != blank and testi_more_lb != blank -%}
+      <a class="inline-flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center gap-2 rounded-full bg-brand-tint text-brand-deep no-underline transition-colors hover:bg-primary hover:text-btn-text lg:min-h-0 lg:min-w-0 lg:rounded-none lg:bg-transparent lg:text-sm lg:font-bold lg:hover:bg-transparent lg:hover:text-primary" href="{{ testi_more_url | escape }}" aria-label="{{ testi_more_lb | escape }}">
+        <span class="max-lg:hidden lg:inline">{{ testi_more_lb | escape }}</span>
+        {% include 'ui_icon', name: 'arrow-right' %}
+      </a>
+      {%- endif -%}
     </div>
 
     {%- comment -%} Tab lọc theo nhóm dịch vụ — chỉ hiện khi có ≥ 1 bài gắn tag dichvu:. {%- endcomment -%}
@@ -89,7 +85,10 @@
     </div>
 
     {%- comment -%} Swiper (pc_swiper_boot › buildReelsSlider). Rộng thẻ: mobile ~1.6 thẻ, md 3, lg 5 (khớp ảnh mẫu). {%- endcomment -%}
-    <div class="swiper-container mt-6 overflow-hidden" data-reels-swiper>
+    <div class="relative mt-6">
+    <button type="button" data-reels-prev aria-label="Hành trình trước" class="max-md:hidden md:inline-flex absolute top-1/2 -translate-y-1/2 z-10 w-11 h-11 min-h-[44px] min-w-[44px] rounded-full bg-white border border-solid border-line-soft items-center justify-center text-brand-deep hover:bg-primary hover:text-white hover:border-primary transition-all disabled:opacity-0 disabled:pointer-events-none cursor-pointer -left-4">{%- include 'ui_icon', name: 'arrow-left', size: 20 -%}</button>
+    <button type="button" data-reels-next aria-label="Hành trình kế tiếp" class="max-md:hidden md:inline-flex absolute top-1/2 -translate-y-1/2 z-10 w-11 h-11 min-h-[44px] min-w-[44px] rounded-full bg-white border border-solid border-line-soft items-center justify-center text-brand-deep hover:bg-primary hover:text-white hover:border-primary transition-all disabled:opacity-0 disabled:pointer-events-none cursor-pointer -right-4">{%- include 'ui_icon', name: 'arrow-right', size: 20 -%}</button>
+    <div class="swiper-container overflow-hidden" data-reels-swiper>
       <div class="swiper-wrapper">
         {%- for testi_a in testi_case_blog.articles limit: 24 -%}
           {%- assign pc_bs_article = testi_a -%}{%- include 'ba_case_source' -%}
@@ -134,6 +133,7 @@
           </div>
         {%- endfor -%}
       </div>
+    </div>
     </div>
 
     <div class="mt-3 flex flex-col gap-2 md:flex-row md:items-start md:justify-between md:gap-6">
