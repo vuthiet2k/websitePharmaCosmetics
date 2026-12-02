@@ -1,6 +1,9 @@
-<div id="pc-widget-backdrop" class="fixed inset-0 z-[9980] bg-slate-900/40 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200" aria-hidden="true"></div>
-<div class="main-widget !fixed !inset-x-0 !bottom-0 !top-auto !left-0 !right-0 !mx-auto !w-full !max-w-[480px] !rounded-t-2xl !rounded-b-none !z-[9990] translate-y-full opacity-0 pointer-events-none transition-all duration-300 ease-out [&.widget-opened]:translate-y-0 [&.widget-opened]:opacity-100 [&.widget-opened]:pointer-events-auto">
-	<div class="def-content !rounded-t-2xl !rounded-b-none !pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
+<div id="pc-widget-backdrop" class="fixed inset-0 z-[9980] bg-slate-900/40 backdrop-blur-sm lg:bg-slate-900/10 lg:backdrop-blur-none opacity-0 pointer-events-none transition-opacity duration-200" aria-hidden="true"></div>
+{%- comment -%} 02/12/2026: bảng liên hệ kiểu Drive (bottom sheet) đặt trên .def-content, KHÔNG trên .main-widget —
+  đặt trên .main-widget thì robot GIF (nút mở, cùng khối) bị opacity-0 ẩn theo. JS chuyển .def-content ra <body>
+  vì .main-widget có transform (kéo robot) ⇒ con fixed sẽ bám khối robot thay vì màn hình. {%- endcomment -%}
+<div class="main-widget">
+	<div class="def-content pc-contact-sheet !fixed !inset-x-0 !bottom-0 !top-auto !mx-auto !w-full !max-w-[480px] !rounded-t-2xl !rounded-b-none !z-[9990] !pb-[calc(16px+env(safe-area-inset-bottom,0px))] translate-y-full opacity-0 invisible pointer-events-none transition-all duration-300 ease-out before:!hidden lg:!inset-x-auto lg:!mx-0 lg:!w-[320px] lg:!rounded-2xl lg:!pb-2 lg:translate-y-0 lg:scale-75 lg:shadow-2xl lg:[&.is-open]:scale-100 [&.is-open]:translate-y-0 [&.is-open]:opacity-100 [&.is-open]:visible [&.is-open]:pointer-events-auto" role="dialog" aria-label="Liên hệ với chúng tôi">
 		<div class="def-header">
 			Liên hệ với chúng tôi
 			<div class="close-icon close-widget-btn" title="Đóng" role="button" tabindex="0" aria-label="Đóng bảng liên hệ">
@@ -118,7 +121,7 @@
 	<div class="pc-chat-btn-wrapper" id="toggle-widget-btn" role="button" aria-label="Chat hỗ trợ">
 		{%- comment -%} 20/11/2026 (chủ dự án): nhãn bật ra như tin nhắn đến — nảy ra từ robot (animate-chat-pop), 3 chấm đang gõ rồi hiện chữ.
 		  Trạng thái do JS đặt ở data-state (typing | text); class Tailwind theo group-data — không CSS riêng. {%- endcomment -%}
-		<span class="pc-chat-pill group" aria-hidden="true" data-chat-pill data-state="text">
+		<span class="pc-chat-pill group [.widget-opened_&]:!opacity-0 [.widget-opened_&]:pointer-events-none" aria-hidden="true" data-chat-pill data-state="text">
 			<span class="[display:none] items-center gap-1 py-[5px] group-data-[state=typing]:inline-flex" data-chat-typing>
 				<i class="block h-[6px] w-[6px] rounded-full bg-white animate-typing"></i>
 				<i class="block h-[6px] w-[6px] rounded-full bg-white animate-typing [animation-delay:0.15s]"></i>
@@ -181,11 +184,36 @@
 <script>
 	// 1. Toggle widget — vanilla delegation chạy NGAY lúc parse (không chờ $(ready)/main.js)
 	// để nút Liên hệ bấm được tức thì trong lúc trang còn đang load
+	// 02/12/2026: đưa bảng liên hệ ra <body> để fixed bám màn hình (xem comment đầu file)
+	(function(){
+		var s = document.querySelector('.main-widget .pc-contact-sheet');
+		if (s) document.body.appendChild(s);
+	})();
 	function setWidgetOpen(open) {
 		var w = document.querySelector('.main-widget');
+		var sheet = document.querySelector('.pc-contact-sheet');
 		var bd = document.getElementById('pc-widget-backdrop');
 		if (!w) return;
 		w.classList.toggle('widget-opened', open);
+		// 02/12/2026 (chủ dự án): laptop (≥1024px) — bảng bật ra CẠNH robot, căn giữa theo robot, phóng từ phía robot (kiểu Telegram);
+		// điện thoại giữ bảng trượt từ đáy. Toạ độ tính theo vị trí robot (robot kéo được) nên phải đặt bằng JS.
+		var desk = window.matchMedia && window.matchMedia('(min-width: 1024px)').matches;
+		if (sheet && open && desk) {
+			var btn = w.querySelector('.out-circle') || w;
+			var br = btn.getBoundingClientRect(), gap = 16, sw = 320, sh = sheet.offsetHeight;
+			var left = br.left - gap - sw, fromRight = false;
+			if (left < 8) { left = br.right + gap; fromRight = true; }
+			var top = Math.min(Math.max(8, br.top + br.height / 2 - sh / 2), window.innerHeight - sh - 8);
+			// important: thắng các class !inset-x / !bottom / !top của chế độ bảng trượt đáy (điện thoại)
+			sheet.style.setProperty('left', left + 'px', 'important');
+			sheet.style.setProperty('top', top + 'px', 'important');
+			sheet.style.setProperty('bottom', 'auto', 'important');
+			sheet.style.setProperty('right', 'auto', 'important');
+			sheet.style.transformOrigin = (fromRight ? 'left ' : 'right ') + (br.top + br.height / 2 - top) + 'px';
+		} else if (sheet && !desk) {
+			['left', 'top', 'bottom', 'right', 'transform-origin'].forEach(function(p){ sheet.style.removeProperty(p); });
+		}
+		if (sheet) sheet.classList.toggle('is-open', open);
 		if (bd) {
 			bd.classList.toggle('opacity-0', !open);
 			bd.classList.toggle('pointer-events-none', !open);
@@ -193,22 +221,24 @@
 			bd.classList.toggle('pointer-events-auto', open);
 		}
 		if (open) {
-			var items = w.querySelectorAll('.contact-list .item');
+			var items = (sheet || w).querySelectorAll('.contact-list .item');
 			Array.prototype.forEach.call(items, function(el, idx) {
-				el.classList.add('transition-all', 'duration-200', 'ease-out', 'opacity-0', 'translate-y-3');
-				el.classList.remove('opacity-100', 'translate-y-0');
-				el.style.transitionDelay = (idx * 35) + 'ms';
+				// laptop: các mục trượt ra từ phía robot (bên hông); điện thoại: trượt lên
+				el.classList.add('transition-all', 'duration-200', 'ease-out', 'opacity-0', 'translate-y-3', 'lg:translate-y-0', 'lg:translate-x-6');
+				el.classList.remove('opacity-100', 'translate-y-0', 'lg:translate-x-0');
+				el.style.transitionDelay = (60 + idx * 40) + 'ms';
 			});
 			requestAnimationFrame(function() {
 				requestAnimationFrame(function() {
 					Array.prototype.forEach.call(items, function(el) {
-						el.classList.remove('opacity-0', 'translate-y-3');
-						el.classList.add('opacity-100', 'translate-y-0');
+						el.classList.remove('opacity-0', 'translate-y-3', 'lg:translate-x-6');
+						el.classList.add('opacity-100', 'translate-y-0', 'lg:translate-x-0');
 					});
 				});
 			});
 		}
 	}
+	window.pcSetWidgetOpen = setWidgetOpen;
 	document.addEventListener('click', function(e){
 		if (e.target && e.target.id === 'pc-widget-backdrop') {
 			setWidgetOpen(false);
@@ -563,8 +593,8 @@
 .main-widget.pc-widget--below .def-content::before { bottom: auto; top: -8px; border-width: 0 8px 8px 8px; border-color: transparent transparent var(--white) transparent; }
 
 /* Nút đóng bảng bên trong def-header */
-.main-widget .def-header .close-widget-btn::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
-.main-widget .def-header .close-widget-btn:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+.def-content .def-header .close-widget-btn::after { content: ""; position: absolute; inset: -8px; border-radius: 50%; }
+.def-content .def-header .close-widget-btn:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
 
 /* Mobile: thu nhỏ 85%, nhãn rút gọn "Hỗ trợ" */
 @media (max-width: 991px) {
