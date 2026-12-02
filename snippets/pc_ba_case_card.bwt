@@ -37,6 +37,7 @@
     {%- if pc_bs_single or pc_bs_before != blank and pc_bs_after != blank -%}{%- assign pc_bc_ok = true -%}{%- endif -%}
     {%- if pc_bc_art.title contains '[DEMO]' or pc_bs_before contains 'placehold.co' -%}{%- assign pc_bc_ok = false -%}{%- endif -%}
     {%- if pc_bc_ok and pc_bc_group == pc_bc_group_name -%}
+      {%- if ba_single_id == blank or pc_bc_art.id == ba_single_id -%}
       {%- assign pc_bc_title = pc_bc_art.title -%}
       {%- capture pc_bc_meta -%}
         {%- if pc_bs_age != blank -%}{%- assign pc_bc_age_l = pc_bs_age | downcase -%}<span>{{ pc_bs_age | escape }}{% unless pc_bc_age_l contains 'tuổi' %} tuổi{% endunless %}</span>{%- endif -%}
@@ -81,6 +82,7 @@
         {%- capture pc_bc_one -%}<div class="flex flex-col gap-1.5" data-ba-info{% if pc_bc_n > 1 %} hidden{% endif %}>{{ pc_bc_info }}</div>{%- endcapture -%}
         {%- assign pc_bc_infos = pc_bc_infos | append: pc_bc_one -%}
       {%- endif -%}
+      {%- endif -%}
     {%- endif -%}
   {%- endfor -%}
 {%- endif -%}
@@ -88,7 +90,9 @@
 <article class="flex h-full min-w-0 flex-col rounded-2xl border border-solid border-line-soft bg-white p-4 lg:p-5" data-ba-group data-ba-cat="{{ pc_bc_group_name | handleize }}"{% if pc_bc_hidden %} hidden{% endif %}>
   <header class="mb-3 flex min-h-10 items-start justify-between gap-3">
     <h3 class="m-0 line-clamp-2 text-sm font-bold uppercase tracking-wider text-brand-deep">{{ pc_bc_group_name | escape }}</h3>
+    {%- if pc_bc_n > 1 -%}
     <p class="m-0 shrink-0 whitespace-nowrap text-xs font-semibold text-ink-muted" aria-live="polite">Case <span data-ba-current>1</span> / {{ pc_bc_n }}</p>
+    {%- endif -%}
   </header>
   <div class="flex flex-1 flex-col">
     <div class="relative aspect-video w-full overflow-hidden rounded-xl bg-brand-tint">

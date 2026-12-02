@@ -1,5 +1,6 @@
-<div class="main-widget">
-	<div class="def-content">
+<div id="pc-widget-backdrop" class="fixed inset-0 z-[9980] bg-slate-900/40 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-200" aria-hidden="true"></div>
+<div class="main-widget !fixed !inset-x-0 !bottom-0 !top-auto !left-0 !right-0 !mx-auto !w-full !max-w-[480px] !rounded-t-2xl !rounded-b-none !z-[9990] translate-y-full opacity-0 pointer-events-none transition-all duration-300 ease-out [&.widget-opened]:translate-y-0 [&.widget-opened]:opacity-100 [&.widget-opened]:pointer-events-auto">
+	<div class="def-content !rounded-t-2xl !rounded-b-none !pb-[calc(16px+env(safe-area-inset-bottom,0px))]">
 		<div class="def-header">
 			Liên hệ với chúng tôi
 			<div class="close-icon close-widget-btn" title="Đóng" role="button" tabindex="0" aria-label="Đóng bảng liên hệ">
@@ -180,15 +181,51 @@
 <script>
 	// 1. Toggle widget — vanilla delegation chạy NGAY lúc parse (không chờ $(ready)/main.js)
 	// để nút Liên hệ bấm được tức thì trong lúc trang còn đang load
+	function setWidgetOpen(open) {
+		var w = document.querySelector('.main-widget');
+		var bd = document.getElementById('pc-widget-backdrop');
+		if (!w) return;
+		w.classList.toggle('widget-opened', open);
+		if (bd) {
+			bd.classList.toggle('opacity-0', !open);
+			bd.classList.toggle('pointer-events-none', !open);
+			bd.classList.toggle('opacity-100', open);
+			bd.classList.toggle('pointer-events-auto', open);
+		}
+		if (open) {
+			var items = w.querySelectorAll('.contact-list .item');
+			Array.prototype.forEach.call(items, function(el, idx) {
+				el.classList.add('transition-all', 'duration-200', 'ease-out', 'opacity-0', 'translate-y-3');
+				el.classList.remove('opacity-100', 'translate-y-0');
+				el.style.transitionDelay = (idx * 35) + 'ms';
+			});
+			requestAnimationFrame(function() {
+				requestAnimationFrame(function() {
+					Array.prototype.forEach.call(items, function(el) {
+						el.classList.remove('opacity-0', 'translate-y-3');
+						el.classList.add('opacity-100', 'translate-y-0');
+					});
+				});
+			});
+		}
+	}
 	document.addEventListener('click', function(e){
+		if (e.target && e.target.id === 'pc-widget-backdrop') {
+			setWidgetOpen(false);
+			return;
+		}
 		var t = e.target.closest ? e.target.closest('#toggle-widget-btn, .close-widget-btn') : null;
 		if (!t) return;
 		e.preventDefault();
 		var w = document.querySelector('.main-widget');
-		if (w) w.classList.toggle('widget-opened');
+		if (w) setWidgetOpen(!w.classList.contains('widget-opened'));
 	});
-	// 09/11/2026: nút X đầu bảng là <div role=button> ⇒ Enter / Space đóng bảng như bấm chuột
+	// 09/11/2026: nút X đầu bảng là <div role=button> ⇒ Enter / Space đóng bảng như bấm chuột; Escape đóng widget
 	document.addEventListener('keydown', function(e){
+		if (e.key === 'Escape') {
+			var w = document.querySelector('.main-widget.widget-opened');
+			if (w) { setWidgetOpen(false); return; }
+		}
 		if ((e.key === 'Enter' || e.key === ' ') && e.target.closest && e.target.closest('.close-widget-btn')) { e.preventDefault(); e.target.click(); }
 	});
 

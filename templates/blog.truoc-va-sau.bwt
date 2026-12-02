@@ -107,12 +107,7 @@
     {%- endif -%}
   </section>
 
-  {%- assign pc_ba_strip = settings.clinical_strip | default: 'Dược mỹ phẩm toàn cầu;Giao hàng toàn quốc;Phân tích da;Phác đồ cá nhân hóa;Trị liệu da 1:1 tại Hà Nội' | split: ';' -%}
-  <section class="bg-brand-tint py-3">
-    <div class="container flex flex-wrap items-center justify-center gap-x-6 gap-y-1 text-xs font-semibold text-brand-deep">
-      {%- for pc_ba_item in pc_ba_strip -%}{%- assign pc_ba_item_s = pc_ba_item | strip -%}{%- if pc_ba_item_s != blank -%}<span>{{ pc_ba_item_s }}</span>{%- endif -%}{%- endfor -%}
-    </div>
-  </section>
+  <div class="border-0 border-b border-solid border-line-soft bg-white py-4 sm:py-6"><div class="container">{% include 'ui_trust_badges' %}</div></div>
 
   <section class="container py-8 lg:py-12">
     <h2 class="m-0 text-xl font-bold text-brand-deep lg:text-3xl">{{ settings.clinical_steps_title | default: 'Chăm sóc từ xa hoạt động như thế nào' }}</h2>
@@ -183,7 +178,7 @@
   {%- assign pc_ba_zalo = settings.contact_zalo | remove: ' ' | remove: '.' | strip -%}
   {%- assign pc_ba_bl = settings.clinical_card_before_label | default: 'Trước' -%}
   {%- assign pc_ba_al = settings.clinical_card_after_label | default: 'Sau' -%}
-  {%- assign pc_ba_cta_label = settings.clinical_case_cta_label | default: 'Tư vấn phác đồ qua Zalo' -%}
+  {%- assign pc_ba_cta_label = 'Tư vấn' -%}
   {%- assign pc_ba_plan_label = settings.clinical_article_plan_label | default: 'Phác đồ' -%}
   <section class="container pb-8 lg:pb-12" id="pc-ba-results">
     <h2 class="m-0 text-xl font-bold text-brand-deep lg:text-3xl">{{ settings.clinical_results_title | default: 'Kết quả của khách hàng' | escape }}</h2>
@@ -203,14 +198,19 @@
     </div>
     {%- endif -%}
     {%- comment -%} 12/11/2026 (người dùng: «cho phân trang vào, 4 mục 1»): 4 thẻ nhóm / trang, áp sau tab lọc; thẻ thứ 5+ ẩn sẵn từ server để không nháy. {%- endcomment -%}
-    {%- assign pc_ba_per = 4 -%}{%- assign pc_ba_gi = 0 -%}
+    {%- assign pc_ba_per = 6 -%}{%- assign pc_ba_gi = 0 -%}
     <div class="mt-4 grid gap-4 lg:grid-cols-2" data-ba-per="{{ pc_ba_per }}">
-      {%- for pc_ba_group_name in pc_ba_group_list -%}
-      {%- if pc_ba_group_name != blank -%}
+      {%- for pc_ba_art in pc_ba_blog.articles limit: 50 -%}
+      {%- assign pc_bs_article = pc_ba_art -%}{%- include 'ba_case_source' -%}
+      {%- assign pc_ba_ok = false -%}
+      {%- if pc_bs_single or pc_bs_before != blank and pc_bs_after != blank -%}{%- assign pc_ba_ok = true -%}{%- endif -%}
+      {%- if pc_ba_art.title contains '[DEMO]' or pc_bs_before contains 'placehold.co' -%}{%- assign pc_ba_ok = false -%}{%- endif -%}
+      {%- if pc_ba_ok -%}
       {%- assign pc_ba_gi = pc_ba_gi | plus: 1 -%}
+      {%- assign pc_ba_g = pc_bs_group | default: pc_ba_group_other -%}
       {%- assign pc_ba_is_hidden = false -%}
       {%- if pc_ba_gi > pc_ba_per -%}{%- assign pc_ba_is_hidden = true -%}{%- endif -%}
-      {%- include 'pc_ba_case_card', ba_group_name: pc_ba_group_name, ba_articles: pc_ba_blog.articles, ba_group_other: pc_ba_group_other, ba_zalo: pc_ba_zalo, ba_cta_label: pc_ba_cta_label, ba_plan_label: pc_ba_plan_label, ba_before_label: pc_ba_bl, ba_after_label: pc_ba_al, ba_hidden: pc_ba_is_hidden -%}
+      {%- include 'pc_ba_case_card', ba_group_name: pc_ba_g, ba_single_id: pc_ba_art.id, ba_articles: pc_ba_blog.articles, ba_group_other: pc_ba_group_other, ba_zalo: pc_ba_zalo, ba_cta_label: pc_ba_cta_label, ba_plan_label: pc_ba_plan_label, ba_before_label: pc_ba_bl, ba_after_label: pc_ba_al, ba_hidden: pc_ba_is_hidden -%}
       {%- endif -%}
       {%- endfor -%}
     </div>
@@ -220,20 +220,7 @@
   </section>
   {%- endif -%}
 
-  <section class="container">
-    <div class="flex flex-col gap-4 rounded-2xl bg-brand-tint p-5 lg:flex-row lg:items-center lg:justify-between lg:p-8">
-      <div class="min-w-0">
-        <h2 class="m-0 text-lg font-bold text-brand-deep lg:text-2xl">{{ settings.clinical_final_title | default: 'Bạn gặp tình trạng da tương tự?' }}</h2>
-        {%- if settings.clinical_final_text != blank -%}<p class="m-0 mt-2 text-sm text-ink-secondary">{{ settings.clinical_final_text }}</p>{%- endif -%}
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <a href="{{ pc_ba_cta_link }}" class="inline-flex min-h-[44px] items-center justify-center rounded-full bg-btn px-6 text-sm font-bold text-btn-text no-underline transition-colors hover:bg-btn-hover">{{ settings.clinical_final_cta_label | default: 'Phân tích da miễn phí' }}</a>
-        {%- if settings.clinical_final_cta2_label != blank -%}
-        <a href="{{ settings.clinical_final_cta2_link | default: '/dat-lich-tu-van' }}" class="inline-flex min-h-[44px] items-center justify-center rounded-full border-2 border-solid border-primary px-6 text-sm font-bold text-brand-deep no-underline transition-colors hover:bg-white">{{ settings.clinical_final_cta2_label }}</a>
-        {%- endif -%}
-      </div>
-    </div>
-  </section>
+  {%- include 'section_collection_cta' -%}
 </main>
 {%- include 'pc_swiper_boot' -%}
 <script>

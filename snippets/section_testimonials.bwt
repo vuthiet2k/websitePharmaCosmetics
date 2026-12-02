@@ -25,7 +25,7 @@
 {%- assign testi_badge_t = settings.home_testi_brand_badge | default: 'PC' -%}
 {%- capture testi_case_fb -%}/blogs/{{ testi_case_handle }}{%- endcapture -%}
 {%- assign testi_more_url = settings.home_testi_viewall_url | default: testi_case_blog.url | default: testi_case_fb -%}
-{%- assign testi_more_lb = settings.home_testi_viewall_text | default: 'Xem tất cả kết quả trước & sau' -%}
+{%- assign testi_more_lb = settings.home_testi_viewall_text | default: 'Xem tất cả' -%}
 {%- assign testi_note_t = settings.home_testi_disclaimer | default: 'Hình ảnh khách hàng thực tế của Pharma Cosmetics. Kết quả khác nhau tuỳ tình trạng da, cơ địa và mức độ tuân thủ phác đồ.' -%}
 
 {%- if testi_case_blog.articles.size > 0 -%}
@@ -86,7 +86,6 @@
           {%- endif -%}
         </div>
       </div>
-      <span class="shrink-0 whitespace-nowrap text-xs text-ink-muted" aria-live="polite"><span data-reels-count>{{ testi_total }}</span> {{ testi_count_t | escape }}</span>
     </div>
 
     {%- comment -%} Swiper (pc_swiper_boot › buildReelsSlider). Rộng thẻ: mobile ~1.6 thẻ, md 3, lg 5 (khớp ảnh mẫu). {%- endcomment -%}
@@ -145,34 +144,56 @@
 
 <script>
 (function () {
-  // Rê chuột (chỉ máy có chuột) ⇒ phát short tắt tiếng ngay trong thẻ; rời chuột ⇒ gỡ iframe, trả lại ảnh đại diện.
+  // Rê chuột (chỉ máy có chuột) ⇒ hiện video ngay tức thì (đã nạp ngầm sẵn khi vào khung nhìn để che nút Play/Pause của YouTube).
   function initReelsVideo(section) {
     if (!(window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches)) return;
-    Array.prototype.forEach.call(section.querySelectorAll('[data-reels-card][data-video-id]'), function (card) {
-      if (card._reelsHoverBound) return;
-      card._reelsHoverBound = true;
+    var cards = Array.prototype.slice.call(section.querySelectorAll('[data-reels-card][data-video-id]'));
+    function warmCard(card) {
+      if (card._reelsWarmed) return;
+      card._reelsWarmed = true;
       var vid = card.getAttribute('data-video-id');
       var frame = card.querySelector('[data-reels-frame]');
-      var play = card.querySelector('[data-reels-play]');
       if (!vid || !frame) return;
-      var timer = null;
+      frame.innerHTML = '<iframe class="pointer-events-none absolute left-1/2 top-1/2 h-[120%] w-[220%] -translate-x-1/2 -translate-y-1/2 border-0" src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(vid) + '?autoplay=1&mute=1&playsinline=1&controls=0&loop=1&playlist=' + encodeURIComponent(vid) + '&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&cc_load_policy=0" allow="autoplay; encrypted-media" tabindex="-1" title=""></iframe>';
+      var ifr = frame.firstChild;
+      ifr.addEventListener('load', function () {
+        setTimeout(function () {
+          card._reelsReady = true;
+          if (card._reelsHovered) {
+            frame.classList.remove('opacity-0');
+            var play = card.querySelector('[data-reels-play]');
+            if (play) play.classList.add('opacity-0');
+          }
+        }, 3500);
+      });
+    }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (ent) {
+          if (!ent.isIntersecting) return;
+          cards.slice(0, 4).forEach(warmCard);
+          io.disconnect();
+        });
+      }, { rootMargin: '200px 0px' });
+      io.observe(section);
+    }
+    cards.forEach(function (card) {
+      if (card._reelsHoverBound) return;
+      card._reelsHoverBound = true;
+      var frame = card.querySelector('[data-reels-frame]');
+      var play = card.querySelector('[data-reels-play]');
+      if (!frame) return;
       card.addEventListener('mouseenter', function () {
-        timer = setTimeout(function () {
-          frame.innerHTML = '<iframe class="pointer-events-none absolute left-1/2 top-1/2 h-[120%] w-[220%] -translate-x-1/2 -translate-y-1/2 border-0" src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(vid) + '?autoplay=1&mute=1&playsinline=1&controls=0&loop=1&playlist=' + encodeURIComponent(vid) + '&modestbranding=1&rel=0&iv_load_policy=3&disablekb=1&cc_load_policy=0" allow="autoplay; encrypted-media" tabindex="-1" title=""></iframe>';
-          var ifr = frame.firstChild;
-          ifr.addEventListener('load', function () {
-            setTimeout(function () {
-              if (!frame.firstChild) return;
-              frame.classList.remove('opacity-0');
-              if (play) play.classList.add('opacity-0');
-            }, 400);
-          });
-        }, 200);
+        card._reelsHovered = true;
+        warmCard(card);
+        if (card._reelsReady) {
+          frame.classList.remove('opacity-0');
+          if (play) play.classList.add('opacity-0');
+        }
       });
       card.addEventListener('mouseleave', function () {
-        if (timer) clearTimeout(timer);
+        card._reelsHovered = false;
         frame.classList.add('opacity-0');
-        frame.innerHTML = '';
         if (play) play.classList.remove('opacity-0');
       });
     });
@@ -183,7 +204,6 @@
     if (section._reelsTabsBound) return;
     section._reelsTabsBound = true;
     var tabs = section.querySelectorAll('[data-reels-tab]');
-    var count = section.querySelector('[data-reels-count]');
     var swiperEl = section.querySelector('[data-reels-swiper]');
     var on = ['bg-primary-deep', 'border-primary-deep', 'text-white'];
     var off = ['bg-white', 'border-line', 'text-ink'];
@@ -196,13 +216,10 @@
           (active ? off : on).forEach(function (c) { b.classList.remove(c); });
           (active ? on : off).forEach(function (c) { b.classList.add(c); });
         });
-        var shown = 0;
         Array.prototype.forEach.call(section.querySelectorAll('[data-reels-slide]'), function (slide) {
           var match = cat === 'all' || slide.getAttribute('data-category') === cat;
           slide.classList.toggle('!hidden', !match);
-          if (match) shown++;
         });
-        if (count) count.textContent = shown;
         if (swiperEl && swiperEl.swiper) { swiperEl.swiper.update(); swiperEl.swiper.slideTo(0, 0); }
       });
     });

@@ -632,11 +632,17 @@ function devToolbarStyle() {
   html.dev-tb-off #dev-toolbar { display: none !important; }
   html.dev-tb-off body { padding-bottom: 0 !important; }
   html.dev-tb-off .dev-toolbar-show { display: block; }
+  @media (max-width: 767px) {
+    #dev-toolbar { padding: 6px 10px; }
+    #dev-toolbar .status, #dev-toolbar .dev-tb-label, #dev-toolbar .tpl-badge { display: none !important; }
+    #dev-toolbar > div:last-child { width: 100%; justify-content: space-between; gap: 8px !important; }
+    #dev-toolbar select { flex: 1; min-width: 0; }
+  }
 </style>
 <script>
 (function () {
   var K = 'pc_dev_toolbar_hidden', q = /[?&]devbar=([01])/.exec(location.search), off;
-  try { if (q) localStorage.setItem(K, q[1] === '0' ? '1' : '0'); off = localStorage.getItem(K) === '1'; } catch (e) { off = q && q[1] === '0'; }
+  try { if (q) localStorage.setItem(K, q[1] === '0' ? '1' : '0'); off = localStorage.getItem(K) !== '0'; } catch (e) { off = !(q && q[1] === '1'); }
   if (off) document.documentElement.classList.add('dev-tb-off');
   window.__devToolbar = function (hide) {
     var h = document.documentElement.classList.toggle('dev-tb-off', hide);
@@ -789,7 +795,7 @@ function devToolbarHtml(tpl) {
     <span id="reload-badge">🔄 Đã reload</span>
   </div>
   <div style="display:flex;align-items:center;gap:12px;">
-    <span>Template:</span>
+    <span class="dev-tb-label">Template:</span>
     <select id="tpl-select" onchange="var o=this.options[this.selectedIndex],v=this.value;location.href=(o.getAttribute('data-url')||(v==='page.mops-admin'?'/mops-admin':'/?tpl='+v))">${options}</select>
     <a class="tpl-badge" href="/__pages" style="text-decoration:none">📋 Tất cả trang</a>
     <span class="tpl-badge">localhost:${PORT}</span>
