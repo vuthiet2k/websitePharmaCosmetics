@@ -135,60 +135,23 @@
     <article class="article-main">
       <div class="row">
         <div class="right-content col-lg-8 col-12">
-          {%- comment -%} Thẻ đầu bài: nhãn · H1 · byline chuyên gia · dải ngày/tỉnh · tóm tắt · hồ sơ ca 4 ô. {%- endcomment -%}
+          {%- comment -%}
+            03/12/2026 (chủ dự án): gom thẻ đầu bài + khung video thành 1 thẻ kiểu bài đăng Facebook — chỉ TÊN bài, bên dưới là video.
+            Bỏ khỏi thẻ đầu: nhãn, tác giả, ngày, hồ sơ ca (Phác đồ…). id pc-bd-head giữ cho thanh đặt lịch bám đáy (mobile).
+            Video: iframe lazy, không autoplay; dọc 9:16 rộng tối đa 360px căn giữa, ngang (tag khung:ngang) 16:9 full.
+          {%- endcomment -%}
           <header class="pc-art-card pc-art-head pc-bd-head" id="pc-bd-head">
-            {%- assign pc_bd_badges = settings.clinical_article_badges | default: 'Ca thực tế;Trị liệu 1:1 cùng chuyên gia' | split: ';' -%}
-            <ul class="pc-bd-badges">
-              <li class="pc-bd-badge pc-bd-badge--group">{{ pc_bd_group | default: settings.clinical_group_other | default: 'Kết quả khác' | escape }}</li>
-              {%- for pc_bd_b in pc_bd_badges -%}{%- assign pc_bd_b = pc_bd_b | strip -%}{%- if pc_bd_b != blank -%}<li class="pc-bd-badge">{{ pc_bd_b | escape }}</li>{%- endif -%}{%- endfor -%}
-            </ul>
             <h1 class="article-title pc-art-title normal-case">{{ article.title }}</h1>
-            {%- if article.author != blank -%}
-            <div class="pc41-author-byline pc-art-byline flex items-center gap-3">
-              <div class="w-10 h-10 rounded-full bg-brand-tint text-brand-deep flex items-center justify-center flex-shrink-0"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'user', size: 'em' %}</i></div>
-              <div>
-                <span class="text-sm font-bold text-brand-deep font-heading">{{ article.author | escape }}</span>
-                <p class="text-xs text-ink-muted">{{ settings.clinical_article_expert_label | default: 'Chuyên gia phụ trách' | escape }}</p>
-              </div>
-            </div>
-            {%- endif -%}
-            <div class="pc-art-meta">
-              <span class="pc-art-meta__item"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'calendar-days', size: 'em' %}</i>{{ article.published_on | date: 'dd/MM/yyyy' }}</span>
-              {%- if pc_bd_city != blank -%}<span class="pc-art-meta__item" title="{{ settings.clinical_article_city_label | default: 'Tỉnh/thành' | escape }}"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'map-pin', size: 'em' %}</i>{{ pc_bd_city | escape }}</span>{%- endif -%}
-            </div>
-            {%- comment -%} L03b10 (01/11/2026): icon FA → ui_icon size 'em' trong <i> bọc cũ. <i> ô thông tin ca KHÔNG thêm inline-block (CSS cũ
-              .pc-bd-profile i = ô vuông inline-flex 36px căn giữa); icon tiêu đề «Ca khác» thêm [&>svg]:text-current để giữ màu chữ tiêu đề như glyph FA
-              (quy tắc cũ .pc-art-widget__title svg tô màu khác). {%- endcomment -%}
-            {%- capture pc_bd_profile -%}
-              {%- if pc_bd_age != blank -%}{%- assign pc_bd_age_l = pc_bd_age | downcase -%}
-              <li><i aria-hidden="true">{% include 'ui_icon', name: 'user', size: 'em' %}</i><span>{{ settings.clinical_article_age_label | default: 'Tuổi' | escape }}</span><strong>{{ pc_bd_age | escape }}{% unless pc_bd_age_l contains 'tuổi' %} tuổi{% endunless %}</strong></li>
-              {%- endif -%}
-              {%- if pc_bd_weeks != blank -%}
-              <li><i aria-hidden="true">{% include 'ui_icon', name: 'calendar-days', size: 'em' %}</i><span>{{ settings.clinical_article_weeks_label | default: 'Thời gian theo dõi' | escape }}</span><strong>{{ pc_bd_weeks | escape }} tuần</strong></li>
-              {%- endif -%}
-              {%- if pc_bd_cond != blank -%}
-              <li><i aria-hidden="true">{% include 'ui_icon', name: 'search', size: 'em' %}</i><span>{{ settings.clinical_article_condition_label | default: 'Tình trạng ban đầu' | escape }}</span><strong>{{ pc_bd_cond | escape }}</strong></li>
-              {%- endif -%}
-              {%- if pc_bd_plan != blank -%}
-              <li><i aria-hidden="true">{% include 'ui_icon', name: 'test-tubes', size: 'em' %}</i><span>{{ settings.clinical_article_plan_label | default: 'Phác đồ' | escape }}</span><strong class="whitespace-nowrap">{{ pc_bd_plan | escape }}</strong></li>
-              {%- endif -%}
-            {%- endcapture -%}
-            {%- assign pc_bd_profile_s = pc_bd_profile | strip -%}
-            {%- if pc_bd_profile_s != blank -%}<ul class="pc-bd-profile">{{ pc_bd_profile }}</ul>{%- endif -%}
-          </header>
-
-          {%- comment -%} Khung video chuẩn ở đầu nội dung (03/12/2026): iframe lazy, không autoplay; dọc 9:16 rộng tối đa 360px căn giữa, ngang 16:9 full. {%- endcomment -%}
-          {%- if pc_bd_vid_src != blank -%}
-          <section class="mb-4 rounded-xl border border-solid border-line-soft bg-white p-3 shadow-sm sm:p-4" aria-label="{{ settings.video_inline_title | default: 'Video' | escape }}">
-            <div class="relative w-full overflow-hidden rounded-lg bg-slate-900 {% if pc_bd_portrait %}mx-auto max-w-[360px] aspect-[9/16]{% else %}aspect-video{% endif %}">
+            {%- if pc_bd_vid_src != blank -%}
+            <div class="relative mt-4 w-full overflow-hidden rounded-lg bg-slate-900 {% if pc_bd_portrait %}mx-auto max-w-[360px] aspect-[9/16]{% else %}aspect-video{% endif %}">
               {%- if pc_bd_vid_src == 'youtube' -%}
               <iframe class="absolute inset-0 h-full w-full border-0" src="https://www.youtube.com/embed/{{ pc_bd_vid_id }}?rel=0&amp;playsinline=1" title="{{ article.title | escape }}" loading="lazy" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
               {%- else -%}
               <iframe class="absolute inset-0 h-full w-full border-0" src="https://www.facebook.com/plugins/video.php?href={{ pc_bd_vid_fb | url_encode }}&amp;show_text=false" title="{{ article.title | escape }}" loading="lazy" allow="clipboard-write; encrypted-media; picture-in-picture; web-share" allowfullscreen scrolling="no"></iframe>
               {%- endif -%}
             </div>
-          </section>
-          {%- endif -%}
+            {%- endif -%}
+          </header>
 
           {%- comment -%} Ảnh TRƯỚC / SAU 50/50 có nhãn tuần. {%- endcomment -%}
           {%- if pc_bd_ok -%}
@@ -276,7 +239,20 @@
             </button>
           </div>
 
-          {%- comment -%} Bài viết liên quan cuối bài: cùng blog, ưu tiên cùng nhóm dịch vụ (tag dichvu:), thiếu thì bù bài mới nhất cùng blog; loại bài đang xem; tối đa 6. {%- endcomment -%}
+
+        </div>
+
+        <aside class="blog_left_base pc-art-side col-lg-4 col-12">
+          {%- comment -%} Đặt lịch — thẻ đầu sidebar (mobile: nằm sau nội dung, thanh bám đáy thay thế). {%- endcomment -%}
+          <section class="pc-art-card pc-art-widget pc-bd-book" id="pc-bd-cta">
+            <h2 class="pc-bd-book__title">{{ settings.clinical_article_cta_title | default: 'Làn da của bạn cũng đang gặp tình trạng tương tự?' | escape }}</h2>
+            {%- if settings.clinical_article_cta_text != blank -%}<p class="pc-bd-book__text">{{ settings.clinical_article_cta_text | escape }}</p>{%- endif -%}
+            <a href="{{ pc_bd_book | escape }}"{{ pc_bd_book_ext }} class="pc-ba-btn pc-ba-btn--primary pc-bd-book__btn"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'calendar-check', size: 'em' %}</i> {{ settings.clinical_article_cta_label | default: 'Đặt lịch soi da & tư vấn 1:1' | escape }}</a>
+            {%- if pc_bd_tel != blank -%}<a href="tel:{{ pc_bd_tel }}" class="pc-ba-btn pc-ba-btn--outline pc-bd-book__btn"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'phone', size: 'em' %}</i> {{ pc_bd_hotline | escape }}</a>{%- endif -%}
+            {%- comment -%} 03/12/2026: bỏ link «Tư vấn phác đồ qua Zalo» — trùng đích với nút đặt lịch (đã mở Zalo). {%- endcomment -%}
+          </section>
+
+          {%- comment -%} Bài viết liên quan — 03/12/2026 chuyển sang cột phải, ngay dưới thẻ liên hệ (chủ dự án): cùng blog, ưu tiên cùng nhóm dịch vụ (tag dichvu:), thiếu thì bù bài mới nhất cùng blog; loại bài đang xem; tối đa 6. {%- endcomment -%}
           {%- assign pc_bd_rel2_n = 0 -%}{%- assign pc_bd_rel2_seen = '|' -%}
           {%- capture pc_bd_rel2 -%}
             {%- for pc_bd_pass in (1..2) -%}
@@ -293,11 +269,11 @@
                     {%- if pc_bd_a.image.src != blank -%}{%- assign pc_bd_thumb = pc_bd_a.image.src | img_url: 'medium' -%}
                     {%- elsif pc_bs_after != blank -%}{%- assign pc_bd_thumb = pc_bs_after -%}
                     {%- elsif pc_bs_imgs != blank -%}{%- assign pc_bd_thumb = pc_bs_imgs | split: '|' | first -%}{%- endif -%}
-                    <a class="group flex flex-col overflow-hidden rounded-xl border border-solid border-line-soft bg-white no-underline transition-colors hover:border-primary" href="{{ pc_bd_a.url }}" title="{{ pc_bd_a.title | escape }}">
-                      <span class="block aspect-[3/4] w-full overflow-hidden bg-brand-tint">
+                    <a class="group flex flex-row items-stretch overflow-hidden rounded-xl border border-solid border-line-soft bg-white no-underline transition-colors hover:border-primary" href="{{ pc_bd_a.url }}" title="{{ pc_bd_a.title | escape }}">
+                      <span class="block aspect-[3/4] w-20 shrink-0 overflow-hidden bg-brand-tint">
                         {%- if pc_bd_thumb != blank -%}<img class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105" src="{{ pc_bd_thumb }}" alt="{{ pc_bd_a.title | escape }}" width="360" height="480" loading="lazy">{%- endif -%}
                       </span>
-                      <span class="flex flex-1 flex-col gap-1 p-2.5">
+                      <span class="flex min-w-0 flex-1 flex-col gap-1 p-2.5">
                         {%- if pc_bs_time != blank -%}<span class="text-xs font-bold text-primary">{{ pc_bs_time | escape }}</span>{%- endif -%}
                         <span class="line-clamp-3 text-sm font-bold leading-snug text-slate-800 group-hover:text-primary">{{ pc_bd_a.title }}</span>
                         <time class="mt-auto text-xs text-slate-500" datetime="{{ pc_bd_a.published_on | date: '%Y-%m-%dT%H:%M:%S' }}">{{ pc_bd_a.published_on | date: 'dd/MM/yyyy' }}</time>
@@ -309,7 +285,7 @@
             {%- endfor -%}
           {%- endcapture -%}
           {%- if pc_bd_rel2_n > 0 -%}
-          <section class="mt-6 rounded-xl border border-solid border-line-soft bg-white p-4 shadow-sm sm:p-5" aria-label="Bài viết liên quan">
+          <section class="mb-4 rounded-xl border border-solid border-line-soft bg-white p-4 shadow-sm" aria-label="Bài viết liên quan">
             <div class="mb-4 flex items-center justify-between gap-3 border-0 border-b border-solid border-line-soft pb-3">
               <h2 class="m-0 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-brand-deep sm:text-sm">
                 <i class="leading-none text-primary" aria-hidden="true">{% include 'ui_icon', name: 'newspaper', size: 16 %}</i>
@@ -320,20 +296,9 @@
                 <i class="leading-none" aria-hidden="true">{% include 'ui_icon', name: 'chevron-right', size: 12 %}</i>
               </a>
             </div>
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">{{ pc_bd_rel2 }}</div>
+            <div class="flex flex-col gap-3">{{ pc_bd_rel2 }}</div>
           </section>
           {%- endif -%}
-        </div>
-
-        <aside class="blog_left_base pc-art-side col-lg-4 col-12">
-          {%- comment -%} Đặt lịch — thẻ đầu sidebar (mobile: nằm sau nội dung, thanh bám đáy thay thế). {%- endcomment -%}
-          <section class="pc-art-card pc-art-widget pc-bd-book" id="pc-bd-cta">
-            <h2 class="pc-bd-book__title">{{ settings.clinical_article_cta_title | default: 'Làn da của bạn cũng đang gặp tình trạng tương tự?' | escape }}</h2>
-            {%- if settings.clinical_article_cta_text != blank -%}<p class="pc-bd-book__text">{{ settings.clinical_article_cta_text | escape }}</p>{%- endif -%}
-            <a href="{{ pc_bd_book | escape }}"{{ pc_bd_book_ext }} class="pc-ba-btn pc-ba-btn--primary pc-bd-book__btn"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'calendar-check', size: 'em' %}</i> {{ settings.clinical_article_cta_label | default: 'Đặt lịch soi da & tư vấn 1:1' | escape }}</a>
-            {%- if pc_bd_tel != blank -%}<a href="tel:{{ pc_bd_tel }}" class="pc-ba-btn pc-ba-btn--outline pc-bd-book__btn"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'phone', size: 'em' %}</i> {{ pc_bd_hotline | escape }}</a>{%- endif -%}
-            {%- comment -%} 03/12/2026: bỏ link «Tư vấn phác đồ qua Zalo» — trùng đích với nút đặt lịch (đã mở Zalo). {%- endcomment -%}
-          </section>
 
           {%- comment -%} Liệu trình & sản phẩm đồng hành (tag lieutrinh: rồi sanpham:) — khung widget sản phẩm theo phác đồ của trang bài viết. {%- endcomment -%}
           {%- assign pc_bd_prod_n = 0 -%}{%- assign pc_bd_seen = '|' -%}
@@ -367,37 +332,7 @@
           </div>
           {%- endif -%}
 
-          {%- comment -%} Ca khác cùng nhóm (tối đa 4, đủ 2 ảnh) — khung "Bài viết liên quan"; ảnh nhỏ = ảnh SAU. {%- endcomment -%}
-          {%- assign pc_bd_group_key = pc_bd_group | default: '~' -%}
-          {%- assign pc_bd_rel_n = 0 -%}
-          {%- capture pc_bd_related -%}
-            {%- for pc_bd_a in blogs[pc_bd_blog_handle].articles limit: 50 -%}
-              {%- if pc_bd_rel_n < 4 and pc_bd_a.url != article.url -%}
-                {%- assign pc_bs_article = pc_bd_a -%}{%- include 'ba_case_source' -%}
-                {%- assign pc_bd_a_group = pc_bs_group | default: '~' -%}
-                {%- if pc_bs_before != blank and pc_bs_after != blank and pc_bd_a_group == pc_bd_group_key -%}
-                {%- assign pc_bd_rel_n = pc_bd_rel_n | plus: 1 -%}
-                <a class="pc-art-rel" href="{{ pc_bd_a.url }}">
-                  <span class="pc-art-rel__img"><img src="{{ pc_bs_after }}" alt="{{ pc_bd_a.title | escape }} — sau" width="80" height="64" loading="lazy"></span>
-                  <span class="pc-art-rel__body">
-                    {%- if pc_bs_weeks != blank -%}<span class="pc-art-rel__tag">{{ pc_bs_weeks }} tuần</span>{%- endif -%}
-                    <span class="pc-art-rel__title">{{ pc_bd_a.title }}</span>
-                    {%- if pc_bs_plan != blank -%}<span class="pc-art-rel__date">{{ pc_bs_plan }}</span>{%- endif -%}
-                  </span>
-                </a>
-                {%- endif -%}
-              {%- endif -%}
-            {%- endfor -%}
-          {%- endcapture -%}
-          {%- if pc_bd_rel_n > 0 -%}
-          <section class="pc-art-card pc-art-widget">
-            <div class="pc-art-widget__head">
-              <h2 class="pc-art-widget__title"><i class="inline-block leading-none [&>svg]:text-current" aria-hidden="true">{% include 'ui_icon', name: 'image', size: 'em' %}</i>{{ settings.clinical_article_related_title | default: 'Ca khác cùng nhóm' | escape }}</h2>
-              <a class="pc-art-widget__more" href="{{ pc_bd_back_link }}">{{ settings.clinical_article_back_label | default: 'Xem tất cả kết quả' | escape }} ›</a>
-            </div>
-            {{ pc_bd_related }}
-          </section>
-          {%- endif -%}
+          {%- comment -%} 03/12/2026: bỏ khối «Ca khác cùng nhóm» — trùng với «Bài viết liên quan» (đã ưu tiên cùng nhóm dịch vụ) vừa chuyển lên cột phải. {%- endcomment -%}
         </aside>
       </div>
     </article>
