@@ -1,0 +1,46 @@
+{%- comment -%}
+  snippets/card_truoc_va_sau.bwt — THẺ 1 CA TRƯỚC & SAU, dùng chung (03/12/2026, chủ dự án: «1 case 1 card, không gom nhóm»).
+  Thay pc_ba_case_card (thẻ cũ gom nhiều ca cùng nhóm + thanh trượt — sai yêu cầu, đã xoá).
+  Cấu trúc thẻ: <header> = ảnh (tràn mép, khung 4:3, object-cover) · body = nhãn nhóm, Phác đồ, mô tả · <footer> = nút liên hệ ghim đáy.
+  Cách dùng:  {% include 'card_truoc_va_sau', article: bai_viet %}   (chỉ 1 tham số; tuỳ chọn hidden: true ⇒ ẩn sẵn khi phân trang).
+  Dữ liệu đọc từ bài viết qua ba_case_source (tag nhom:, phacdo:, tuoi:, tinh:, tuan:, anhtruoc:/anhsau: hoặc ảnh/YouTube trong bài).
+  Nhãn & số Zalo đọc thẳng settings có sẵn — nơi gọi không phải truyền. Ca không đủ ảnh / bài [DEMO] ⇒ không in gì.
+  Móc JS lọc/phân trang của template: [data-ba-group] [data-ba-cat].
+{%- endcomment -%}
+{%- assign pc_bs_article = article -%}{%- include 'ba_case_source' -%}
+{%- assign pc_ct_ok = false -%}
+{%- if pc_bs_single or pc_bs_before != blank and pc_bs_after != blank -%}{%- assign pc_ct_ok = true -%}{%- endif -%}
+{%- if article.title contains '[DEMO]' or pc_bs_before contains 'placehold.co' -%}{%- assign pc_ct_ok = false -%}{%- endif -%}
+{%- if pc_ct_ok -%}
+{%- assign pc_ct_other = settings.clinical_group_other | default: 'Kết quả khác' -%}
+{%- assign pc_ct_group = pc_bs_group | default: pc_ct_other -%}
+{%- assign pc_ct_zalo = settings.contact_zalo | remove: ' ' | remove: '.' | strip -%}
+{%- assign pc_ct_desc = article.summary | strip_html | strip -%}
+{%- if pc_ct_desc == blank -%}{%- assign pc_ct_parts = article.content | split: '</p>' -%}{%- for pc_ct_p in pc_ct_parts -%}{%- assign pc_ct_x = pc_ct_p | strip_html | strip -%}{%- if pc_ct_x != blank and pc_ct_desc == blank -%}{%- assign pc_ct_desc = pc_ct_x -%}{%- endif -%}{%- endfor -%}{%- endif -%}
+<article class="flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-solid border-line-soft bg-white" data-ba-group data-ba-cat="{{ pc_ct_group | handleize }}"{% if hidden == true %} hidden{% endif %}>
+  <header class="relative aspect-[4/3] w-full overflow-hidden bg-brand-tint">
+    {%- if pc_bs_single -%}
+    {%- assign pc_ct_img = pc_bs_imgs | split: '|' | first -%}
+    <a href="{{ article.url }}" title="{{ article.title | escape }}" class="block h-full w-full">
+      <img class="block h-full w-full object-cover" src="{{ pc_ct_img }}" alt="{{ article.title | escape }}" width="480" height="360" loading="lazy" decoding="async">
+    </a>
+    {%- if pc_bs_yt != blank -%}<span class="pointer-events-none absolute left-1/2 top-1/2 inline-flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white" aria-hidden="true">{%- include 'ui_icon', name: 'play', size: 22 -%}</span>{%- endif -%}
+    {%- else -%}
+    {%- include 'pc_ba_pair', ba_before: pc_bs_before, ba_after: pc_bs_after, ba_title: article.title, ba_bl: settings.clinical_card_before_label, ba_al: settings.clinical_card_after_label, ba_fill: true -%}
+    {%- endif -%}
+  </header>
+  <div class="flex flex-1 flex-col gap-1.5 px-4 pt-3 lg:px-5">
+    {%- if pc_ct_group != pc_ct_other -%}<p class="m-0 text-xs font-bold uppercase tracking-wider text-primary-deep">{{ pc_ct_group | escape }}</p>{%- endif -%}
+    {%- if pc_bs_plan != blank -%}<h3 class="m-0 line-clamp-2 text-sm font-semibold text-brand-deep">{{ settings.clinical_article_plan_label | default: 'Phác đồ' | escape }}: {{ pc_bs_plan | escape }}</h3>{%- else -%}<h3 class="m-0 line-clamp-2 text-sm font-semibold text-brand-deep">{{ article.title | escape }}</h3>{%- endif -%}
+    {%- if pc_ct_desc != blank -%}<p class="m-0 line-clamp-2 text-sm leading-relaxed text-ink-secondary">{{ pc_ct_desc | truncate: 200 }}</p>{%- endif -%}
+  </div>
+  <footer class="p-2">
+    {%- if pc_ct_zalo != blank -%}
+    <a href="https://zalo.me/{{ pc_ct_zalo }}" target="_blank" rel="noopener" class="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-btn px-6 text-sm font-bold text-btn-text no-underline transition-colors hover:bg-btn-hover">Tư vấn</a>
+    {%- else -%}
+    <a href="/dat-lich-tu-van" class="inline-flex min-h-[44px] w-full items-center justify-center rounded-full bg-btn px-6 text-sm font-bold text-btn-text no-underline transition-colors hover:bg-btn-hover">{{ settings.portal_booking_text | default: 'Liên hệ tư vấn' | escape }}</a>
+    {%- endif -%}
+  </footer>
+</article>
+{%- endif -%}
+{%- assign hidden = false -%}

@@ -100,10 +100,10 @@
     {%- if pc_ba_hero_video != blank -%}
     <div class="aspect-video min-w-0 overflow-hidden rounded-2xl bg-brand-tint [&_iframe]:h-full [&_iframe]:w-full [&_iframe]:border-0">{{ pc_ba_hero_video }}</div>
     {%- elsif pc_ba_hero_single != blank -%}
-    {%- comment -%}TS-07 (30/11/2026): khung vuông 1:1, ảnh cắt giữa — không để hero cao quá mức.{%- endcomment -%}
-    <figure class="m-0 aspect-square min-w-0 overflow-hidden rounded-2xl bg-brand-tint"><img class="block h-full w-full object-cover object-center" src="{{ pc_ba_hero_single }}" alt="{{ settings.clinical_hero_title | default: pc_ba_title | strip_html | escape }}" width="600" height="600" fetchpriority="high"></figure>
+    {%- comment -%}03/12/2026 (chủ dự án): ảnh Trước & Sau chuẩn 2:1 ⇒ khung 2:1, cao tối đa 80vh (thay khung vuông TS-07).{%- endcomment -%}
+    <figure class="m-0 aspect-[2/1] max-h-[80vh] min-w-0 overflow-hidden rounded-2xl bg-brand-tint"><img class="block h-full w-full object-cover object-center" src="{{ pc_ba_hero_single }}" alt="{{ settings.clinical_hero_title | default: pc_ba_title | strip_html | escape }}" width="1200" height="600" fetchpriority="high"></figure>
     {%- elsif pc_ba_hero_before != blank -%}
-    <div class="min-w-0">{%- assign pc_ba_hero_alt = pc_ba_first_title | default: pc_ba_title -%}{%- include 'pc_ba_pair', ba_before: pc_ba_hero_before, ba_after: pc_ba_hero_after, ba_title: pc_ba_hero_alt, ba_bl: 'Trước', ba_al: 'Sau' -%}</div>
+    <div class="aspect-[2/1] max-h-[80vh] min-w-0">{%- assign pc_ba_hero_alt = pc_ba_first_title | default: pc_ba_title -%}{%- include 'pc_ba_pair', ba_before: pc_ba_hero_before, ba_after: pc_ba_hero_after, ba_title: pc_ba_hero_alt, ba_bl: 'Trước', ba_al: 'Sau', ba_fill: true -%}</div>
     {%- endif -%}
   </section>
 
@@ -175,11 +175,6 @@
     ‹ chấm › chuyển ca trong nhóm, mô tả ngắn (tuổi · tỉnh · theo dõi n tuần / Phác đồ) và nút "Tư vấn phác đồ qua Zalo". Không link sang bài viết chi tiết.
     Dữ liệu ca = bài viết blog clinical_case_blog_handle đọc qua ba_case_source; thiếu tag nào ⇒ ẩn phần đó.
   {%- endcomment -%}
-  {%- assign pc_ba_zalo = settings.contact_zalo | remove: ' ' | remove: '.' | strip -%}
-  {%- assign pc_ba_bl = settings.clinical_card_before_label | default: 'Trước' -%}
-  {%- assign pc_ba_al = settings.clinical_card_after_label | default: 'Sau' -%}
-  {%- assign pc_ba_cta_label = 'Tư vấn' -%}
-  {%- assign pc_ba_plan_label = settings.clinical_article_plan_label | default: 'Phác đồ' -%}
   <section class="container pb-8 lg:pb-12" id="pc-ba-results">
     <h2 class="m-0 text-xl font-bold text-brand-deep lg:text-3xl">{{ settings.clinical_results_title | default: 'Kết quả của khách hàng' | escape }}</h2>
     {%- if settings.clinical_results_sub != blank -%}<p class="m-0 mt-2 text-sm text-ink-muted">{{ settings.clinical_results_sub | escape }}</p>{%- endif -%}
@@ -199,19 +194,12 @@
     {%- endif -%}
     {%- comment -%} 12/11/2026 (người dùng: «cho phân trang vào, 4 mục 1»): 4 thẻ nhóm / trang, áp sau tab lọc; thẻ thứ 5+ ẩn sẵn từ server để không nháy. {%- endcomment -%}
     {%- assign pc_ba_per = 6 -%}{%- assign pc_ba_gi = 0 -%}
-    <div class="mt-4 grid gap-4 lg:grid-cols-2" data-ba-per="{{ pc_ba_per }}">
+    {%- comment -%} 03/12/2026 (chủ dự án): 1 ca = 1 thẻ (snippets/card_truoc_va_sau), 3 thẻ / hàng trên máy tính. {%- endcomment -%}
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-ba-per="{{ pc_ba_per }}">
       {%- for pc_ba_art in pc_ba_blog.articles limit: 50 -%}
-      {%- assign pc_bs_article = pc_ba_art -%}{%- include 'ba_case_source' -%}
-      {%- assign pc_ba_ok = false -%}
-      {%- if pc_bs_single or pc_bs_before != blank and pc_bs_after != blank -%}{%- assign pc_ba_ok = true -%}{%- endif -%}
-      {%- if pc_ba_art.title contains '[DEMO]' or pc_bs_before contains 'placehold.co' -%}{%- assign pc_ba_ok = false -%}{%- endif -%}
-      {%- if pc_ba_ok -%}
       {%- assign pc_ba_gi = pc_ba_gi | plus: 1 -%}
-      {%- assign pc_ba_g = pc_bs_group | default: pc_ba_group_other -%}
-      {%- assign pc_ba_is_hidden = false -%}
-      {%- if pc_ba_gi > pc_ba_per -%}{%- assign pc_ba_is_hidden = true -%}{%- endif -%}
-      {%- include 'pc_ba_case_card', ba_group_name: pc_ba_g, ba_single_id: pc_ba_art.id, ba_articles: pc_ba_blog.articles, ba_group_other: pc_ba_group_other, ba_zalo: pc_ba_zalo, ba_cta_label: pc_ba_cta_label, ba_plan_label: pc_ba_plan_label, ba_before_label: pc_ba_bl, ba_after_label: pc_ba_al, ba_hidden: pc_ba_is_hidden -%}
-      {%- endif -%}
+      {%- assign pc_ba_is_hidden = false -%}{%- if pc_ba_gi > pc_ba_per -%}{%- assign pc_ba_is_hidden = true -%}{%- endif -%}
+      {%- include 'card_truoc_va_sau', article: pc_ba_art, hidden: pc_ba_is_hidden -%}
       {%- endfor -%}
     </div>
     {%- comment -%} 20/11/2026: phân trang dùng chung ui_pagination (chế độ js) thay thanh nút tròn tự dựng. {%- endcomment -%}
@@ -253,34 +241,5 @@
     });
     render(false);
   })();
-  document.querySelectorAll('[data-ba-group]').forEach(function (group) {
-    var cases = group.querySelectorAll('[data-ba-case]');
-    if (cases.length < 2) return;
-    var infos = group.querySelectorAll('[data-ba-info]');
-    var dots = group.querySelectorAll('[data-ba-dot]');
-    var current = group.querySelector('[data-ba-current]');
-    var index = 0;
-    function show(i) {
-      index = (i + cases.length) % cases.length;
-      cases.forEach(function (c, k) { c.hidden = k !== index; });
-      infos.forEach(function (c, k) { c.hidden = k !== index; });
-      dots.forEach(function (d, k) {
-        var dot = d.firstElementChild;
-        if (k === index) { d.setAttribute('aria-current', 'true'); dot.classList.add('bg-primary'); dot.classList.remove('bg-line'); }
-        else { d.removeAttribute('aria-current'); dot.classList.remove('bg-primary'); dot.classList.add('bg-line'); }
-      });
-      if (current) current.textContent = index + 1;
-    }
-    group.querySelector('[data-ba-prev]').addEventListener('click', function () { show(index - 1); });
-    group.querySelector('[data-ba-next]').addEventListener('click', function () { show(index + 1); });
-    dots.forEach(function (d, k) { d.addEventListener('click', function () { show(k); }); });
-    var x0 = null;
-    group.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
-    group.addEventListener('touchend', function (e) {
-      if (x0 === null) return;
-      var dx = e.changedTouches[0].clientX - x0; x0 = null;
-      if (Math.abs(dx) > 40) show(index + (dx < 0 ? 1 : -1));
-    }, { passive: true });
-  });
 </script>
 {% endpaginate %}
