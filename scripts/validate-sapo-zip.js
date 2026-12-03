@@ -139,6 +139,23 @@ function main() {
     if (!names.has(file)) errors.push(`thiếu file bắt buộc ${file} ở root zip`);
   }
 
+  // 03/12/2026 (sự cố checkout_logo): Sapo từ chối gói khi theme khai báo id trùng setting hệ thống.
+  // Trang thanh toán do Sapo quản lý (admin › Cài đặt thanh toán), theme KHÔNG được tự khai báo checkout_*.
+  if (data.has('configs/settings_schema.json')) {
+    try {
+      const reserved = [];
+      const walk = (node) => {
+        if (Array.isArray(node)) return node.forEach(walk);
+        if (node && typeof node === 'object') {
+          if (typeof node.id === 'string' && /^checkout_/.test(node.id)) reserved.push(node.id);
+          Object.values(node).forEach(walk);
+        }
+      };
+      walk(JSON.parse(data.get('configs/settings_schema.json').toString('utf8')));
+      if (reserved.length) errors.push(`settings_schema.json khai báo id trùng setting hệ thống Sapo — ${summarize(reserved, 20)}`);
+    } catch (error) { errors.push(`settings_schema.json không parse được: ${error.message}`); }
+  }
+
   // theme.bwt: 2 thẻ bắt buộc (https://support.sapo.vn/theme-bwt).
   if (data.has('layouts/theme.bwt')) {
     const theme = data.get('layouts/theme.bwt').toString('utf8');

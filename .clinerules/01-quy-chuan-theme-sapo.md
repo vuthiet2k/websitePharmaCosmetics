@@ -238,6 +238,11 @@ Mỗi lần tải lên Sapo chỉ báo 1 lỗi đầu tiên ⇒ mọi quy tắc 
 - Cấu trúc: section → danh sách `settings` với `type`, `id`, `label`, `default`.
 - 15 input types hợp lệ: `header`, `paragraph`, `color`, `font`, `text`, `textarea`, `image`,
   `checkbox`, `radio`, `select`, `collection`, `blog`, `page`, `link_list`, `snippet`.
+- **Không tự chế cấu hình cho phần Sapo tự quản lý (chốt 03/12/2026 — sự cố `checkout_logo`):**
+  - Trang thanh toán (checkout) là trang hệ thống của Sapo. Logo, banner và màu ở đó chỉnh trong admin › Cài đặt thanh toán.
+  - Theme **cấm** khai báo id `checkout_*` trong `settings_schema.json`. Trùng id ⇒ Sapo từ chối khi «Thêm mới theme».
+  - Trước khi thêm nhóm cấu hình cho một trang, phải xác minh trong tài liệu Sapo (support.sapo.vn / developers) rằng theme được phép điều khiển trang đó. Không có nguồn ⇒ không làm.
+  - `validate:sapo` FAIL nếu gói còn id `checkout_*`.
 
 ## 8. Self-check bắt buộc trước khi báo hoàn thành
 
