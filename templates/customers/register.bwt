@@ -4,9 +4,11 @@
   Họ và Tên giữ 2 field riêng (2 tham số Sapo thật). Giữ checkbox đồng ý Điều khoản + Chính sách bảo mật (T-134).
 {% endcomment %}
 {% include 'breadcrumb' %}
-<section class="py-8 lg:py-14">
+<section class="py-4 lg:py-6">
 	<div class="container">
-		<div class="mx-auto w-full max-w-[448px] rounded-2xl border border-solid border-line bg-white px-6 py-8 shadow-sm sm:px-10 sm:py-10">
+		{%- comment -%} 03/12/2026: điện thoại = 1 thẻ gọn kiểu form Google; máy tính (lg) giữ bố cục cũ 2 cột: form trái · panel ảnh thương hiệu phải. {%- endcomment -%}
+		<div class="lg:grid lg:grid-cols-2 lg:items-stretch lg:gap-6 lg:rounded-3xl lg:bg-white lg:p-6 lg:shadow-lg">
+		<div data-pc-auth-form class="lg:order-2 mx-auto w-full max-w-[448px] rounded-2xl lg:[transition:transform_500ms_ease-out] border border-solid border-line bg-white px-6 py-8 shadow-sm sm:px-10 sm:py-10 lg:flex lg:max-w-[480px] lg:flex-col lg:justify-center lg:border-0 lg:px-8 lg:shadow-none">
 			<div class="mb-8 text-center">
 				<h1 class="m-0 text-2xl font-bold text-ink">Tạo tài khoản</h1>
 				<p class="m-0 mt-2 text-sm text-ink-muted">Để theo dõi đơn hàng &amp; nhận ưu đãi thành viên</p>
@@ -65,9 +67,31 @@
 
 			<p class="m-0 mt-8 text-center text-sm text-ink-muted">Đã có tài khoản? <a href="/account/login" class="inline-flex min-h-[44px] items-center font-semibold text-primary-deep no-underline hover:underline">Đăng nhập</a></p>
 		</div>
+		<div data-pc-auth-panel class="lg:order-1 relative [display:none] lg:[transition:transform_500ms_ease-out] min-h-[480px] items-end overflow-hidden rounded-2xl bg-primary-deep lg:[display:flex]">
+			{%- if settings.auth_panel_image != blank -%}
+			<img src="{{ settings.auth_panel_image | img_url: 'grande' }}" width="800" height="1000" alt="{{ settings.auth_panel_headline | escape }}" class="absolute inset-0 h-full w-full object-cover" loading="lazy">
+			{%- endif -%}
+			<div class="relative z-10 w-full bg-gradient-to-t from-black/80 to-transparent px-7 pb-7 pt-16 text-white">
+				{%- if settings.auth_panel_headline != blank -%}<h2 class="m-0 mb-2 text-xl font-bold leading-snug text-white">{{ settings.auth_panel_headline | escape }}</h2>{%- endif -%}
+				{%- if settings.auth_panel_tagline != blank -%}<p class="m-0 text-sm leading-relaxed text-white/80">{{ settings.auth_panel_tagline | escape }}</p>{%- endif -%}
+			</div>
+		</div>
+		</div>
 	</div>
 </section>
 
+<script>
+	/* 03/12/2026: chuyển Đăng nhập ⇄ Đăng ký trên máy tính — form và panel trượt đổi chỗ cho nhau (chỉ khi đến từ trang kia). */
+	(function () {
+		if (document.referrer.indexOf('/account/login') === -1 || !window.matchMedia('(min-width:1024px)').matches) return;
+		var f = document.querySelector('[data-pc-auth-form]'), p = document.querySelector('[data-pc-auth-panel]');
+		if (!f || !p) return;
+		var fc = 'lg:[transform:translateX(calc(-100%_-_1.5rem))]', pc = 'lg:[transform:translateX(calc(100%_+_1.5rem))]';
+		f.classList.add('lg:[transition:none]', fc); p.classList.add('lg:[transition:none]', pc);
+		f.offsetWidth;
+		f.classList.remove('lg:[transition:none]', fc); p.classList.remove('lg:[transition:none]', pc);
+	})();
+</script>
 <script>
 	function pcAuthTogglePassword(fieldId, btn) {
 		var input = document.getElementById(fieldId);
