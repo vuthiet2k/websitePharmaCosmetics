@@ -23,6 +23,8 @@
 {%- capture pc_ic_zalo -%}{% include 'ui_icon', name: 'message-circle', size: 18 %}{%- endcapture -%}
 {%- comment -%} 30/11/2026 (C2-04/06): icon giỏ + lịch cho thẻ SP và nhóm nút liên hệ; đường dẫn đặt lịch dùng trường sẵn có (portal_booking_url → nút Hero 1 → /dat-lich-tu-van), không thêm trường mới. {%- endcomment -%}
 {%- capture pc_ic_cart -%}{% include 'ui_icon', name: 'shopping-cart', size: 16 %}{%- endcapture -%}
+{%- capture pc_ic_prev -%}{% include 'ui_icon', name: 'chevron-left', size: 18 %}{%- endcapture -%}
+{%- capture pc_ic_next -%}{% include 'ui_icon', name: 'chevron-right', size: 18 %}{%- endcapture -%}
 {%- capture pc_ic_cal -%}{% include 'ui_icon', name: 'calendar-check', size: 18 %}{%- endcapture -%}
 {%- assign pc_booking = settings.portal_booking_url | default: settings.home_hero_btn1_url | default: '/dat-lich-tu-van' | strip -%}
 
@@ -239,7 +241,7 @@ document.addEventListener('DOMContentLoaded', function () {
   var IC_PHONE = {{ pc_ic_phone | strip_newlines | json }}, IC_ZALO = {{ pc_ic_zalo | strip_newlines | json }};
   var PHONE = (root.dataset.phone || '').replace(/[^0-9+]/g, ''), ZALO = (root.dataset.zalo || '').replace(/[^0-9]/g, '');
   function fmtPhone(n) { return /^0\d{9}$/.test(n) ? n.slice(0, 4) + '.' + n.slice(4, 7) + '.' + n.slice(7) : n; }
-  var IC_CART = {{ pc_ic_cart | strip_newlines | json }}, IC_CAL = {{ pc_ic_cal | strip_newlines | json }};
+  var IC_CART = {{ pc_ic_cart | strip_newlines | json }}, IC_CAL = {{ pc_ic_cal | strip_newlines | json }}, IC_PREV = {{ pc_ic_prev | strip_newlines | json }}, IC_NEXT = {{ pc_ic_next | strip_newlines | json }};
   var BOOKING = /^(\/(?!\/)|https:\/\/)/i.test(String(CFG.booking || '')) ? String(CFG.booking) : '';
   var CHIP_BASE = 'inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-sm font-bold no-underline';
   // 30/11/2026 (C2-06): withBooking ⇒ nhóm 3 nút «Đặt lịch / Gọi / Zalo» (số, Zalo, link đặt lịch đều từ cấu hình). Bong bóng lỗi chỉ Gọi/Zalo như đợt một.
@@ -352,7 +354,7 @@ document.addEventListener('DOMContentLoaded', function () {
       })
       .catch(function () { window.open(url, '_top'); }); // không thêm được ⇒ mở trang SP để khách chọn/mua tại đó
   }
-  function productCard(p, reason) {
+  function legacyCard(p, reason) {
     var card = el('article', CARD_W + ' flex flex-col overflow-hidden rounded-xl border border-line bg-white');
     var media = el('a', 'block aspect-square w-full overflow-hidden bg-surface-soft');
     media.href = p.url; media.target = '_top'; media.tabIndex = -1; media.setAttribute('aria-hidden', 'true');
@@ -401,10 +403,85 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     return card;
   }
+  // 03/12/2026 (chủ dự án): thẻ SP trong chat = thẻ chuẩn snippets/ui_product_card (templates/product.chat_card.bwt, /products/<handle>?view=chat_card)
+  // xếp trong băng Swiper. Trong lúc tải / lỗi ⇒ giữ thẻ dựng tay (legacyCard) làm dự phòng, không để ô trống.
+  var cardCache = {};
+  function fetchCard(handle) {
+    if (!handle) return Promise.resolve(null);
+    if (cardCache[handle]) return cardCache[handle];
+    var ctl = window.AbortController ? new AbortController() : null, t = ctl ? setTimeout(function () { ctl.abort(); }, 6000) : null;
+    var pr = fetch('/products/' + encodeURIComponent(handle) + '?view=chat_card', ctl ? { credentials: 'same-origin', signal: ctl.signal } : { credentials: 'same-origin' })
+      .then(function (res) { if (!res.ok) throw new Error('c'); return res.text(); })
+      .then(function (html) {
+        clearTimeout(t);
+        var art = new DOMParser().parseFromString(html, 'text/html').querySelector('article');
+        return art ? art.outerHTML : null;
+      })
+      .catch(function () { clearTimeout(t); delete cardCache[handle]; return null; });
+    cardCache[handle] = pr;
+    return pr;
+  }
+  function wireCard(art, url) {
+    art.querySelectorAll('a[href]').forEach(function (a) { a.target = '_top'; });
+    var form = art.querySelector('form[data-cart-form]');
+    if (!form) return;
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var vid = form.querySelector('input[name="variantId"]');
+      var btn = form.querySelector('button[type="submit"]');
+      if (!vid || !btn || btn.disabled) return;
+      btn.disabled = true;
+      var label = btn.querySelector('span:last-of-type');
+      var old = label ? label.textContent : '';
+      fetch('/cart/add.js', { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'quantity=1&variantId=' + encodeURIComponent(vid.value) })
+        .then(function (res) { if (!res.ok) throw new Error('add'); return fetch('/cart.js', { credentials: 'same-origin' }).then(function (r) { return r.json(); }).catch(function () { return null; }); })
+        .then(function (cart) {
+          btn.disabled = false;
+          if (label) { label.textContent = LBL.added || old; setTimeout(function () { label.textContent = old; }, 2500); }
+          if (cart && typeof cart.item_count === 'number') notifyCart(cart.item_count);
+        })
+        .catch(function () { window.open(url, '_top'); });
+    });
+  }
+  function productCard(p, reason) {
+    var slide = el('div', 'swiper-slide !h-auto !w-[168px] shrink-0 flex flex-col gap-1');
+    var fallback = legacyCard(p, reason);
+    fallback.className = fallback.className.replace(CARD_W, 'w-full');
+    slide.appendChild(fallback);
+    fetchCard(p.handle).then(function (html) {
+      if (!html || !fallback.parentNode) return;
+      var tmp = document.createElement('div'); tmp.innerHTML = html; // HTML do chính theme (Sapo) render, không phải chữ từ chatbot
+      var art = tmp.firstElementChild;
+      if (!art) return;
+      wireCard(art, p.url);
+      slide.replaceChild(art, fallback);
+      if (reason) slide.appendChild(el('p', 'm-0 text-xs text-ink-muted', reason));
+    });
+    return slide;
+  }
+  function initSwiper(wrap) {
+    var c = wrap.querySelector('.swiper-container');
+    if (!c || c.swiper) return;
+    if (typeof window.Swiper !== 'function') { window.addEventListener('load', function () { initSwiper(wrap); }); return; }
+    new window.Swiper(c, {
+      slidesPerView: 'auto', spaceBetween: 8, watchOverflow: true, grabCursor: true,
+      navigation: { prevEl: wrap.querySelector('[data-cs-prev]'), nextEl: wrap.querySelector('[data-cs-next]') }
+    });
+  }
   function cardsRow(items) {
-    var row = el('div', 'mt-2 flex snap-x gap-2 overflow-x-auto pb-1');
-    items.forEach(function (c) { row.appendChild(c); });
-    return row;
+    var wrap = el('div', 'relative mt-2');
+    var c = el('div', 'swiper-container overflow-hidden');
+    var w = el('div', 'swiper-wrapper flex');
+    items.forEach(function (s) { w.appendChild(s); });
+    c.appendChild(w); wrap.appendChild(c);
+    [['prev', 'left-0', IC_PREV, 'Sản phẩm trước'], ['next', 'right-0', IC_NEXT, 'Sản phẩm tiếp theo']].forEach(function (b) {
+      var btn = el('button', 'absolute ' + b[1] + ' top-1/3 z-10 flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-solid border-line-soft bg-white p-0 text-brand-deep shadow-sm hover:border-primary hover:bg-primary hover:text-white disabled:opacity-0 disabled:pointer-events-none');
+      btn.type = 'button'; btn.setAttribute('aria-label', b[3]); btn.setAttribute('data-cs-' + b[0], '');
+      btn.innerHTML = b[2];
+      wrap.appendChild(btn);
+    });
+    setTimeout(function () { initSwiper(wrap); }, 0);
+    return wrap;
   }
   function articlesList(box, articles) {
     if (!articles.length) return;
@@ -421,15 +498,13 @@ document.addEventListener('DOMContentLoaded', function () {
     [['am', 'Sáng'], ['pm', 'Tối']].forEach(function (b) {
       var items = d.routine[b[0]]; if (!items || !items.length) return;
       box.appendChild(el('p', 'm-0 mt-3 text-sm font-bold text-primary-deep', b[1]));
-      var row = el('div', 'mt-1 flex snap-x gap-2 overflow-x-auto pb-1');
-      items.forEach(function (it, i) {
-        var col = el('div', CARD_W + ' flex flex-col gap-1');
-        col.appendChild(el('p', 'm-0 text-xs font-bold text-ink', (i + 1) + '. ' + (String(names[b[0]][it.step] || '').trim())));
-        if (approved() && notes[b[0]][it.step]) col.appendChild(el('p', 'm-0 text-xs text-ink-muted', notes[b[0]][it.step]));
-        if (it.product) col.appendChild(productCard(it.product, ''));
-        row.appendChild(col);
+      var slides = items.map(function (it, i) {
+        var col = it.product ? productCard(it.product, '') : el('div', 'swiper-slide !h-auto !w-[168px] shrink-0 flex flex-col gap-1');
+        if (approved() && notes[b[0]][it.step]) col.insertBefore(el('p', 'm-0 text-xs text-ink-muted', notes[b[0]][it.step]), col.firstChild);
+        col.insertBefore(el('p', 'm-0 text-xs font-bold text-ink', (i + 1) + '. ' + (String(names[b[0]][it.step] || '').trim())), col.firstChild);
+        return col;
       });
-      box.appendChild(row);
+      box.appendChild(cardsRow(slides));
     });
   }
   // Dựng bong bóng trả lời từ dữ liệu cấu trúc; trả về true nếu đã dựng (false ⇒ dùng đường chữ cũ).
