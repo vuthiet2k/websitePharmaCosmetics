@@ -31,6 +31,9 @@
 {%- if pc_bd_lt_first != blank -%}
   {%- if pc_bd_book contains '?' -%}{%- assign pc_bd_book = pc_bd_book | append: '&handle=' | append: pc_bd_lt_first -%}{%- else -%}{%- assign pc_bd_book = pc_bd_book | append: '?handle=' | append: pc_bd_lt_first -%}{%- endif -%}
 {%- endif -%}
+{%- comment -%} 03/12/2026 (chủ dự án): nút đặt lịch của bài Trước & Sau mở Zalo (số ở Cấu hình › Liên hệ); không có Zalo thì giữ trang đặt lịch. {%- endcomment -%}
+{%- assign pc_bd_book_ext = '' -%}
+{%- if pc_bd_zalo != blank -%}{%- assign pc_bd_book = 'https://zalo.me/' | append: pc_bd_zalo -%}{%- assign pc_bd_book_ext = ' target="_blank" rel="noopener"' -%}{%- endif -%}
 
 {%- comment -%} Khối 1: nhận định chuyên gia = <blockquote> đầu tiên ("~" để phần tử [0] luôn là đoạn trước blockquote). {%- endcomment -%}
 {%- assign pc_bd_quote = '' -%}
@@ -327,9 +330,9 @@
           <section class="pc-art-card pc-art-widget pc-bd-book" id="pc-bd-cta">
             <h2 class="pc-bd-book__title">{{ settings.clinical_article_cta_title | default: 'Làn da của bạn cũng đang gặp tình trạng tương tự?' | escape }}</h2>
             {%- if settings.clinical_article_cta_text != blank -%}<p class="pc-bd-book__text">{{ settings.clinical_article_cta_text | escape }}</p>{%- endif -%}
-            <a href="{{ pc_bd_book | escape }}" class="pc-ba-btn pc-ba-btn--primary pc-bd-book__btn"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'calendar-check', size: 'em' %}</i> {{ settings.clinical_article_cta_label | default: 'Đặt lịch soi da & tư vấn 1:1' | escape }}</a>
+            <a href="{{ pc_bd_book | escape }}"{{ pc_bd_book_ext }} class="pc-ba-btn pc-ba-btn--primary pc-bd-book__btn"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'calendar-check', size: 'em' %}</i> {{ settings.clinical_article_cta_label | default: 'Đặt lịch soi da & tư vấn 1:1' | escape }}</a>
             {%- if pc_bd_tel != blank -%}<a href="tel:{{ pc_bd_tel }}" class="pc-ba-btn pc-ba-btn--outline pc-bd-book__btn"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'phone', size: 'em' %}</i> {{ pc_bd_hotline | escape }}</a>{%- endif -%}
-            {%- if pc_bd_zalo != blank -%}<a href="https://zalo.me/{{ pc_bd_zalo }}" target="_blank" rel="noopener" class="pc-bd-book__zalo">{{ settings.clinical_case_cta_label | default: 'Tư vấn phác đồ qua Zalo' | escape }} <i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'arrow-right', size: 'em' %}</i></a>{%- endif -%}
+            {%- comment -%} 03/12/2026: bỏ link «Tư vấn phác đồ qua Zalo» — trùng đích với nút đặt lịch (đã mở Zalo). {%- endcomment -%}
           </section>
 
           {%- comment -%} Liệu trình & sản phẩm đồng hành (tag lieutrinh: rồi sanpham:) — khung widget sản phẩm theo phác đồ của trang bài viết. {%- endcomment -%}
@@ -402,7 +405,7 @@
 
   {%- comment -%} Mobile: thanh đặt lịch bám đáy — hiện khi đã cuộn qua thẻ đầu bài, ẩn khi thẻ đặt lịch đang trong màn hình. {%- endcomment -%}
   <div class="pc-bd-sticky" id="pc-bd-sticky" aria-hidden="true">
-    <a href="{{ pc_bd_book | escape }}" class="pc-ba-btn pc-ba-btn--primary" tabindex="-1"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'calendar-check', size: 'em' %}</i> {{ settings.clinical_article_sticky_label | default: 'Đặt lịch tư vấn 1:1' | escape }}</a>
+    <a href="{{ pc_bd_book | escape }}"{{ pc_bd_book_ext }} class="pc-ba-btn pc-ba-btn--primary" tabindex="-1"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'calendar-check', size: 'em' %}</i> {{ settings.clinical_article_sticky_label | default: 'Đặt lịch tư vấn 1:1' | escape }}</a>
     {%- if pc_bd_tel != blank -%}<a href="tel:{{ pc_bd_tel }}" class="pc-ba-btn pc-ba-btn--outline" tabindex="-1" aria-label="{{ pc_bd_hotline | escape }}"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'phone', size: 'em' %}</i></a>{%- endif -%}
   </div>
 </section>

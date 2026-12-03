@@ -120,7 +120,7 @@
               CRM Intake (crm-gas, độc lập MOPS) vẫn chạy song song khi bấm gửi — xem script cuối trang.
             {%- endcomment -%}
             {% form 'contact' %}
-            <div id="dl-booking-form" class="space-y-4">
+            <div id="dl-booking-form" class="space-y-4" data-booking-gas="{{ settings.booking_gas_url | strip | escape }}">
               {%- if form.posted_successfully -%}
               <div class="flex items-start gap-2 rounded-xl border border-primary bg-primary-tint px-4 py-3 text-sm text-primary-deep" role="status">
                 <span class="mt-0.5 shrink-0">{% include 'ui_icon', name: 'circle-check' %}</span>
@@ -354,11 +354,17 @@
 
   /* Gửi form: CRM Intake (crm-gas, độc lập MOPS, theo consent của chính form) chạy trước tối đa 2,5 giây rồi mới gửi
      form Sapo — CRM lỗi / safe-mode / chậm đều không chặn khách đặt lịch. Trình duyệt đã kiểm các ô required trước khi tới đây. */
+  /* 03/12/2026: thêm Booking GAS riêng (booking-gas/, ô cấu hình booking_gas_url) — ghi Google Sheet lịch hẹn + email cửa hàng
+     và email xác nhận cho khách. Chạy SONG SONG với CRM; cả hai cùng chờ tối đa 2,5 giây rồi vẫn gửi form Sapo (email cửa hàng như cũ),
+     nên GAS lỗi / chưa cài không làm mất lịch. Gửi text/plain để không phát sinh preflight CORS với Apps Script. */
+  var gasUrl = root ? String(root.getAttribute('data-booking-gas') || '') : '';
+  if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec$/.test(gasUrl)) gasUrl = '';
   if (form) {
     form.addEventListener('submit', function(e) {
       if (form.getAttribute('data-sending') === '1') return;
       var crm = window.PharmaCrmIntake;
-      if (!crm || !crm.isReady || !crm.isReady()) return;
+      var crmOn = !!(crm && crm.isReady && crm.isReady());
+      if (!crmOn && !gasUrl) return;
       e.preventDefault();
       form.setAttribute('data-sending', '1');
       var btn = document.getElementById('dl-submit');
@@ -368,6 +374,31 @@
       var note = [val('dl-note'), fieldEl ? 'Dịch vụ: ' + fieldEl.value : ''].filter(Boolean).join(' | ');
       var sent = false;
       function go() { if (sent) return; sent = true; HTMLFormElement.prototype.submit.call(form); }
+      var jobs = [];
+      if (gasUrl) {
+        try {
+          jobs.push(fetch(gasUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'create_booking',
+              consent: true,
+              submission_id: 'dl-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+              name: val('dl-name'),
+              phone: val('dl-phone'),
+              email: val('dl-email'),
+              branch: val('dl-branch'),
+              date: val('dl-date'),
+              slot: slot ? slot.value : '',
+              service: fieldEl ? fieldEl.value : '',
+              note: val('dl-note'),
+              source: 'Trang Đặt lịch tư vấn',
+              page: location.href.slice(0, 300)
+            })
+          }).catch(function() {}));
+        } catch (err) {}
+      }
+      if (!crmOn) { Promise.all(jobs).then(go, go); setTimeout(go, 2500); return; }
       var p;
       try {
         p = crm.submitContactLead({
@@ -385,7 +416,8 @@
           }
         });
       } catch (err) { p = Promise.resolve(); }
-      Promise.resolve(p).then(go, go);
+      jobs.push(Promise.resolve(p).catch(function() {}));
+      Promise.all(jobs).then(go, go);
       setTimeout(go, 2500);
     });
   }
