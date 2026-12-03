@@ -1,5 +1,6 @@
 {%- comment -%}
   aside-filter.bwt — ruột bộ lọc sản phẩm (collection + search). M-24 (17/11/2026): viết lại 100% Tailwind — bỏ khối <style> (hex #bbb/#e4e4e4/#f8f8f8, !important), bỏ SVG nhúng tay
+  03/12/2026: danh sách mở rộng («Xem thêm») cuộn trong — thanh cuộn mảnh bo tròn màu viền, ẩn mũi tên (trước hiện thanh cuộn mặc định xám có mũi tên).
   (ui_icon), tiện ích JS dựng bằng <template> (class nằm ở markup, JS không chứa class). Móc JS giữ nguyên (không CSS): filter-group, filter-group-toggle, filter-items-list,
   sapo-filter-item, filter-checkbox-input, filter-pill-btn (+ .active), filter-range-input, #afw-price-min/#afw-price-max (col.js đọc giá trị), is-active.
   Thanh Khoảng giá: 2 input range giữ làm nguồn giá trị + bàn phím (sr-only); nút kéo là 2 <button> vùng chạm 44px, vị trí/đoạn chọn do JS đặt lúc chạy.
@@ -11,7 +12,7 @@
 			{%- if settings.filter_type and collection.all_types.size > 0 -%}
 			<div class="filter-group border-0 border-b border-solid border-line-soft pb-2 last:border-b-0">
 				<h3 class="m-0"><button type="button" class="filter-group-toggle [&[aria-expanded=true]>svg]:rotate-180 [&>svg]:transition-transform flex min-h-[44px] min-[992px]:min-h-0 min-[992px]:py-2 w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent p-0 text-left text-sm font-bold uppercase tracking-wider text-brand-deep" aria-expanded="true"><span>{{ settings.filter_type_title | default: 'LOẠI SẢN PHẨM' }}</span>{% include 'ui_icon', name: 'chevron-down', size: 20 %}</button></h3>
-				<div class="filter-items-list flex flex-col">
+				<div class="filter-items-list flex flex-col [scrollbar-width:thin] [scrollbar-color:var(--pc-color-line)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-line">
 					{%- comment -%} 03/12/2026 (bộ lọc v2, tiêu chí 3): gộp loại chỉ khác hoa/thường (strip + downcase) thành 1 dòng — hiển thị cách viết đầu tiên, tick = OR mọi biến thể. Dùng tiền tố '§' + contains, không so sánh sau slice. {%- endcomment -%}
 					{%- assign afw_seen = '§' -%}
 					{%- for type in collection.all_types -%}
@@ -45,7 +46,7 @@
 			{%- if settings.filter_tag1 and settings.filter_tag1_list != '' -%}
 			<div class="filter-group border-0 border-b border-solid border-line-soft pb-2 last:border-b-0">
 				<h3 class="m-0"><button type="button" class="filter-group-toggle [&[aria-expanded=true]>svg]:rotate-180 [&>svg]:transition-transform flex min-h-[44px] min-[992px]:min-h-0 min-[992px]:py-2 w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent p-0 text-left text-sm font-bold uppercase tracking-wider text-brand-deep" aria-expanded="true"><span>{{ settings.filter_tag1_title | default: 'BỘ LỌC' }}</span>{% include 'ui_icon', name: 'chevron-down', size: 20 %}</button></h3>
-				<div class="filter-items-list flex flex-col">
+				<div class="filter-items-list flex flex-col [scrollbar-width:thin] [scrollbar-color:var(--pc-color-line)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-line">
 					{%- assign tags1 = settings.filter_tag1_list | split: ';' -%}
 					{%- for t in tags1 -%}
 					{%- assign tag = t | strip -%}
@@ -64,7 +65,7 @@
 			<div class="filter-group border-0 border-b border-solid border-line-soft pb-2 last:border-b-0">
 				<h3 class="m-0"><button type="button" class="filter-group-toggle [&[aria-expanded=true]>svg]:rotate-180 [&>svg]:transition-transform flex min-h-[44px] min-[992px]:min-h-0 min-[992px]:py-2 w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent p-0 text-left text-sm font-bold uppercase tracking-wider text-brand-deep" aria-expanded="true"><span>{{ settings.filter_tag2_title | default: 'VẤN ĐỀ VỀ DA' }}</span>{% include 'ui_icon', name: 'chevron-down', size: 20 %}</button></h3>
 				{%- comment -%} 20/11/2026 (chủ dự án): đồng nhất — nhóm này cũng dùng checkbox như các nhóm khác (bỏ nút viên thuốc pill). {%- endcomment -%}
-				<div class="filter-items-list flex flex-col">
+				<div class="filter-items-list flex flex-col [scrollbar-width:thin] [scrollbar-color:var(--pc-color-line)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-line">
 					{%- assign tags2 = settings.filter_tag2_list | split: ';' -%}
 					{%- for t in tags2 -%}
 					{%- assign tag = t | strip -%}
@@ -82,7 +83,7 @@
 			{%- if settings.filter_tag3 and settings.filter_tag3_list != '' -%}
 			<div class="filter-group border-0 border-b border-solid border-line-soft pb-2 last:border-b-0">
 				<h3 class="m-0"><button type="button" class="filter-group-toggle [&[aria-expanded=true]>svg]:rotate-180 [&>svg]:transition-transform flex min-h-[44px] min-[992px]:min-h-0 min-[992px]:py-2 w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent p-0 text-left text-sm font-bold uppercase tracking-wider text-brand-deep" aria-expanded="true"><span>{{ settings.filter_tag3_title | default: 'BỘ LỌC' }}</span>{% include 'ui_icon', name: 'chevron-down', size: 20 %}</button></h3>
-				<div class="filter-items-list flex flex-col">
+				<div class="filter-items-list flex flex-col [scrollbar-width:thin] [scrollbar-color:var(--pc-color-line)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-line">
 					{%- assign tags3 = settings.filter_tag3_list | split: ';' -%}
 					{%- for t in tags3 -%}
 					{%- assign tag = t | strip -%}
@@ -100,7 +101,7 @@
 			{%- if settings.filter_vendor and collection.all_vendors.size > 0 -%}
 			<div class="filter-group border-0 border-b border-solid border-line-soft pb-2 last:border-b-0">
 				<h3 class="m-0"><button type="button" class="filter-group-toggle [&[aria-expanded=true]>svg]:rotate-180 [&>svg]:transition-transform flex min-h-[44px] min-[992px]:min-h-0 min-[992px]:py-2 w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent p-0 text-left text-sm font-bold uppercase tracking-wider text-brand-deep" aria-expanded="true"><span>{{ settings.filter_vendor_title | default: 'THƯƠNG HIỆU' }}</span>{% include 'ui_icon', name: 'chevron-down', size: 20 %}</button></h3>
-				<div class="filter-items-list flex flex-col">
+				<div class="filter-items-list flex flex-col [scrollbar-width:thin] [scrollbar-color:var(--pc-color-line)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-line">
 					{%- for vendor in collection.all_vendors -%}
 					{%- if vendor != '' -%}
 					<label class="sapo-filter-item flex min-h-[44px] min-[992px]:min-h-0 min-[992px]:py-1 cursor-pointer items-center gap-2.5 text-sm text-ink [&.is-active]:font-semibold [&.is-active]:text-brand-deep">
