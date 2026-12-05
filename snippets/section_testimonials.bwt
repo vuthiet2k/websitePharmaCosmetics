@@ -76,9 +76,12 @@
       <div class="swiper-container min-w-0 flex-1 overflow-hidden" data-pc-slider data-gap="8" role="group" aria-label="Lọc theo dịch vụ">
         <div class="swiper-wrapper">
           {%- if testi_service_list.size > 0 -%}
-          <div class="swiper-slide !w-auto"><button type="button" data-reels-tab="all" aria-pressed="true" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-solid border-primary-deep bg-primary-deep px-4 text-xs sm:text-sm font-semibold text-white transition-colors">{{ testi_all_t | escape }}</button></div>
+          <div class="swiper-slide !w-auto"><button type="button" data-reels-tab="all" aria-pressed="true" class="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-full border border-solid border-line bg-white px-4 text-xs sm:text-sm font-semibold text-ink transition-colors aria-pressed:border-primary-deep aria-pressed:bg-primary-deep aria-pressed:text-white [&[aria-pressed=false]:hover]:border-primary-deep [&[aria-pressed=false]:hover]:text-primary-deep">{{ testi_all_t | escape }}</button></div>
           {%- for testi_sv in testi_service_list -%}
-          <div class="swiper-slide !w-auto"><button type="button" data-reels-tab="{{ testi_sv | escape }}" aria-pressed="false" class="inline-flex min-h-[44px] shrink-0 items-center justify-center whitespace-nowrap rounded-full border border-solid border-line bg-white px-4 text-xs sm:text-sm font-semibold text-ink transition-colors hover:border-primary-deep hover:text-primary-deep">{{ testi_sv | escape }}</button></div>
+          {%- comment -%} 05/12/2026: bỏ giá trị rỗng (thẻ trắng cuối dải tab). Màu bật/tắt theo aria-pressed — hover chỉ áp nút chưa chọn (trước đây nút đang chọn bị hover đổi chữ trùng màu nền). {%- endcomment -%}
+          {%- if testi_sv != blank -%}
+          <div class="swiper-slide !w-auto"><button type="button" data-reels-tab="{{ testi_sv | escape }}" aria-pressed="false" class="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-full border border-solid border-line bg-white px-4 text-xs sm:text-sm font-semibold text-ink transition-colors aria-pressed:border-primary-deep aria-pressed:bg-primary-deep aria-pressed:text-white [&[aria-pressed=false]:hover]:border-primary-deep [&[aria-pressed=false]:hover]:text-primary-deep">{{ testi_sv | escape }}</button></div>
+          {%- endif -%}
           {%- endfor -%}
           {%- endif -%}
         </div>
@@ -206,16 +209,12 @@
     section._reelsTabsBound = true;
     var tabs = section.querySelectorAll('[data-reels-tab]');
     var swiperEl = section.querySelector('[data-reels-swiper]');
-    var on = ['bg-primary-deep', 'border-primary-deep', 'text-white'];
-    var off = ['bg-white', 'border-line', 'text-ink'];
     Array.prototype.forEach.call(tabs, function (btn) {
       btn.addEventListener('click', function () {
         var cat = btn.getAttribute('data-reels-tab');
         Array.prototype.forEach.call(tabs, function (b) {
           var active = b === btn;
           b.setAttribute('aria-pressed', active ? 'true' : 'false');
-          (active ? off : on).forEach(function (c) { b.classList.remove(c); });
-          (active ? on : off).forEach(function (c) { b.classList.add(c); });
         });
         Array.prototype.forEach.call(section.querySelectorAll('[data-reels-slide]'), function (slide) {
           var match = cat === 'all' || slide.getAttribute('data-category') === cat;
