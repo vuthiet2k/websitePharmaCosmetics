@@ -1,0 +1,30 @@
+{%- comment -%}
+  snippets/ui_product_row.bwt — 06/12/2026 (chủ dự án: «viết 1 layout dùng chung… card ở SP đã xem và SP liên quan
+  vẫn hơi khác nhau»). Hàng sản phẩm 1 dòng dùng chung cho trang sản phẩm: Sản phẩm liên quan · Cùng tầm giá ·
+  Sản phẩm đã xem · Có thể bạn thích.
+  - Tiêu đề: luôn ui_section_head MẶC ĐỊNH (không nhận title_class) ⇒ mọi khối cùng màu/cỡ chữ.
+  - Hàng: Swiper qua pc_swiper_boot ([data-pc-slider]); bề rộng thẻ đặt DUY NHẤT ở đây bằng selector con [&>li]
+    ⇒ 2 / 3 / 4 / 5 thẻ mỗi khung, khoảng cách 12px — thẻ do server in hay JS chèn sau đều rộng như nhau.
+  - Mỗi mục là <li> trơn (không class bề rộng); pc_swiper_boot tự gắn swiper-slide cho li trong [data-pc-row].
+  Tham số: title (bắt buộc), title_id, url, more_text, eyebrow, items (HTML các <li>, có thể trống khi JS chèn sau),
+           list_id, list_class (móc JS, vd js-viewed-list), label (aria-label danh sách, mặc định = title).
+{%- endcomment -%}
+{%- assign pc_row_label = label | default: title -%}
+{%- include 'ui_section_head', title: title, title_id: title_id, url: url, label: pc_row_label, more_text: more_text, eyebrow: eyebrow -%}
+{%- comment -%} 06/12/2026 (test K7: «không thấy nút chuyển»): nút Trước/Sau desktop như khối Trước & Sau; Swiper tự
+  disable/ẩn khi hàng không đủ thẻ để cuộn. {%- endcomment -%}
+{%- capture pc_row_btn -%}absolute top-1/2 z-10 -translate-y-1/2 h-11 w-11 items-center justify-center rounded-full
+  border border-solid border-line-soft bg-white text-primary transition-all hover:border-primary hover:bg-primary
+  hover:text-white [&.is-off]:pointer-events-none [&.is-off]:opacity-0 max-lg:hidden lg:inline-flex cursor-pointer{%- endcapture -%}
+<div class="relative">
+<button type="button" data-row-prev aria-label="Trước" class="{{ pc_row_btn }} -left-4">
+  {%- include 'ui_icon', name: 'chevron-left', size: 20 -%}</button>
+<button type="button" data-row-next aria-label="Sau" class="{{ pc_row_btn }} -right-4">
+  {%- include 'ui_icon', name: 'chevron-right', size: 20 -%}</button>
+<div class="swiper-container overflow-hidden" data-pc-slider data-gap="12">
+  <ul{% if list_id != blank %} id="{{ list_id }}"{% endif %}
+    class="swiper-wrapper m-0 list-none p-0 {{ list_class }} [&>li]:!h-auto [&>li]:min-w-0 [&>li]:shrink-0 [&>li]:!w-[calc(50%-6px)] md:[&>li]:!w-[calc(33.333%-8px)] lg:[&>li]:!w-[calc(25%-9px)] xl:[&>li]:!w-[calc(20%-9.6px)]"
+    data-pc-row aria-label="{{ pc_row_label | strip_html | escape }}">{{ items }}</ul>
+</div>
+</div>
+{%- include 'pc_swiper_boot' -%}

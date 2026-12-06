@@ -4,6 +4,9 @@
   Động cơ dự phòng (Fail-safe Fallback): Tìm kiếm nội bộ /search?q=...&view=data theo tag hoạt chất/thành phần/nhu cầu khi app lỗi/rỗng/timeout ~1.8s.
   100% Tailwind utility class, màu thương hiệu primary (UI-BRAND).
 {%- endcomment -%}
+{%- comment -%} 06/12/2026: khối nền nhạt full-width (xen kẽ: Bài viết = trắng · Đã xem = nền trang · Có thể bạn thích = tint).
+  Không có padding ở lớp ngoài ⇒ cả 2 động cơ đều ẩn thì không lộ dải màu trống. {%- endcomment -%}
+<div class="bg-primary-tint">
 <div class="container pc-recommend-wrap">
   {%- comment -%} Primary Engine: Sapo Recommend App Box {%- endcomment -%}
   <div class="product-recommend-module-box hidden">
@@ -44,12 +47,11 @@
     {%- endif -%}
 
     {%- comment -%} Fallback Engine: Internal Search Recommendations Container {%- endcomment -%}
-    <section id="pc-pdp-fallback-recommend" class="hidden my-10 lg:my-16" data-product-id="{{ product.id }}" data-product-alias="{{ product.alias }}">
-      <div class="mb-6 flex items-center justify-between">
-        <h2 class="m-0 text-xl font-bold text-ink sm:text-2xl">{{ settings.product_related_title | strip_html | default: 'Sản phẩm tương tự' }}</h2>
-      </div>
-      <ul id="pc-pdp-fallback-grid" class="m-0 grid list-none grid-cols-2 gap-3 p-0 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 [html[data-pc-view=list]_&]:grid-cols-1">
-      </ul>
+    <section id="pc-pdp-fallback-recommend" class="hidden py-10 lg:py-14" data-product-id="{{ product.id }}" data-product-alias="{{ product.alias }}">
+      {%- comment -%} 06/12/2026 (chủ dự án: «1 hàng - dùng swiper», «layout dùng chung»): hàng chung ui_product_row — tiêu đề
+        mặc định, thẻ JS chèn vào là <li> trơn; gọi pcSliderSync() sau khi chèn. {%- endcomment -%}
+      {%- assign pc_fb_title = settings.product_related_title | strip_html | default: 'Sản phẩm tương tự' -%}
+      {%- include 'ui_product_row', title: pc_fb_title, list_id: 'pc-pdp-fallback-grid' -%}
     </section>
 
     <script>
@@ -111,6 +113,7 @@
                 fallbackGrid.innerHTML = '';
                 var maxItems = Math.min(filtered.length, 8);
                 for (var i = 0; i < maxItems; i++) {
+                  filtered[i].className = '';
                   fallbackGrid.appendChild(filtered[i]);
                 }
                 fallbackSection.classList.remove('hidden');
@@ -160,4 +163,5 @@
     })();
     </script>
   {%- endif -%}
+</div>
 </div>

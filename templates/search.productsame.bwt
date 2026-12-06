@@ -1,116 +1,14 @@
-{%layout none%}
-{{search.results}}
-{% for product in search.results %}
-{%assign countProductSamePrice = forloop.index%}
-{%endfor%}
-
-{% if search.results_count > 1 %} 
-<div class="block-product">
-	<div class="section-title a-left txt-uppercese flex items-center justify-between gap-3 mb-4">
-		<h2 class="m-0">
-			<a class="title-name-same" href="" title="{{settings.product_same_price_title | strip_html}}">{{settings.product_same_price_title}}</a>
-		</h2>
-		<a class="same-product-btn shrink-0 text-sm font-semibold text-primary no-underline hover:underline" href="" title="Xem tất cả">
-			Xem tất cả {% include 'ui_icon', name: 'arrow-right', size: 14, label: '' %}
-		</a>
-	</div>
-	<div class="product-same-swiper swiper-container">
-		<div class="swiper-wrapper">
-			{% for product in search.results limit: settings.product_same_price_limit%}
-			<div class="swiper-slide">
-				<div class="item_product_main">
-					{%- include 'ui_product_card', product: product, tone: '', eager: false, wish: false -%}
-				</div>
-			</div>
-			{% endfor %}
-		</div>
-		<div class="swiper-button-prev">
-			<svg width="58" height="58" viewBox="0 0 58 58" fill="none" xmlns="http://www.w3.org/2000/svg">
-				<path d="M18.5 29H39.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-				<path d="M29 18.5L39.5 29L29 39.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-			</svg>
-		</div>
-		<div class="swiper-button-next">
-			<svg width="58" height="58" viewBox="0 0 58 58" fill="none" xmlns="http://www.w3.org/2000/svg">
-				<path d="M18.5 29H39.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-				<path d="M29 18.5L39.5 29L29 39.5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-			</svg>
-		</div>
-	</div>
-</div>
-{%endif%}
-<script>
-	awe_lazyloadImage();
-	{%if settings.iwish_enable%}
-	favoriBean.Wishlist.wishlistProduct();
-	{%endif%}
-	$(document).ready(function () {
-		var modal = $('.quickview-product');
-		var btn = $('.quick-view');
-		var span = $('.quickview-close');
-
-		btn.click(function () {
-			modal.show();
-		});
-
-		span.click(function () {
-			modal.hide();
-		});
-
-		$(window).on('click', function (e) {
-			if ($(e.target).is('.modal')) {
-				modal.hide();
-			}
-		});
-	});
-	$('.add_to_cart').click(function(e){	
-		e.preventDefault();		
-		var $this = $(this);
-		var form = $this.parents('form');	
-		$.ajax({
-			type: 'POST',
-			url: '/cart/add.js',
-			async: false,
-			data: form.serialize(),
-			dataType: 'json',
-			beforeSend: function() { },
-			success: function(line_item) {
-				ajaxCart.load();
-				AddCartMobile(line_item);
-			},
-			cache: false
-		});
-	});
-	var swiper = new Swiper('.product-same-swiper', {
-		slidesPerView: 4,
-		spaceBetween: 20,
-		slidesPerGroup: 1,
-		slidesPerColumn: 1,
-		navigation: {
-			nextEl: '.product-same-swiper .swiper-button-next',
-			prevEl: '.product-same-swiper .swiper-button-prev',
-		},
-		breakpoints: {
-			280: {
-				slidesPerView: 2,
-				spaceBetween: 15
-			},
-			640: {
-				slidesPerView: 2,
-				spaceBetween: 15
-			},
-			768: {
-				slidesPerView: 3,
-				spaceBetween: 15
-			},
-			992: {
-				slidesPerView: 4,
-				spaceBetween: 15
-			},
-			1025: {
-				slidesPerView: 5,
-				spaceBetween: 20
-			}
-		}
-	});
-</script>
+{%- layout none -%}
+{%- comment -%}
+  search.productsame.bwt — dữ liệu «Cùng phân khúc giá» cho trang sản phẩm (snippets/section_same_price.bwt gọi ajax).
+  06/12/2026 (chủ dự án: «layout dùng chung»): chỉ trả các <li> trơn chứa ui_product_card; tiêu đề + hàng Swiper do
+  hàng chung ui_product_row ở section_same_price in sẵn (trước đây template tự in tiêu đề, Swiper riêng 4–5 cột, nút
+  SVG riêng ⇒ lệch cỡ thẻ/màu tiêu đề với các khối khác). Bỏ SP đang xem: JS bên gọi lọc theo alias.
+{%- endcomment -%}
+{%- if search.results_count > 1 -%}
+{%- for product in search.results limit: settings.product_same_price_limit -%}
+<li data-alias="{{ product.alias }}">
+  {%- include 'ui_product_card', product: product, tone: '', eager: false, wish: false -%}
+</li>
+{%- endfor -%}
+{%- endif -%}

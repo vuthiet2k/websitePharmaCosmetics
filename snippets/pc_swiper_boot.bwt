@@ -12,10 +12,24 @@
   window.pcSliderBoot = true;
   var mq = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : { matches: false };
 
+  // 06/12/2026: hàng sản phẩm dùng chung (ui_product_row) — mục là <li> trơn, gắn swiper-slide tại đây (cả mục JS chèn sau).
+  function tagRows(root) {
+    Array.prototype.forEach.call((root || document).querySelectorAll('[data-pc-row] > li:not(.swiper-slide)'), function (li) {
+      li.classList.add('swiper-slide');
+    });
+  }
+
   function build(el) {
+    tagRows(el);
     if (el.swiper || typeof Swiper !== 'function') return;
     var gap = parseInt(el.getAttribute('data-gap'), 10);
-    var sw = new Swiper(el, { slidesPerView: 'auto', spaceBetween: isNaN(gap) ? 12 : gap, freeMode: true, watchOverflow: true, observer: true, observeParents: true });
+    var opt = { slidesPerView: 'auto', spaceBetween: isNaN(gap) ? 12 : gap, freeMode: true, watchOverflow: true,
+      observer: true, observeParents: true };
+    // Nút Trước/Sau của ui_product_row (anh em của container); Swiper tự thêm disabled ở 2 đầu.
+    var nextBtn = el.parentNode.querySelector(':scope > [data-row-next]');
+    var prevBtn = el.parentNode.querySelector(':scope > [data-row-prev]');
+    if (nextBtn && prevBtn) opt.navigation = { nextEl: nextBtn, prevEl: prevBtn, disabledClass: 'is-off' };
+    var sw = new Swiper(el, opt);
     var tabs = el.querySelectorAll('[role="tab"]');
     Array.prototype.forEach.call(tabs, function (t) {
       var go = function () { var s = t.closest('.swiper-slide'); if (s && el.swiper) el.swiper.slideTo(Array.prototype.indexOf.call(s.parentNode.children, s)); };
@@ -110,6 +124,7 @@
   window.buildBrandSlider = buildBrandSlider;
   window.buildReelsSlider = buildReelsSlider;
   window.pcSliderSync = function () {
+    tagRows();
     sync();
     Array.prototype.forEach.call(document.querySelectorAll('[data-pc-slider], [data-pc-brand-slider], [data-reels-swiper]'), function (el) {
       if (el.swiper) el.swiper.update();

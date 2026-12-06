@@ -158,6 +158,7 @@ NEED_T_NAM_ACC_RE = re.compile(r"(?<!\w)(?:nám|thâm)(?!\w)")
 NEED_T_EXCLUDE = {"phuc_hoi": re.compile(r"\btoc\b|\bmong\b|vung kin|niem mac")}
 NEED_ANCHOR = {"chong_nang": "chong nang", "phuc_hoi": "phuc hoi", "nam": "nam", "mun": "mun", "nhay_cam": "nhay cam"}
 PREG_RE = re.compile(r"\b(me bau|ba bau|bau \d+ (?:thang|tuan)|cho be bu|dang cho bu|dang bu|mang thai|co thai|dang bau|mang bau|co bau|thai ky|bau bi|cho con bu|nuoi con bu)\b")
+MAX_PRODUCTS = 5  # 06/12/2026 (chủ dự án: «chỉ gợi ý 3 sản phẩm») — bản JS: MAX_PRODUCTS trong index.js
 ROUTINE_RE = re.compile(r"\b(chu trinh|routine|quy trinh)\b")
 SKIN_OILY_RE = re.compile(r"\b(da dau|thien dau|hon hop|nhon|oily)\b")
 ROUTINE_AM_STEPS = ("Làm sạch", "Dưỡng/Treatment", "Chống nắng")
@@ -411,15 +412,23 @@ async def chat_endpoint(body: ChatRequest, request: Request):
                 return False  # có từ khoá trùng chữ nhưng khác dấu (nám/nấm) ⇒ lạc đề dù từ khác có khớp
             return any(t in tt for t in cs)
 
+        def by_cover(hs: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+            # 06/12/2026 (bản JS: byCover): xếp theo số từ khoá câu hỏi có trong tiêu đề, rồi thứ tự BM25;
+            # có SP khớp ≥2 từ thì bỏ SP chỉ khớp 1 từ chung chung (vd hỏi niacinamide ra kem dưỡng tay).
+            sc = [(d, i, len(cs & set(tokenize(d["title"])))) for i, d in enumerate(hs)]
+            best = max((c for _, _, c in sc), default=0)
+            floor = max(2, -(-best // 2)) if best >= 2 else 1
+            return [d for d, _, _ in sorted((x for x in sc if x[2] >= floor), key=lambda x: (-x[2], x[1]))]
+
         if need:  # 30/11/2026 C2-13: có nhu cầu ⇒ chỉ nhận SP/bài thuộc nhóm; thiếu thì bổ sung theo từ neo của nhóm
-            hits = [d for d in ranked(" ".join(content), 60, cat) if rel(d["title"]) and in_need(need, d["title"])]
-            if len(hits) < k:
+            hits = by_cover([d for d in ranked(" ".join(content), 60, cat) if rel(d["title"]) and in_need(need, d["title"])])
+            if not hits:  # 06/12/2026: chỉ bù bằng từ neo khi không có SP nào khớp câu hỏi
                 have = {d["url"] for d in hits}
                 hits = hits + [d for d in ranked(NEED_ANCHOR[need], 60, cat) if d["url"] not in have and in_need(need, d["title"])]
             if cat == "Sản phẩm":
                 hits = rx_dedupe(hits)
             return [{"title": d["title"], "url": d["url"]} for d in hits[:k]]
-        hits = [d for d in rag.search(" ".join(content), 20, cat) if rel(d["title"])]
+        hits = by_cover([d for d in rag.search(" ".join(content), 40, cat) if rel(d["title"])])
         if cat == "Sản phẩm":
             hits = rx_dedupe(hits)
         return [{"title": d["title"], "url": d["url"]} for d in hits[:k]]
@@ -453,7 +462,7 @@ async def chat_endpoint(body: ChatRequest, request: Request):
             intent = "product"
         else:
             need = detect_need(folded, query)
-            products = pick("Sản phẩm", 3, need)
+            products = pick("Sản phẩm", MAX_PRODUCTS, need)
             articles = pick("Bài viết", 2, need)
             if products or articles:
                 intent = "product"
@@ -593,7 +602,7 @@ async def chat_endpoint(body: ChatRequest, request: Request):
     else:
         kind = "other"
     contact = kind in ("pregnancy", "irritation", "store")
-    new_products = [product_ref(p) for p in products[:3]] if kind == "products" else []
+    new_products = [product_ref(p) for p in products[:MAX_PRODUCTS]] if kind == "products" else []
     new_articles = [{"url": a["url"], "title": a["title"]} for a in articles[:2]] if kind == "products" else []
 
     return ChatResponse(reply=reply, related_products=products, related_articles=articles, store_info=store_info,

@@ -62,8 +62,9 @@ async function run(env, model, messages, maxTokens, maxMs) {
 const SYSTEM_CHOOSE = [
   "Bạn là trợ lý tư vấn của cửa hàng dược mỹ phẩm Pharma Cosmetics. Xưng «em», gọi khách là «bạn», lễ phép, thân thiện.",
   "Đọc câu hỏi của khách và danh sách sản phẩm ứng viên (đánh số), rồi trả về DUY NHẤT một đối tượng JSON, không viết gì thêm:",
-  "{\"chon\":[số thứ tự của tối đa 3 sản phẩm phù hợp nhất],\"loi\":\"lời dẫn\"}",
+  "{\"chon\":[số thứ tự của tối đa 5 sản phẩm phù hợp nhất, sắp xếp từ phù hợp nhất],\"loi\":\"lời dẫn\"}",
   "Quy tắc cho chon: chỉ chọn sản phẩm đúng nhu cầu (ví dụ hỏi về da mặt thì không chọn dầu gội tóc); không có sản phẩm nào phù hợp thì để [].",
+  "Khách nêu tên hoạt chất hoặc loại sản phẩm (ví dụ niacinamide, serum, sữa rửa mặt) thì chỉ chọn sản phẩm có đúng hoạt chất/loại đó trong tên.",
   "Quy tắc cho loi: 1 đến 3 câu, tối đa 60 từ, bắt đầu bằng «Dạ», tiếng Việt có dấu; gợi ý ngắn hướng chăm sóc hợp với câu hỏi.",
   "Trong loi KHÔNG nêu tên sản phẩm, KHÔNG nêu giá hay bất kỳ con số nào, KHÔNG hứa hiệu quả hay chữa khỏi, KHÔNG chẩn đoán bệnh,",
   "KHÔNG nhắc tới bác sĩ, không dùng emoji, không dùng markdown. Danh sách sản phẩm sẽ hiện ngay bên dưới lời dẫn.",
@@ -120,7 +121,7 @@ export async function llmChoose(env, query, products, complianceOk, maxMs) {
     if (!Number.isInteger(n) || n < 1 || n > products.length) return null; // số lạ ⇒ không tin cả câu trả lời
     if (!chon.includes(n - 1)) chon.push(n - 1);
   }
-  if (chon.length > 3) chon.length = 3;
+  if (chon.length > 5) chon.length = 5; // 06/12/2026: khớp MAX_PRODUCTS của index.js
   return { chon, lead: leadOk(obj.loi, complianceOk) ? obj.loi.trim() : null };
 }
 

@@ -11,6 +11,14 @@
 {%- endcomment -%}
 {%- assign pc_ra_handle = settings.product_article_blog_handle | default: settings.quiz_article_blog_handle | default: 'tin-tuc-va-kien-thuc' -%}
 {%- assign pc_ra_blog = blogs[pc_ra_handle] -%}
+{%- comment -%} 06/12/2026 (chủ dự án: «chưa thấy có bài viết liên quan»): blog cấu hình (mặc định tin-tuc-va-kien-thuc) đang
+  0 bài ⇒ cả khối bị ẩn. Rơi lần lượt về các blog kiến thức có bài: bi-quyet → van-de-da → hoat-chat. {%- endcomment -%}
+{%- if pc_ra_blog.articles.size == 0 -%}
+	{%- assign pc_ra_fb = 'bi-quyet,van-de-da,hoat-chat' | split: ',' -%}
+	{%- for pc_ra_fh in pc_ra_fb -%}
+		{%- if pc_ra_blog.articles.size == 0 -%}{%- assign pc_ra_blog = blogs[pc_ra_fh] -%}{%- endif -%}
+	{%- endfor -%}
+{%- endif -%}
 {%- if pc_ra_blog.articles.size > 0 -%}
 	{%- comment -%} Khoá so khớp của SP: |danhmuc:<handle>| cho mỗi danh mục + |hoatchat:...| từ tag SP. {%- endcomment -%}
 	{%- assign pc_ra_keys = '' -%}
@@ -80,7 +88,7 @@
 		{%- endcapture -%}
 	{%- endif -%}
 {%- comment -%} 2026-10-10: tiêu đề theo thiết kế — eyebrow + h2 dùng chung .pc-section-header (font/cỡ chữ heading của theme). {%- endcomment -%}
-<section class="pc-pdp-articles" data-pdp-articles data-pdp-articles-matched="{{ pc_ra_n }}">
+<section class="pc-pdp-articles bg-white" data-pdp-articles data-pdp-articles-matched="{{ pc_ra_n }}">
 	<div class="container">
 		{%- assign _pdp_art_eyebrow = '' -%}
 		{%- if settings.product_article_eyebrow != blank and settings.product_article_eyebrow != pc_ra_title -%}

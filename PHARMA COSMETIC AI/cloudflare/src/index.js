@@ -199,6 +199,8 @@ const NEED_T_RE = {
 };
 const NEED_T_NAM_ACC_RE = /(?<![\p{L}\p{N}_])(?:nám|thâm)(?![\p{L}\p{N}_])/u;
 const NEED_T_EXCLUDE = { phuc_hoi: /\btoc\b|\bmong\b|vung kin|niem mac/ };
+// 06/12/2026 (chủ dự án: «chỉ gợi ý 3 sản phẩm»): tối đa 5 SP mỗi câu trả lời (bản Python: MAX_PRODUCTS, llm.js: 5).
+export const MAX_PRODUCTS = 5;
 const NEED_ANCHOR = { chong_nang: "chong nang", phuc_hoi: "phuc hoi", nam: "nam", mun: "mun", nhay_cam: "nhay cam" };
 const PREG_RE = /\b(me bau|ba bau|bau \d+ (?:thang|tuan)|cho be bu|dang cho bu|dang bu|mang thai|co thai|dang bau|mang bau|co bau|thai ky|bau bi|cho con bu|nuoi con bu)\b/;
 const ROUTINE_RE = /\b(chu trinh|routine|quy trinh)\b/;
@@ -392,17 +394,30 @@ async function chat(request, env, c, cors) {
   // đường mới (need/routine): xếp lại theo (điểm giảm dần, url) để hai bản không lệch khi điểm bằng nhau
   const ranked = async (q, top, catCode) => (await search(env, request, q, top, catCode))
     .sort((a, b) => (b.score - a.score) || (a.url < b.url ? -1 : a.url > b.url ? 1 : 0));
+  // 06/12/2026 (chủ dự án: «hỏi niacinamide lại ra kem dưỡng tay… phải ra SP gần nhất»): xếp theo ĐỘ PHỦ từ khoá
+  // trong tiêu đề (khớp nhiều từ của câu hỏi đứng trước), rồi mới tới điểm BM25; khi có SP khớp ≥2 từ thì bỏ SP chỉ
+  // khớp 1 từ chung chung (kem, dưỡng…) — trước đây chỉ cần trùng 1 từ bất kỳ là được gợi ý.
+  const cover = (title, words) => { const tt = new Set(tokenize(title)); return words.filter((t) => tt.has(t)).length; };
+  const byCover = (hs, words) => {
+    const sc = hs.map((d, i) => ({ d, i, c: cover(d.title, words) }));
+    const best = sc.reduce((m, x) => Math.max(m, x.c), 0);
+    const floor = best >= 2 ? Math.max(2, Math.ceil(best / 2)) : 1;
+    return sc.filter((x) => x.c >= floor).sort((a, b) => (b.c - a.c) || (a.i - b.i)).map((x) => x.d);
+  };
   const pick = async (catCode, k, words = content, acc = qAcc, need = null) => {
     if (need) { // 30/11/2026 C2-13: có nhu cầu ⇒ chỉ nhận SP/bài thuộc nhóm; thiếu thì bổ sung theo từ neo của nhóm
-      let hs = (await ranked(words.join(" "), 60, catCode)).filter((d) => rel(d.title, words, acc) && inNeed(need, d.title));
-      if (hs.length < k) {
+      const cand = await ranked(words.join(" "), 60, catCode);
+      let hs = byCover(cand.filter((d) => rel(d.title, words, acc) && inNeed(need, d.title)), words);
+      // 06/12/2026: chỉ bù bằng từ neo khi KHÔNG có SP nào khớp câu hỏi — tránh chèn SP lạc đề cạnh SP đúng.
+      if (!hs.length) {
         const have = new Set(hs.map((d) => d.url));
         hs = hs.concat((await ranked(NEED_ANCHOR[need], 60, catCode)).filter((d) => !have.has(d.url) && inNeed(need, d.title)));
       }
       if (catCode === 2) hs = rxDedupe(hs);
       return hs.slice(0, k).map(({ title, url }) => ({ title, url }));
     }
-    let hits = (await search(env, request, words.join(" "), 20, catCode)).filter((d) => rel(d.title, words, acc));
+    const raw = await search(env, request, words.join(" "), 40, catCode);
+    let hits = byCover(raw.filter((d) => rel(d.title, words, acc)), words);
     if (catCode === 2) hits = rxDedupe(hits);
     return hits.slice(0, k).map(({ title, url }) => ({ title, url }));
   };
@@ -434,7 +449,7 @@ async function chat(request, env, c, cors) {
     // CH-03: tổng thời gian LLM có trần (mặc định 7 s; env AI_BUDGET_MS) — hết ngân sách thì giữ kết quả tĩnh, không gọi tiếp
     const llmT0 = Date.now();
     const llmLeft = () => (parseInt(env.AI_BUDGET_MS, 10) > 0 ? parseInt(env.AI_BUDGET_MS, 10) : 7000) - (Date.now() - llmT0);
-    products = await pick(2, useLlm ? 8 : 3, content, qAcc, need);
+    products = await pick(2, useLlm ? 10 : MAX_PRODUCTS, content, qAcc, need);
     articles = await pick(1, 2, content, qAcc, need);
     if (useLlm && !products.length && !articles.length) {
       const rw = await llmRewrite(env, query, llmLeft()); // BM25 trượt (sai chính tả, viết tắt lạ…) ⇒ nhờ LLM chuẩn hoá rồi tìm lại 1 lần
@@ -468,7 +483,7 @@ async function chat(request, env, c, cors) {
         source = source === "static" ? "llm" : source;
       }
     }
-    products = products.slice(0, 3);
+    products = products.slice(0, MAX_PRODUCTS);
     if (intent) { /* ý định an toàn do câu chuẩn hoá */ } else if (products.length || articles.length) intent = "product";
     else if (VENT_RE.test(folded)) intent = "vent";
     else if (storeInfo) intent = "store";
@@ -575,7 +590,7 @@ async function chat(request, env, c, cors) {
   else if (intent === "product") kind = routine ? "routine" : "products";
   else kind = "other";
   const contact = ["pregnancy", "irritation", "store"].includes(kind);
-  const newProducts = kind === "products" ? products.slice(0, 3).map(productRef) : [];
+  const newProducts = kind === "products" ? products.slice(0, MAX_PRODUCTS).map(productRef) : [];
   const newArticles = kind === "products" ? articles.slice(0, 2).map((a) => ({ url: a.url, title: a.title })) : [];
   return json({ reply, related_products: products, related_articles: articles, store_info: storeInfo, needs_contact: needsContact, intent,
     kind, need: kind === "products" ? need : null, products: newProducts, articles: newArticles, routine: kind === "routine" ? routine : null, contact }, 200,

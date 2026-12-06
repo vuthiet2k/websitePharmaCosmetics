@@ -169,6 +169,8 @@
                     {%- if settings.list_room_booking == blank -%}
                     <option value="" disabled selected>— Vui lòng cấu hình danh sách chi nhánh —</option>
                     {%- else -%}
+                    {%- comment -%} Test D5: mục chọn sẵn không bỏ trống được ⇒ dòng nhắc disabled, bắt buộc tự chọn. {%- endcomment -%}
+                    <option value="" disabled selected>— Chọn chi nhánh —</option>
                     {%- for branch in branches -%}
                     {%- assign b = branch | strip -%}
                     {%- if b != blank -%}
@@ -374,6 +376,13 @@
   if (form) {
     form.addEventListener('submit', function(e) {
       if (form.getAttribute('data-sending') === '1') return;
+      /* Sapo /contact bắt buộc contact[body] («Bạn chưa nhập nội dung»): ghi chú để trống ⇒ tự điền tóm tắt lịch. */
+      var noteEl = document.getElementById('dl-note');
+      if (noteEl && !String(noteEl.value).trim()) {
+        var sl = form.querySelector('input[name="contact[Khung_gio]"]:checked');
+        var dt = document.getElementById('dl-date');
+        noteEl.value = 'Đặt lịch tư vấn' + (dt && dt.value ? ' ngày ' + dt.value : '') + (sl ? ' · ' + sl.value : '');
+      }
       var crm = window.PharmaCrmIntake;
       var crmOn = !!(crm && crm.isReady && crm.isReady());
       if (!crmOn && !gasUrl) return;

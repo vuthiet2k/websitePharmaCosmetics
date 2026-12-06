@@ -78,7 +78,10 @@
 	{%- include 'product_schema' -%}
 	<div class="container">
 		<div class="details-product">
-			<div class="margin-bottom-30">
+			{%- comment -%} 06/12/2026 (chủ dự án, tham khảo Shopee): thông tin sản phẩm (ảnh + giá + mua) gom trong 1 thẻ trắng,
+			  mô tả (tab_product) 1 thẻ riêng bên dưới — thị giác tập trung, tách khối rõ trên nền trang. {%- endcomment -%}
+			<div class="margin-bottom-30 mt-2 rounded-2xl border border-solid border-line bg-white px-[15px] py-4
+				max-lg:-mx-[15px] max-lg:rounded-none max-lg:border-x-0 lg:p-6">
 				<div class="row">
 					{%- comment -%} 2026-10-05 (PRD mục 3, người dùng chốt): đầu trang 2 cột 6:6 — bỏ cột 3 (.box_info_right). {%- endcomment -%}
 					<div class="col-lg-6 col-md-12 col-12 product-detail-left product-images">
@@ -619,7 +622,8 @@
 				<div class="col-12">
 					<div class="row">
 						<div class="col-12 product-review-details {%if product.content contains '<h6>'%} col-lg-12 col-xl-8{%else%} col-lg-12 col-xl-12{%endif%}">
-							{%include 'tab_product'%}
+							<div class="rounded-2xl border border-solid border-line bg-white p-4
+								max-lg:-mx-[15px] max-lg:rounded-none max-lg:border-x-0 lg:p-6">{%include 'tab_product'%}</div>
 						</div>
 						{%if product.content contains '<h6>' %} 
 						<div class="col-lg-12 col-xl-4 col-12 product-sidebar">
@@ -692,30 +696,25 @@
 				{%- assign productRelateCheck2 = product.collections.first.products_count -%}					
 				{%- if productRelateCheck > 0 and settings.product_upsell_enable and productRelateCheck2 > 1 -%}
 				<div class="col-12">
-					{%- comment -%} 14/11/2026: khối «Sản phẩm liên quan» viết lại bằng class Tailwind + cuộn ngang gốc của trình duyệt (snap) —
-					  bỏ Swiper: trên site thật khi JS chưa chạy, mỗi thẻ phình rộng hơn màn hình và trống ảnh (ảnh lỗi Android).
-					  Bề rộng thẻ do class quyết định (2 / 3 / 4 / 5 thẻ mỗi hàng), không phụ thuộc JS. {%- endcomment -%}
+					{%- comment -%} 06/12/2026: «Sản phẩm liên quan» dùng hàng chung ui_product_row (tiêu đề mặc định + Swiper 1 hàng, bề rộng
+					  thẻ đặt bằng CSS nên khi JS chưa chạy thẻ vẫn đúng cỡ — lý do 14/11 bỏ Swiper không còn). {%- endcomment -%}
 					<section class="mt-8 min-w-0 lg:mt-12" aria-labelledby="pc-pdp-related-title">
 						{%- comment -%} 18/11/2026: ngoặc đơn có bộ lọc (x | handleize) làm LiquidJS/DotLiquid báo 'invalid range syntax' ⇒ trang SP trắng; gán biến trước. {%- endcomment -%}
 						{%- assign _pdp_rel_h = productRelate | handleize -%}
 						{%- assign _pdp_rel_url = '/' | append: _pdp_rel_h -%}
-						{%- include 'ui_section_head', title: settings.product_same_cate_title, title_id: 'pc-pdp-related-title', url: _pdp_rel_url, label: settings.product_same_cate_title, more_text: 'Xem tất cả', title_class: 'text-xl font-bold text-ink lg:text-2xl', wrap_class: 'mb-4' -%}
-						<ul class="m-0 flex list-none snap-x snap-mandatory gap-3 overflow-x-auto p-0 pb-2 scrollbar-none lg:gap-4" tabindex="0" aria-label="{{ settings.product_same_cate_title | strip_html | escape }}">
-							{%- comment -%} 2026-10-10: bỏ SP đang xem và SP đã có ở "Có thể bạn thích" (trước đây lặp lại 2 lần). {%- endcomment -%}
-							{%- assign pc_same_limit = settings.product_same_cate_limit | plus: 0 -%}
-							{%- assign pc_same_n = 0 -%}
+						{%- comment -%} 2026-10-10: bỏ SP đang xem và SP đã có ở "Có thể bạn thích" (trước đây lặp lại 2 lần). {%- endcomment -%}
+						{%- assign pc_same_limit = settings.product_same_cate_limit | plus: 0 -%}
+						{%- assign pc_same_n = 0 -%}
+						{%- capture _pdp_rel_items -%}
 							{% for product in collections[productRelate].products limit: 40 %}
 							{%- assign pc_same_key = '|' | append: product.alias | append: '|' -%}
 							{%- unless product.alias == pc_pdp_alias or pc_pdp_seen contains pc_same_key or pc_same_n >= pc_same_limit -%}
 							{%- assign pc_same_n = pc_same_n | plus: 1 -%}
-							<li class="w-[calc(50%-6px)] shrink-0 snap-start md:w-[calc(33.333%-8px)] lg:w-[calc(25%-12px)] xl:w-[calc(20%-13px)]">
-								<div class="item_product_main h-full">
-									{%- include 'ui_product_card', product: product, tone: '', eager: false, wish: false -%}
-								</div>
-							</li>
+							<li>{%- include 'ui_product_card', product: product, tone: '', eager: false, wish: false -%}</li>
 							{%- endunless -%}
 							{% endfor %}
-						</ul>
+						{%- endcapture -%}
+						{%- include 'ui_product_row', title: settings.product_same_cate_title, title_id: 'pc-pdp-related-title', url: _pdp_rel_url, items: _pdp_rel_items -%}
 					</section>
 				</div>
 				{%- endif -%}

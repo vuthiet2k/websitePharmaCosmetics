@@ -1,30 +1,37 @@
-<div class="section_same_price">
+{%- comment -%}
+  section_same_price.bwt — «Cùng phân khúc giá» trang sản phẩm.
+  06/12/2026 (chủ dự án: «layout dùng chung»): tiêu đề + hàng Swiper = ui_product_row (giống SP liên quan / đã xem /
+  có thể bạn thích). Ajax /search?view=productsame chỉ trả <li>; ẩn cả khối khi không còn SP nào khác SP đang xem.
+{%- endcomment -%}
+{%- assign pc_sp_min = product.variants[0].price | minus: settings.price_same | money | replace: '.', '' | replace: '₫', '' | strip -%}
+{%- assign pc_sp_max = product.variants[0].price | plus: settings.price_same | money | replace: '.', '' | replace: '₫', '' | strip -%}
+{%- capture pc_sp_query -%}price_min:(>{{ pc_sp_min }}) AND price_max:(<={{ pc_sp_max }}){%- endcapture -%}
+{%- assign pc_sp_url = pc_sp_query | url_encode | prepend: '/search?query=' -%}
+{%- assign pc_sp_title = settings.product_same_price_title | strip_html | default: 'Cùng phân khúc giá' -%}
+<div class="section_same_price hidden mt-8 min-w-0 lg:mt-12" data-same-url="{{ pc_sp_url | escape }}" data-alias="{{ product.alias }}">
+  {%- include 'ui_product_row', title: pc_sp_title, url: pc_sp_url, list_class: 'js-same-price-list' -%}
 </div>
-
 <script>
-	$(document).ready(function($){
-
-		var dfprice = '{{product.variants[0].price | money }}';
-		var pricefirst = '{{product.variants[0].price | minus: settings.price_same | money | replace: '.', '' | replace: '₫', ''}}';
-		var totalmax = '{{product.variants[0].price | plus: settings.price_same | money | replace: '.', '' | replace: '₫', ''}}';
-		var researchurl = '/search?query=price_min:(>'+pricefirst+')%20AND%20price_max:(<='+totalmax+')&view=productsame';
-
-		$.ajax({
-			type: 'GET',
-			url: researchurl,
-			success: function(data){
-				if(data && data.trim() === ''){} else {
-					setTimeout(function () {
-						$('.section_same_price').html(data);
-						$('.product_sameprice_title_detail span').html(dfprice);
-						$('.title-name-same').attr('href', '/search?query=price_min:(>'+pricefirst+')%20AND%20price_max:(<='+totalmax+')');
-						$('.same-product-btn').attr('href', '/search?query=price_min:(>'+pricefirst+')%20AND%20price_max:(<='+totalmax+')');
-					}, 500);
-					$('.section_same_price').removeClass('d-none');
-				}
-			}
-		});
-
-	});
-
+(function () {
+  var box = document.querySelector('.section_same_price');
+  if (!box || !window.fetch) return;
+  var list = box.querySelector('.js-same-price-list');
+  var self = box.getAttribute('data-alias');
+  fetch(box.getAttribute('data-same-url') + '&view=productsame')
+    .then(function (r) { return r.ok ? r.text() : ''; })
+    .then(function (html) {
+      var doc = new DOMParser().parseFromString('<ul>' + html + '</ul>', 'text/html');
+      var n = 0;
+      Array.prototype.forEach.call(doc.querySelectorAll('ul > li'), function (li) {
+        if (li.getAttribute('data-alias') === self) return;
+        list.appendChild(document.importNode(li, true));
+        n++;
+      });
+      if (!n) return;
+      box.classList.remove('hidden');
+      if (window.pcSliderSync) window.pcSliderSync();
+      if (window.awe_lazyloadImage) window.awe_lazyloadImage();
+    })
+    .catch(function () {});
+})();
 </script>
