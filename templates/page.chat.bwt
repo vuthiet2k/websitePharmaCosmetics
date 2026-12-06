@@ -39,10 +39,10 @@
 
 <div id="pc-chat" class="relative flex h-[100dvh] flex-col overflow-hidden bg-white text-ink" data-api="{{ pc_api | escape }}" data-min-light="{{ settings.ai_skin_scan_min_light | default: '80' | escape }}" data-model-url="{{ settings.ai_skin_scan_onnx_model_url | default: '' | escape }}" data-model-sha="{{ settings.ai_skin_scan_onnx_model_sha256 | default: '' | escape }}" data-deid="{{ settings.ai_skin_scan_deid_enable | default: true }}" data-phone="{{ pc_phone | escape }}" data-zalo="{{ pc_zalo | escape }}" data-timeout-msg="{{ settings.ai_chat_timeout_msg | default: 'Dạ em đang phản hồi chậm hơn bình thường. Bạn bấm «Thử lại» hoặc liên hệ trực tiếp với cửa hàng giúp em nhé ạ:' | escape }}" data-retry-label="{{ settings.ai_chat_retry_label | default: 'Thử lại' | escape }}">
 	<header class="flex shrink-0 items-center gap-3 bg-primary px-4 py-3 text-white">
-		<span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/20"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'comment-dots', size: 20 %}</i></span>
-		<div class="min-w-0 flex-1">
-			<h1 class="m-0 truncate text-sm font-bold">{{ pc_title | escape }}</h1>
-			<p class="m-0 truncate text-xs opacity-90">{{ settings.ai_chat_sub | default: 'Hỏi đáp · Soi da AI · Quiz' | escape }}</p>
+		<span class="flex h-9 w-9 shrink-0 items-center justify-center"><img class="block h-full w-full object-contain" src="{{ 'favicon.png' | asset_url }}" width="28" height="28" alt="Pharma Cosmetics"></span>
+		<div class="min-w-0 flex-1 text-white">
+			<h1 class="m-0 truncate text-sm font-bold text-white">{{ pc_title | escape }}</h1>
+			<p class="m-0 truncate text-xs text-white opacity-90">{{ settings.ai_chat_sub | default: 'Hỏi đáp · Soi da AI · Quiz' | escape }}</p>
 		</div>
 		{%- comment -%} 30/11/2026 (CH-05): nút «Cuộc trò chuyện mới» — xoá lịch sử sessionStorage, quay về lời chào + chip. {%- endcomment -%}
 		{%- assign pc_new_label = settings.ai_chat_new_label | default: 'Cuộc trò chuyện mới' -%}
@@ -542,25 +542,32 @@ document.addEventListener('DOMContentLoaded', function () {
     return false;
   }
 
-  // Bong bóng lỗi: chữ + nút «Thử lại» (gửi lại đúng câu cuối, không thêm bong bóng khách) + Gọi/Zalo.
+  // Bong bóng lỗi: chữ + Gọi/Zalo; bên cạnh bong bóng là 1 icon nhỏ «Thử lại» (kiểu Messenger báo tin lỗi)
+  // — gửi lại đúng câu cuối, không thêm bong bóng khách. Icon lấy lại từ nút «Cuộc trò chuyện mới» (không nhúng SVG mới).
   function errorBubble(text, retryText) {
     var el = bubble(BOT);
     el.appendChild(document.createTextNode(text));
     if (retryText && RETRY_LABEL) {
       var wrap = document.createElement('div');
-      wrap.className = 'mt-2 flex';
+      wrap.className = 'flex max-w-[88%] items-end gap-1 self-start';
+      log.insertBefore(wrap, el);
+      el.className = BOT.replace('max-w-[88%] self-start ', 'min-w-0 ');
+      wrap.appendChild(el);
       var rb = document.createElement('button');
       rb.type = 'button';
-      rb.className = 'inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-full border border-solid border-primary bg-white px-4 text-sm font-bold text-primary-deep hover:bg-brand-tint disabled:cursor-default disabled:opacity-50';
+      rb.className = 'inline-flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-sale hover:bg-brand-tint disabled:cursor-default disabled:opacity-40';
       rb.setAttribute('data-chat-retry', '');
-      rb.textContent = RETRY_LABEL;
+      rb.setAttribute('aria-label', RETRY_LABEL);
+      rb.title = RETRY_LABEL;
+      var ic = document.querySelector('[data-chat-new] i');
+      if (ic) rb.innerHTML = ic.outerHTML; else rb.textContent = RETRY_LABEL;
       rb.addEventListener('click', function () {
         if (busy || rb.disabled) return;
         rb.disabled = true;
         busy = true; refreshSend();
         ask(retryText, false).then(function () { busy = false; refreshSend(); scrollEnd(); });
       });
-      wrap.appendChild(rb); el.appendChild(wrap);
+      wrap.appendChild(rb);
       lastRetry = rb;
     }
     return addContact(el);

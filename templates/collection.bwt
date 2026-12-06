@@ -6,11 +6,29 @@
   Chỉ collection.alias == 'dieu-tri-chuyen-nghiep' (hoặc template collection.lieu-trinh) mới dùng bố cục nhóm liệu trình.
   Các danh mục dịch vụ khác (như dich-vu) khi chọn Khung giao diện: collection thì hiển thị giao diện danh mục chuẩn của theme.
 {%- endcomment -%}
+{%- comment -%} 06/12/2026 (chủ dự án: «những mục hoạt chất thì dùng khung collections hoat-chat»): danh mục có link trong
+  menu hoạt chất (cùng thứ tự dò menu như page_hoat_chat) tự dùng khung hoat-chat, không cần chọn từng danh mục trong admin.
+  So khớp đuôi URL bằng hậu tố '§' (tránh khớp nhầm handle chứa handle khác, vd retinol / retinol-serum). {%- endcomment -%}
+{%- assign pc_is_ing = false -%}
+{%- if collection.alias != blank -%}
+  {%- assign pc_ing_menu = settings.all_ing_menu | default: 'hoat-chat' -%}
+  {%- assign pc_ing_ll = linklists[pc_ing_menu] -%}
+  {%- if pc_ing_ll == blank or pc_ing_ll.links.size == 0 -%}{%- assign pc_ing_ll = linklists['mua-sam-theo-thanh-phan'] -%}{%- endif -%}
+  {%- if pc_ing_ll == blank or pc_ing_ll.links.size == 0 -%}{%- assign pc_ing_ll = linklists['thanh-phan-hoat-chat'] -%}{%- endif -%}
+  {%- if pc_ing_ll == blank or pc_ing_ll.links.size == 0 -%}{%- assign pc_ing_ll = linklists['hoat-chat-trang-chu'] -%}{%- endif -%}
+  {%- assign pc_ing_key = collection.alias | prepend: '/' | append: '§' -%}
+  {%- for pc_l in pc_ing_ll.links -%}
+    {%- assign pc_l_url = pc_l.url | split: '?' | first | append: '§' -%}
+    {%- if pc_l_url contains pc_ing_key -%}{%- assign pc_is_ing = true -%}{%- break -%}{%- endif -%}
+  {%- endfor -%}
+{%- endif -%}
 {% if collection.alias == 'dieu-tri-chuyen-nghiep' %}
 <div class="layout-collection">
 	{% include 'breadcrumb' %}
 	{% include 'collection_lieu_trinh' %}
 </div>
+{% elsif pc_is_ing %}
+{% include 'collection_hoat_chat' %}
 {% else %}
 <div class="layout-collection">
 	{% include 'breadcrumb' %}  

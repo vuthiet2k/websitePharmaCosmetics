@@ -20,16 +20,19 @@
           trống, nên KHÔNG đặt được lịch. Nay thẻ dịch vụ chỉ để hiển thị: mặc định «Tư vấn da cùng Chuyên gia» (miễn phí);
           có ?handle= thì JS đọc tên sản phẩm Sapo (/products/<handle>.json) và ghi kèm vào ô ẩn contact[Dich_vu] của form.
         {%- endcomment -%}
-        <div class="mt-4 rounded-2xl border border-line bg-white p-5">
-          <span id="dl-svc-badge" class="inline-flex items-center gap-1 rounded-full bg-primary-tint px-3 py-1 text-xs font-bold text-primary-deep">Miễn phí</span>
-          <h1 class="mt-2 text-xl font-bold text-ink lg:text-2xl">{{ page.title | default: 'Đặt lịch tư vấn miễn phí' }}</h1>
-          <p class="mt-1 text-sm text-ink-secondary">Dịch vụ: <strong id="dl-svc-name" class="text-ink">Tư vấn da cùng Chuyên gia</strong></p>
-          <p id="dl-svc-desc" class="mt-1 text-sm text-ink-muted">Chuyên gia phân tích tình trạng da và tư vấn liệu trình phù hợp với bạn — hoàn toàn miễn phí.</p>
+        <div class="rounded-2xl bg-primary-tint p-5">
+          <span id="dl-svc-badge" class="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-primary">Miễn phí</span>
+          <h1 class="mt-2 text-xl font-bold text-primary-deep lg:text-2xl">{{ page.title | default: 'Đặt lịch tư vấn miễn phí' }}</h1>
+          <p class="mt-1 text-sm text-primary-deep">Dịch vụ: <strong id="dl-svc-name" class="text-primary">Tư vấn da cùng Chuyên gia</strong></p>
+          <p id="dl-svc-desc" class="mt-1 text-sm text-primary-deep">Chuyên gia phân tích tình trạng da và tư vấn liệu trình phù hợp với bạn — hoàn toàn miễn phí.</p>
         </div>
 
         {%- comment -%} 26/11/2026 (chủ dự án: «chuyển bản đồ để ngay phía dưới mục này»): bản đồ nằm ngay dưới khung «Đặt lịch tư vấn miễn phí» (trước đây ở cuối trang). {%- endcomment -%}
+        {%- comment -%} 06/12/2026 (chủ dự án: «Mobile form cần đặt trên maps»): bản đồ dựng 1 lần vào dl_map — máy tính in ở cột
+          trái (max-lg:hidden), điện thoại in sau form (lg:hidden). Iframe loading=lazy ⇒ bản bị ẩn không tải. {%- endcomment -%}
         {%- assign maps_embed = settings.contactr_contact_maps -%}
-        <div class="mops-booking-map">
+        {%- capture dl_map -%}
+        <div class="mops-booking-map overflow-hidden rounded-2xl">
           {%- if maps_embed != blank -%}
             <iframe
               src="{{ maps_embed }}"
@@ -46,6 +49,8 @@
             </div>
           {%- endif -%}
         </div>
+        {%- endcapture -%}
+        <div class="max-lg:hidden">{{ dl_map }}</div>
 
         {%- if settings.btn_3_action -%}
         <div class="mops-booking-tabs">
@@ -71,7 +76,7 @@
 
       
       <div class="col-12 col-lg-7 mops-booking-col-right">
-        <div class="mops-booking-right-box">
+        <div class="mops-booking-right-box rounded-2xl border border-solid border-line bg-white p-4 lg:p-6">
 
           
           <div class="mops-tab-panel hidden" id="mops-panel-1">
@@ -141,26 +146,26 @@
                   <label for="dl-name" class="mb-1 block text-sm font-semibold text-ink">Họ và tên <span class="text-sale">*</span></label>
                   <input id="dl-name" name="contact[name]" type="text" required autocomplete="name" placeholder="Nguyễn Văn A"
                     value="{% if customer %}{{ customer.first_name }} {{ customer.last_name }}{% endif %}"
-                    class="min-h-[44px] w-full rounded-lg border border-line-control bg-white px-3 py-2.5 text-base text-ink focus:border-primary focus:ring-primary">
+                    class="min-h-[44px] w-full rounded-xl border border-line-control bg-white px-3 py-2.5 text-base text-ink focus:border-primary focus:ring-primary">
                 </div>
                 <div>
                   <label for="dl-phone" class="mb-1 block text-sm font-semibold text-ink">Số điện thoại <span class="text-sale">*</span></label>
                   <input id="dl-phone" name="contact[phone]" type="tel" required inputmode="numeric" autocomplete="tel" placeholder="09xx xxx xxx"
                     pattern="0[0-9]{8,9}" title="Số điện thoại 9–10 số, bắt đầu bằng 0"
                     value="{{ crm_customer_phone | default: '' | escape }}"
-                    class="min-h-[44px] w-full rounded-lg border border-line-control bg-white px-3 py-2.5 text-base text-ink focus:border-primary focus:ring-primary">
+                    class="min-h-[44px] w-full rounded-xl border border-line-control bg-white px-3 py-2.5 text-base text-ink focus:border-primary focus:ring-primary">
                 </div>
                 <div>
                   <label for="dl-email" class="mb-1 block text-sm font-semibold text-ink">Email <span class="text-sale">*</span></label>
                   <input id="dl-email" name="contact[email]" type="email" required autocomplete="email" placeholder="ban@email.com"
                     value="{% if customer %}{{ customer.email }}{% endif %}"
-                    class="min-h-[44px] w-full rounded-lg border border-line-control bg-white px-3 py-2.5 text-base text-ink focus:border-primary focus:ring-primary">
+                    class="min-h-[44px] w-full rounded-xl border border-line-control bg-white px-3 py-2.5 text-base text-ink focus:border-primary focus:ring-primary">
                 </div>
                 <div>
                   <label for="dl-branch" class="mb-1 block text-sm font-semibold text-ink">Chi nhánh <span class="text-sale">*</span></label>
                   {%- assign branches = settings.list_room_booking | split: ';' -%}
                   <select id="dl-branch" name="contact[Chi_nhanh]" required {% if settings.list_room_booking == blank %}disabled{% endif %}
-                    class="min-h-[44px] w-full rounded-lg border border-line-control bg-white px-3 py-2.5 text-base text-ink focus:border-primary focus:ring-primary">
+                    class="min-h-[44px] w-full rounded-xl border border-line-control bg-white px-3 py-2.5 text-base text-ink focus:border-primary focus:ring-primary">
                     {%- if settings.list_room_booking == blank -%}
                     <option value="" disabled selected>— Vui lòng cấu hình danh sách chi nhánh —</option>
                     {%- else -%}
@@ -176,7 +181,7 @@
                 <div>
                   <label for="dl-date" class="mb-1 block text-sm font-semibold text-ink">Ngày đến <span class="text-sale">*</span></label>
                   <input id="dl-date" name="contact[Ngay_den]" type="date" required
-                    class="min-h-[44px] w-full rounded-lg border border-line-control bg-white px-3 py-2.5 text-base text-ink focus:border-primary focus:ring-primary">
+                    class="min-h-[44px] w-full rounded-xl border border-line-control bg-white px-3 py-2.5 text-base text-ink focus:border-primary focus:ring-primary">
                 </div>
                 <fieldset class="m-0 min-w-0 border-0 p-0">
                   <legend class="mb-1 block p-0 text-sm font-semibold text-ink">Thời gian <span class="text-sale">*</span></legend>
@@ -184,7 +189,7 @@
                     {%- assign dl_slots = 'Sáng,Chiều,Tối' | split: ',' -%}
                     {%- for dl_slot in dl_slots -%}
                     {%- comment -%} CSS cũ ép label = display:block ⇒ phần flex đặt ở span bên trong. {%- endcomment -%}
-                    <label class="m-0 cursor-pointer rounded-lg bg-white text-sm font-semibold text-ink ring-1 ring-inset ring-line-control has-[:checked]:bg-primary-tint has-[:checked]:ring-2 has-[:checked]:ring-primary has-[:checked]:text-primary-deep">
+                    <label class="m-0 cursor-pointer rounded-xl bg-white text-sm font-semibold text-ink ring-1 ring-inset ring-line-control has-[:checked]:bg-primary-tint has-[:checked]:ring-2 has-[:checked]:ring-primary has-[:checked]:text-primary-deep">
                       <span class="flex min-h-[44px] items-center justify-center gap-2 px-2">
                         <input type="radio" name="contact[Khung_gio]" value="{{ dl_slot }}" class="m-0 accent-primary" {% if forloop.first %}checked{% endif %}>
                         {{ dl_slot }}
@@ -198,16 +203,22 @@
               <div>
                 <label for="dl-note" class="mb-1 block text-sm font-semibold text-ink">Ghi chú thêm</label>
                 <textarea id="dl-note" name="contact[body]" rows="3" placeholder="Tình trạng da, mong muốn chăm sóc, yêu cầu đặc biệt..."
-                  class="w-full rounded-lg border border-line-control bg-white px-3 py-2.5 text-base text-ink focus:border-primary focus:ring-primary"></textarea>
+                  class="w-full rounded-xl border border-line-control bg-white px-3 py-2.5 text-base text-ink focus:border-primary focus:ring-primary"></textarea>
               </div>
 
               <p class="text-xs text-ink-muted">
                 Thông tin bạn cung cấp (họ tên, số điện thoại, email, tình trạng da) chỉ dùng để xác nhận lịch hẹn và tư vấn liệu trình
                 phù hợp — không chia sẻ cho bên thứ ba.
               </p>
-              {%- comment -%} pc-checkbox-native: CSS cũ ẩn mọi checkbox (opacity 0) — class này trả lại ô tick gốc (như page_about.bwt). {%- endcomment -%}
+              {%- comment -%}
+                06/12/2026: ô tick tự vẽ bằng Tailwind (appearance-none + icon «check» của ui_icon qua peer-checked) thay ô tick
+                gốc trình duyệt — đồng bộ bo góc/màu với các ô nhập. pc-checkbox-native giữ để gỡ opacity 0 của CSS cũ.
+              {%- endcomment -%}
               <div class="flex min-h-[44px] items-start gap-3">
-                <input id="dl-consent" type="checkbox" required class="pc-checkbox-native mt-0.5 size-5 shrink-0 accent-primary">
+                <span class="relative mt-1 inline-flex size-4 shrink-0">
+                  <input id="dl-consent" type="checkbox" required class="pc-checkbox-native peer m-0 size-4cursor-pointer [appearance:none] rounded-none border-2 border-solid border-line-control bg-white transition-colors checked:border-primary checked:bg-primary focus-visible:outline-2 focus-visible:outline-primary">
+                  <i class="pointer-events-none absolute inset-0 [display:none] items-center justify-center leading-none text-white peer-checked:[display:flex]" aria-hidden="true">{% include 'ui_icon', name: 'check', size: 12 %}</i>
+                </span>
                 <label for="dl-consent" class="m-0 cursor-pointer text-sm font-normal text-ink-secondary">Tôi đồng ý với <a href="/chinh-sach-bao-mat" target="_blank" rel="noopener" class="text-primary underline">Chính sách bảo mật</a> và cho phép Pharma Cosmetics xử lý dữ liệu cá nhân của tôi cho mục đích đặt lịch tư vấn. <span class="text-sale">*</span></label>
               </div>
 
@@ -262,6 +273,7 @@
           {%- endif -%}
 
         </div>
+        <div class="lg:hidden">{{ dl_map }}</div>
       </div>
 
     </div>
