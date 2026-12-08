@@ -23,7 +23,6 @@
         <div class="rounded-2xl bg-primary-tint p-5">
           <span id="dl-svc-badge" class="inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-bold text-primary">Miễn phí</span>
           <h1 class="mt-2 text-xl font-bold text-primary-deep lg:text-2xl">{{ page.title | default: 'Đặt lịch tư vấn miễn phí' }}</h1>
-          <p class="mt-1 text-sm text-primary-deep">Dịch vụ: <strong id="dl-svc-name" class="text-primary">Tư vấn da cùng Chuyên gia</strong></p>
           <p id="dl-svc-desc" class="mt-1 text-sm text-primary-deep">Chuyên gia phân tích tình trạng da và tư vấn liệu trình phù hợp với bạn — hoàn toàn miễn phí.</p>
         </div>
 
@@ -52,25 +51,8 @@
         {%- endcapture -%}
         <div class="max-lg:hidden">{{ dl_map }}</div>
 
-        {%- if settings.btn_3_action -%}
-        <div class="mops-booking-tabs">
-          {%- if settings.btnaction_1 -%}
-          <button type="button" class="mops-booking-tab js-mops-tab" data-panel="mops-panel-1">
-            {{ settings.btnaction_1_title }}
-          </button>
-          {%- endif -%}
-          {%- if settings.btnaction_2 -%}
-          <button type="button" class="mops-booking-tab mops-booking-tab--active js-mops-tab" data-panel="mops-panel-2">
-            {{ settings.btnaction_2_title }}
-          </button>
-          {%- endif -%}
-          {%- if settings.btnaction_3 -%}
-          <button type="button" class="mops-booking-tab js-mops-tab" data-panel="mops-panel-3">
-            {{ settings.btnaction_3_title }}
-          </button>
-          {%- endif -%}
-        </div>
-        {%- endif -%}
+        {%- comment -%} 06/12/2026 (chủ dự án: «cần bỏ ngay»): bỏ hàng nút chuyển tab Gọi tư vấn / Đặt lịch —
+          trang chỉ hiện form đặt lịch (panel 2 mặc định). {%- endcomment -%}
 
       </div>
 
@@ -190,10 +172,17 @@
                   <div class="grid grid-cols-3 gap-2">
                     {%- assign dl_slots = 'Sáng,Chiều,Tối' | split: ',' -%}
                     {%- for dl_slot in dl_slots -%}
-                    {%- comment -%} CSS cũ ép label = display:block ⇒ phần flex đặt ở span bên trong. {%- endcomment -%}
-                    <label class="m-0 cursor-pointer rounded-xl bg-white text-sm font-semibold text-ink ring-1 ring-inset ring-line-control has-[:checked]:bg-primary-tint has-[:checked]:ring-2 has-[:checked]:ring-primary has-[:checked]:text-primary-deep">
-                      <span class="flex min-h-[44px] items-center justify-center gap-2 px-2">
-                        <input type="radio" name="contact[Khung_gio]" value="{{ dl_slot }}" class="m-0 accent-primary" {% if forloop.first %}checked{% endif %}>
+                    {%- comment -%} 06/12/2026 (chủ dự án: «radio quá tệ»): chip chọn kiểu segmented — radio gốc ẩn (sr-only),
+                      chip được chọn = nền primary chữ trắng + icon tick; CSS cũ ép label block ⇒ flex đặt ở span. {%- endcomment -%}
+                    <label class="m-0 cursor-pointer rounded-full border border-solid border-line-control bg-white text-sm
+                      font-semibold text-ink transition-colors hover:border-primary has-[:checked]:border-primary
+                      has-[:checked]:bg-primary has-[:checked]:text-white has-[:focus-visible]:outline
+                      has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary">
+                      <span class="flex min-h-[44px] items-center justify-center gap-1.5 px-2">
+                        <input type="radio" name="contact[Khung_gio]" value="{{ dl_slot }}" class="peer sr-only"
+                          {% if forloop.first %}checked{% endif %}>
+                        <i class="[display:none] leading-none peer-checked:[display:inline-flex]" aria-hidden="true">
+                          {%- include 'ui_icon', name: 'check', size: 16 -%}</i>
                         {{ dl_slot }}
                       </span>
                     </label>
@@ -216,10 +205,16 @@
                 06/12/2026: ô tick tự vẽ bằng Tailwind (appearance-none + icon «check» của ui_icon qua peer-checked) thay ô tick
                 gốc trình duyệt — đồng bộ bo góc/màu với các ô nhập. pc-checkbox-native giữ để gỡ opacity 0 của CSS cũ.
               {%- endcomment -%}
-              <div class="flex min-h-[44px] items-start gap-3">
-                <span class="relative mt-1 inline-flex size-4 shrink-0">
-                  <input id="dl-consent" type="checkbox" required class="pc-checkbox-native peer m-0 size-4cursor-pointer [appearance:none] rounded-none border-2 border-solid border-line-control bg-white transition-colors checked:border-primary checked:bg-primary focus-visible:outline-2 focus-visible:outline-primary">
-                  <i class="pointer-events-none absolute inset-0 [display:none] items-center justify-center leading-none text-white peer-checked:[display:flex]" aria-hidden="true">{% include 'ui_icon', name: 'check', size: 12 %}</i>
+              {%- comment -%} 06/12/2026 (chủ dự án: «checkbox xấu»): ô tick tròn 24px kiểu hiện đại, khối đồng ý nằm trong
+                thẻ nền nhạt; tick = viền + nền primary và icon trắng. {%- endcomment -%}
+              <div class="flex items-start gap-3 rounded-xl bg-primary-tint p-3">
+                <span class="relative inline-flex size-6 shrink-0">
+                  <input id="dl-consent" type="checkbox" required class="pc-checkbox-native peer m-0 !size-6 cursor-pointer
+                    [appearance:none] rounded-full border-2 border-solid border-primary bg-white transition-colors
+                    checked:bg-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2
+                    focus-visible:outline-primary">
+                  <i class="pointer-events-none absolute inset-0 [display:none] items-center justify-center leading-none
+                    text-white peer-checked:[display:flex]" aria-hidden="true">{% include 'ui_icon', name: 'check', size: 16 %}</i>
                 </span>
                 <label for="dl-consent" class="m-0 cursor-pointer text-sm font-normal text-ink-secondary">Tôi đồng ý với <a href="/chinh-sach-bao-mat" target="_blank" rel="noopener" class="text-primary underline">Chính sách bảo mật</a> và cho phép Pharma Cosmetics xử lý dữ liệu cá nhân của tôi cho mục đích đặt lịch tư vấn. <span class="text-sale">*</span></label>
               </div>

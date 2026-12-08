@@ -1,5 +1,12 @@
 # AGENTS.md — Chỉ dẫn cho AI agent làm việc trong repo này
 
+<!-- harness:begin id=agents-pointer spec=1.0.0 -->
+Dự án này dùng Local Agent Harness (spec 1.0.0).
+Luật bắt buộc nằm trong `CLAUDE.md` — đọc toàn bộ file đó trước khi làm bất cứ việc gì.
+Các công cụ không có hook (Codex, Gemini CLI, Cursor) vẫn bị kiểm bởi `node harness/verify.mjs --mode full`
+sau mỗi phiên; vi phạm sẽ bị loại bỏ toàn bộ thay đổi.
+<!-- harness:end id=agents-pointer -->
+
 Repo: **websitePharmaCosmetics** — theme giao diện **Sapo Web (.bwt)** cho Pharma Cosmetics
 (nhánh làm việc: `hugo-theme-sept2026`; việc giao diện từ 24/10/2026 làm trên `ui-fix` — đi trước 186 commit, chưa merge
 — đối soát 04/11/2026, xem README).

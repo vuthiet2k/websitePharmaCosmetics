@@ -1,0 +1,34 @@
+# Quyết định kiến trúc của dự án (ADR)
+
+Mỗi quyết định: `### D-xxx | YYYY-MM-DD | Tiêu đề` rồi 3 dòng Bối cảnh / Quyết định / Hệ quả.
+Quyết định bị thay thế → chuyển xuống `## Superseded` kèm `(superseded by D-yyy)`; archiver đẩy sang HDD.
+Agent chỉ được **đề xuất** (thêm vào `## Proposed`); người hoặc Planner chuyển lên `## Active`.
+
+## Active
+### D-002 | 2026-10-24 | UI-STANDARD là nguồn duy nhất về giao diện
+Bối cảnh: Nhiều tài liệu giao diện chồng chéo (.clinerules/03, bản nháp Hugo cũ).
+Quyết định: docs/UI-STANDARD.md thắng khi mâu thuẫn về giao diện; Rule&HDKTXD.md + .clinerules là rule nền tảng Sapo.
+Hệ quả: Mọi task UI phải trích luật R1–R10 / UI-x.y trong acceptance.
+
+### D-003 | 2026-11-14 | Màu thương hiệu #3CB371 và 100% Tailwind (UI-BRAND, UI-0, UI-2.9)
+Bối cảnh: Màu và CSS tự chế trôi dạt giữa các trang.
+Quyết định: #3CB371 là màu chính duy nhất; markup mới chỉ class Tailwind, không style inline/@media mới; cỡ chữ qua var(--fs-*).
+Hệ quả: lint:guardrails FAIL nếu vi phạm; ngoại lệ duy nhất là MOPS admin.
+
+### D-004 | 2026-11-24 | Luật nhánh GIT-1
+Bối cảnh: Sự cố commit 02f9859 lên nhánh người khác.
+Quyết định: Agent không commit/push/merge vào nhánh người khác (hugopc_dev, hugomac_dev, main, gemini/*); chỉ push nhánh chủ dự án gọi tên, sau khi nghiệm thu PASS.
+Hệ quả: Harness phải cấu hình nhánh chính và protectedPaths tương ứng; không auto-push.
+
+### D-005 | 2026-12-06 | Áp dụng Local Agent Harness spec 1.0.0
+Bối cảnh: Cần kỷ luật tất định cho agent chạy dài; đội agent .claude/agents đã tồn tại.
+Quyết định: Hồ sơ L2 (.agent/) lập trước; kích hoạt đủ bằng prompt 01→03 sau khi máy có vault HDD.
+Hệ quả: Mọi tuỳ biến harness đi qua harness.overrides.json và được ghi lại tại đây.
+
+## Proposed
+### D-006 | 2026-12-06 | Adapter harness cho theme Sapo
+Bối cảnh: Thuật toán detect cho ra node-backend (có package.json, không vue/react), nhưng dự án là theme Liquid .bwt.
+Quyết định: (đề xuất) dùng node-backend + overrides: verify = build:pc, lint:guardrails, lint:liquid-globals, test:portal; protectedPaths gồm configs/settings_data.json, templates/page.mops-admin.bwt, snippets/mops_admin_tab_*.
+Hệ quả: Cần chủ dự án duyệt trước prompt 01.
+
+## Superseded

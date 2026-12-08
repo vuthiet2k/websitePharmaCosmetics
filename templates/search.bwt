@@ -12,7 +12,10 @@
     tự động tải bài viết liên quan qua search API / smartjsonar.
 {%- endcomment -%}
 {%- comment -%} T-08: search.terms đã được Sapo escape sẵn — KHÔNG | escape thêm để tránh double-encode &#234; → chỉ dùng biến thuần để in ra giao diện. {%- endcomment -%}
-{%- assign pc_search_keyword = search.terms | split: '(*' | last | split: '*)' | first -%}
+{%- comment -%} 06/12/2026: search.terms dạng name:(&quot;…&quot;) (Sapo in " thành &quot;) hoặc name:(*…*) — bóc lấy từ khoá. {%- endcomment -%}
+{%- assign pc_search_keyword = search.terms | remove: 'name:(&quot;' | remove: '&quot;)' | split: '(*' | last | split: '*)' | first -%}
+{%- assign pc_search_phrase = false -%}
+{%- if search.terms contains 'name:(&quot;' -%}{%- assign pc_search_phrase = true -%}{%- endif -%}
 <section class="signup search-main wrap_background background_white clearfix pb-8">
 	<div class="container">
 		<div class="pb-4 pt-4 lg:pt-6">
@@ -24,11 +27,25 @@
 		{% if search.performed and search.terms != blank %}
 		{% paginate search.results by settings.collection_number_product | default: 16 %}
 		{% if search.results_count == 0 %}
+			{%- comment -%} 06/12/2026: 0 kết quả ⇒ lùi dần: cụm name:("…") → đủ các từ name:(*…*) → tìm thường của Sapo
+			  (broad=1 để search_query_rewrite không đổi lại). {%- endcomment -%}
+			{%- if pc_search_phrase or search.terms contains 'name:(*' -%}
+			<span id="pc-search-kw" hidden data-phrase="{{ pc_search_phrase }}">{{ pc_search_keyword }}</span>
+			<script>(function () {
+				var el = document.getElementById('pc-search-kw');
+				var kw = el.textContent;
+				var next = el.getAttribute('data-phrase') === 'true' ? 'name:(*' + kw + '*)' : kw;
+				location.replace('/search?type=product&broad=1&query=' + encodeURIComponent(next));
+			})();</script>
+			{%- endif -%}
 			{% assign empty_type = 'product' %}
 			{% include 'search_empty_state' %}
 		{% else %}
 		<div class="category-products layout-collection">
 			<div class="d-none">
+				{%- comment -%} 06/12/2026: truy vấn gốc cho doSearch (col.js) khi phân trang/lọc AJAX — có cả dạng name:("…")
+				  (trước chỉ có .search_content, bị ẩn với name: ⇒ trang 2 mất từ khoá, ra cả cửa hàng). {%- endcomment -%}
+				<span class="search_query">{{ search.terms }}</span>
 				{%unless search.terms contains 'name:' %}
 				<span class="search_content">{{search.terms}}</span>
 				<span class="search_count">{{search.results_count}}</span>
@@ -99,7 +116,7 @@
 		{%- comment -%} M-33 (18/11/2026): chưa nhập từ khoá — viết lại bằng token (bỏ class màu/bóng ngoài config: gray-*, forest-*, clinical-*, shadow, font-heading; bỏ input-group/icon-fallback-text). Gợi ý như M-31. {%- endcomment -%}
 		<h1 class="m-0 pb-3 text-xl font-bold normal-case text-brand-deep">Nhập từ khóa để tìm kiếm</h1>
 		<form action="/search" method="get" class="relative mb-4 flex items-center" role="search">
-			<input type="search" name="query" value="{{ search.terms }}" autocomplete="off" placeholder="Tìm sản phẩm, thương hiệu..." aria-label="Tìm kiếm" class="appearance-none min-h-[44px] h-12 w-full rounded-xl border border-solid border-line bg-surface-card pl-4 pr-24 text-base text-ink outline-none focus:border-primary">
+			<input type="search" name="query" value="{{ pc_search_keyword }}" autocomplete="off" placeholder="Tìm sản phẩm, thương hiệu..." aria-label="Tìm kiếm" class="appearance-none min-h-[44px] h-12 w-full rounded-xl border border-solid border-line bg-surface-card pl-4 pr-24 text-base text-ink outline-none focus:border-primary">
 			<button type="submit" class="absolute right-1.5 top-1/2 -translate-y-1/2 inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border-0 bg-btn px-4 text-sm font-bold text-btn-text transition-colors hover:bg-btn-hover" aria-label="Tìm kiếm">{% include 'ui_icon', name: 'search', size: 20 %}Tìm</button>
 		</form>
 		{%- assign empty_type = 'none' -%}{%- include 'search_empty_state' -%}

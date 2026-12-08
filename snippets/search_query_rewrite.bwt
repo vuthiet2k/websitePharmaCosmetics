@@ -1,0 +1,33 @@
+{%- comment -%}
+  search_query_rewrite.bwt — 06/12/2026 (chủ dự án: «gõ dầu tẩy trang nhưng hiện toàn bộ sản phẩm tẩy trang — dùng tìm
+  kiếm của Sapo»). Đo trực tiếp trên pharmacosmetics-vn.com (06/12/2026) với «dầu tẩy trang»:
+    query trơn = 455 SP (khớp từng từ) · name:(*…*) = 24 SP (tên có đủ 3 từ, không cần liền nhau)
+    · name:("…") = 14 SP (tên chứa NGUYÊN CỤM — 12/12 SP trang đầu đúng cụm).
+  ⇒ dùng name:("cụm từ"); search.bwt lùi dần name:(*…*) rồi tìm thường khi 0 kết quả. Đổi mọi truy vấn trơn:
+  - submit form action="/search" (header, popup mobile, trang tìm kiếm) — ô name="query";
+  - bấm link /search?query=<từ khoá trơn> (gợi ý, tìm gần đây, chip từ khoá).
+  Truy vấn đã có cú pháp (chứa ':' hoặc '(' — vd tags:(…), name:(…)) giữ nguyên. Nạp 1 lần trong layouts/theme.bwt.
+{%- endcomment -%}
+<script>
+(function () {
+  function exact(v) {
+    v = String(v || '').trim();
+    if (!v || /[:()*]/.test(v)) return v;
+    return 'name:("' + v.replace(/"/g, '') + '")';
+  }
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f || !/\/search\/?$/.test(f.getAttribute('action') || '')) return;
+    var q = f.querySelector('[name="query"]');
+    if (q) q.value = exact(q.value);
+  }, true);
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="/search?query="]');
+    if (!a) return;
+    var u = new URL(a.getAttribute('href'), location.origin);
+    if (u.searchParams.get('broad')) return;
+    u.searchParams.set('query', exact(u.searchParams.get('query')));
+    a.setAttribute('href', u.pathname + u.search);
+  }, true);
+})();
+</script>

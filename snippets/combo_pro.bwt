@@ -5,11 +5,19 @@
 	<div id="product-bundled" class="product-bundled-section">
 		<form id="bundled-form" action="/cart/add" method="post">
 			<div id="bundled-products" class="bundled-products">
-				{% for tag in product.tags %}
-				{% assign tag_str = tag | split: '_'%}
-				{% assign tag_str_case = tag_str[0] | handleize %}
-				{% if tag_str_prefix_val == tag_str_case %}
-				{% capture names %}{{ tag_str[1] | handleize | remove_first: "/" }}{% endcapture %}
+				{%- comment -%} 06/12/2026 (lint:duplicates — gộp combo_pro_metafield): danh sách handle lấy từ metafield
+				  custom.Combo (product_ids_array_combo, product.bwt dựng sẵn) nếu có, không thì từ tag «combo_<handle>». {%- endcomment -%}
+				{%- if cleaned_comma_combo != blank -%}
+				{%- assign pc_combo_names = product_ids_array_combo -%}
+				{%- else -%}
+				{%- capture pc_combo_csv -%}{%- for tag in product.tags -%}{%- assign tag_str = tag | split: '_' -%}
+				{%- assign tag_str_case = tag_str[0] | handleize -%}{%- if tag_str_case == 'combo' -%}
+				{{ tag_str[1] | handleize | remove_first: '/' }},{%- endif -%}{%- endfor -%}{%- endcapture -%}
+				{%- assign pc_combo_names = pc_combo_csv | split: ',' -%}
+				{%- endif -%}
+				{%- for pc_combo_name in pc_combo_names -%}
+				{%- assign names = pc_combo_name | strip -%}
+				{%- if names != blank -%}
 
 				<div class="bundled-product">
 					<input checked type="checkbox" name="items[]" value="{{ all_products[names].id }}" class="bundled-checkbox form-check-input" 
@@ -41,8 +49,8 @@
 						{% endif %}
 					</div>
 				</div>
-				{%endif%}
-				{% endfor%}
+				{%- endif -%}
+				{%- endfor -%}
 			</div>
 			<div class="bundled-right">
 				Tạm tính:

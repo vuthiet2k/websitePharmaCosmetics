@@ -1,0 +1,68 @@
+{%- comment -%}
+  collection_page_script.bwt — 06/12/2026 (lint:duplicates: 56 dòng y hệt ở templates/collection.bwt và
+  snippets/collection_hoat_chat.bwt). Biến cho col.js (colName, colId, selectedViewData), --header-h, và tim yêu thích
+  trên ui_product_card (cookie sudes_wishlist_products, chạy cả với kết quả lọc AJAX trong #ajax-result).
+{%- endcomment -%}
+<script>
+	/* Set --header-h CSS variable dựa trên chiều cao thực tế của header */
+	(function () {
+		function setHeaderH() {
+			var h = document.querySelector('.main-header, header.header, #header');
+			if (h) document.documentElement.style.setProperty('--header-h', h.offsetHeight + 'px');
+		}
+		setHeaderH();
+		window.addEventListener('resize', setHeaderH);
+	})();
+
+	var colName = "{%if page_title == 'All'%}Tất cả sản phẩm{%else%}{{ page_title }}{%endif%}";
+	{% if collection.id > 0 %}
+	var colId = {{collection.id}};
+	{%else%}
+	var colId = 0;
+	{%endif%}
+	var selectedViewData = "{% if template contains '.list' %}data_list{% else %}data{% endif %}";
+	/* 2026-10-10: tim yêu thích trên thẻ ui_product_card — dùng chung cookie danh sách yêu thích của theme
+	   (sudes_wishlist_products, snippets/favorite_js.bwt); bắt sự kiện ở document để chạy cả với kết quả lọc AJAX. */
+	(function () {
+		var KEY = 'sudes_wishlist_products';
+		var COOKIE_OPT = { expires: 15, sameSite: 'None', secure: true };
+		function list() { try { return (window.Cookies && Cookies.getJSON(KEY)) || []; } catch (e) { return []; } }
+		function wl() { return (window.favoriBean && favoriBean.Wishlist) || null; }
+		function paint(root) {
+			var l = list();
+			(root || document).querySelectorAll('[data-pc-wish]').forEach(function (b) {
+				var on = l.indexOf(b.getAttribute('data-pc-wish')) !== -1;
+				b.classList.toggle('is-active', on);
+				b.setAttribute('aria-pressed', String(on));
+				/* L03b2 (30/10/2026): tim rỗng / tim đặc là 2 icon ui_icon — đổi bằng thuộc tính hidden. */
+				b.querySelectorAll('[data-pc-wish-off]').forEach(function (i) { i.hidden = on; });
+				b.querySelectorAll('[data-pc-wish-on]').forEach(function (i) { i.hidden = !on; });
+			});
+		}
+		document.addEventListener('click', function (e) {
+			var b = e.target.closest && e.target.closest('[data-pc-wish]');
+			if (!b || !window.Cookies) return;
+			e.preventDefault();
+			var h = b.getAttribute('data-pc-wish');
+			var l = list();
+			if (l.indexOf(h) !== -1) {
+				if (wl() && wl().removeWishlist) wl().removeWishlist(h);
+				else Cookies.set(KEY, l.filter(function (x) { return x !== h; }), COOKIE_OPT);
+			} else {
+				l.unshift(h);
+				Cookies.set(KEY, l.slice(0, 100), COOKIE_OPT);
+				if (wl() && wl().wishlistProduct) wl().wishlistProduct();
+				if (window.theme && theme.alert && theme.alert.new) {
+					theme.alert.new('Thêm vào danh sách yêu thích', 'Bạn đã thêm sản phẩm vào danh sách yêu thích.', 3000,
+						'alert-success');
+				}
+			}
+			paint();
+		});
+		paint();
+		var ajax = document.getElementById('ajax-result');
+		if (ajax && window.MutationObserver) {
+			new MutationObserver(function () { paint(ajax); }).observe(ajax, { childList: true, subtree: true });
+		}
+	})();
+</script>

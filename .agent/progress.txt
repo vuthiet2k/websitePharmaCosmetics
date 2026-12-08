@@ -1,0 +1,14 @@
+# DIGEST (tối đa 60 dòng — mỗi dòng 1 entry đã archive: S-id | task | ngày | trạng thái | tóm tắt)
+
+# RECENT (giữ 5 entry toàn văn — archiver đẩy entry cũ sang HDD)
+## S-0001 | HARNESS | 2026-12-06T00:00:00Z | INIT
+Summary: Lập hồ sơ quản lý dự án theo chuẩn haness spec 1.0.0 (feature_list, progress, decisions) trước khi kích hoạt đầy đủ.
+Files: .agent/feature_list.json, .agent/progress.txt, .agent/decisions.md
+Gotchas: Nhánh đang checkout là hugopc_dev (nhánh của người khác — GIT-1): KHÔNG commit hồ sơ này lên đó. Adapter dự kiến node-backend (theme Sapo .bwt, không Vue) — cần xác nhận. Chưa có .agent/project.json (để prompt 01 sinh, kèm vaultId).
+Next: hoàn tất SETUP-LOCAL ở brain (vault HDD) → chạy prompt 01 → 02 → 03 trong dự án.
+
+## S-0002 | HARNESS | 2026-12-06T04:40:00Z | VERIFIED
+Summary: Prompt 01–03: init generic (projectId pharma-cosmetics-preview-b8ce3a, vault qua machine.json), sinh 13 module harness/ (config, paths, proc-utils, preflight, error-classifier, content-rules, guard-edit, guard-bash, discover, verify, risk-gate, memory-auditor, memory) + 4 hook .claude/hooks; vitest 75/75 PASS, preflight READY, verify --mode full PASS (rules+lint+build).
+Files: harness/**, .claude/hooks/**, .claude/settings.json, harness.config.json, harness.overrides.json, .agent/harness.lock.json, package.json (devDeps vitest/jscpd/minimatch + scripts harness:*), CLAUDE.md, AGENTS.md, .gitignore, .gitattributes
+Gotchas: Hook pre-bash-guard chặn git commit/push, npm install, redirect `>` vào file *.json|*.mjs… (kể cả ngoài repo) — người làm chạy tay hoặc thêm `bashAllow` trong harness.overrides.json. G01 chặn agent sửa harness/** và .claude/** (đặt HARNESS_ROLE=human khi người sửa). Luật G03–G06/G10/G11 chỉ áp .js/.mjs/.ts; .bwt chỉ bị G12. G08/G09 chỉ chạy khi có .agent/state/run-state.json. Matcher hook chỉ "Bash" — tool PowerShell chưa được guard. memory-auditor: F-006 thiếu files_allowed. machine.json hanessHome thiếu dấu \ (paths.mjs tự vá). core.autocrlf CHƯA đổi (528 file LF/CRLF). build:pc làm assets/pc-ui.css lệch 1 dòng so với HEAD.
+Next: prompt 07 — người chọn nhóm nguồn nhập bộ nhớ (A–E) rồi chạy Bước 2–5.
