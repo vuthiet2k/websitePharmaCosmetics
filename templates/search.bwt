@@ -13,9 +13,11 @@
 {%- endcomment -%}
 {%- comment -%} T-08: search.terms đã được Sapo escape sẵn — KHÔNG | escape thêm để tránh double-encode &#234; → chỉ dùng biến thuần để in ra giao diện. {%- endcomment -%}
 {%- comment -%} 06/12/2026: search.terms dạng name:(&quot;…&quot;) (Sapo in " thành &quot;) hoặc name:(*…*) — bóc lấy từ khoá. {%- endcomment -%}
-{%- assign pc_search_keyword = search.terms | remove: 'name:(&quot;' | remove: '&quot;)' | split: '(*' | last | split: '*)' | first -%}
+{%- comment -%} Sapo thật có thể in dấu " nguyên (name:("…")) thay vì &quot; ⇒ chuẩn hoá cả &quot; và &#34; về " rồi mới bóc. {%- endcomment -%}
+{%- assign pc_search_norm = search.terms | replace: '&quot;', '"' | replace: '&#34;', '"' -%}
+{%- assign pc_search_keyword = pc_search_norm | remove: 'name:("' | remove: '")' | split: '(*' | last | split: '*)' | first -%}
 {%- assign pc_search_phrase = false -%}
-{%- if search.terms contains 'name:(&quot;' -%}{%- assign pc_search_phrase = true -%}{%- endif -%}
+{%- if pc_search_norm contains 'name:("' -%}{%- assign pc_search_phrase = true -%}{%- endif -%}
 <section class="signup search-main wrap_background background_white clearfix pb-8">
 	<div class="container">
 		<div class="pb-4 pt-4 lg:pt-6">
