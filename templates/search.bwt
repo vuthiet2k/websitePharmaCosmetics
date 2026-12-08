@@ -145,10 +145,14 @@ document.addEventListener('DOMContentLoaded', function () {
 				var item = res[k];
 				if (!item || !tpl) return;
 				var card = tpl.content.firstElementChild.cloneNode(true);
+				/* API tìm kiếm Sapo trả tiêu đề đã mã hoá entity (&#211;) ⇒ giải mã 1 lần trước khi gán textContent. */
+				var dec = document.createElement('textarea');
+				dec.innerHTML = item.name || '';
+				var artName = dec.value;
 				card.setAttribute('href', item.url);
-				card.querySelector('[data-art-title]').textContent = item.name || '';
+				card.querySelector('[data-art-title]').textContent = artName;
 				var img = card.querySelector('[data-art-img]');
-				if (item.image && item.image.indexOf('placehold.co') < 0) { img.setAttribute('src', item.image); img.setAttribute('alt', item.name || ''); }
+				if (item.image && item.image.indexOf('placehold.co') < 0) { img.setAttribute('src', item.image); img.setAttribute('alt', artName); }
 				else card.querySelector('[data-art-media]').remove();
 				list.appendChild(card);
 			});
