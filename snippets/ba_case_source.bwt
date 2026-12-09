@@ -58,6 +58,10 @@
   Đầu ra thêm: pc_bs_imgs, pc_bs_single (true ⇒ ca 1 ảnh).
 {%- endcomment -%}
 {%- assign pc_bs_body = '' -%}{%- assign pc_bs_imgs = '' -%}{%- assign pc_bs_single = false -%}{%- assign pc_bs_yt = '' -%}
+{%- comment -%} 09/12/2026: thuộc tính dự phòng cho ảnh bìa YouTube maxresdefault — video thiếu bản HD (YouTube trả ảnh 120×90
+  hoặc lỗi) ⇒ đổi sang hqdefault. Nơi hiển thị gắn khi src chứa 'maxresdefault'. {%- endcomment -%}
+{%- capture pc_bs_yt_fix -%} onload="if(this.naturalWidth<121)this.src=this.src.replace('maxresdefault','hqdefault')"
+  onerror="this.onerror=null;this.src=this.src.replace('maxresdefault','hqdefault')"{%- endcapture -%}
 {%- assign pc_bs_tag1 = '' -%}{%- assign pc_bs_tag2 = '' -%}{%- assign pc_bs_img1 = '' -%}{%- assign pc_bs_img2 = '' -%}
 {%- assign pc_bs_from_content = false -%}
 {%- assign pc_bs_tagged = false -%}{%- if pc_bs_before != blank and pc_bs_after != blank -%}{%- assign pc_bs_tagged = true -%}{%- endif -%}
@@ -108,7 +112,7 @@
 {%- endif -%}
 {%- comment -%}
   26/11/2026 (chủ dự án: «không tải ảnh, hiển thị như trang chủ»): ca CHỈ có video YouTube (tag youtube:<ID|link>, chưa có ảnh) ⇒ chế độ 1 ảnh,
-  ảnh bìa = ảnh bìa dọc của chính short (i.ytimg.com/vi/<ID>/oar2.jpg — cùng nguồn khối Shorts trang chủ). Đầu ra thêm: pc_bs_yt (mã YouTube; rỗng nếu không có).
+  ảnh bìa = ảnh bìa YouTube của chính short (i.ytimg.com/vi/<ID>/maxresdefault.jpg — cùng nguồn khối Shorts trang chủ). Đầu ra thêm: pc_bs_yt (mã YouTube; rỗng nếu không có).
   Ca đã có ảnh thật thì giữ ảnh, không đổi.
 {%- endcomment -%}
 {%- if pc_bs_single == false and pc_bs_before == blank -%}
@@ -124,7 +128,9 @@
     {%- endif -%}
   {%- endfor -%}
   {%- if pc_bs_yt != blank -%}
-    {%- assign pc_bs_imgs = 'https://i.ytimg.com/vi/' | append: pc_bs_yt | append: '/oar2.jpg' -%}{%- assign pc_bs_single = true -%}
+    {%- comment -%} 09/12/2026 (chủ dự án): ảnh bìa = ảnh bìa tự chọn trên YouTube (khung «Trước», maxresdefault),
+      không dùng oar2.jpg (khung tự sinh, thường là ảnh «Sau»). {%- endcomment -%}
+    {%- assign pc_bs_imgs = 'https://i.ytimg.com/vi/' | append: pc_bs_yt | append: '/maxresdefault.jpg' -%}{%- assign pc_bs_single = true -%}
   {%- endif -%}
 {%- endif -%}
 {%- if pc_bs_need_body -%}

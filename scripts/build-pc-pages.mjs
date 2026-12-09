@@ -6,8 +6,14 @@
 */
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import postcss from 'postcss';
+import tailwindcss from 'tailwindcss';
 import { collectTokens, purgeAndOptimizeCss } from './purge-pc-css.mjs';
+
+// 09/12/2026: file trang dùng @apply (home.css, product.css) phải qua Tailwind trước khi purge —
+// trước đó @apply bị chép thô ra pc-page-*.css, trình duyệt bỏ qua ⇒ mất định dạng hero trang chủ.
+const pcTailwindConfig = createRequire(import.meta.url)('../tailwind.pc.config.js');
 
 const PAGES_DIR = 'ui-src/css/pages';
 const OUT_DIR = 'assets';
@@ -37,8 +43,12 @@ let totalBefore = 0;
 let totalAfter = 0;
 
 for (const name of entries) {
-  const src = fs.readFileSync(path.join(PAGES_DIR, name), 'utf8');
-  const before = Buffer.byteLength(src);
+  const srcPath = path.join(PAGES_DIR, name);
+  const raw = fs.readFileSync(srcPath, 'utf8');
+  const before = Buffer.byteLength(raw);
+  const src = raw.includes('@apply')
+    ? (await postcss([tailwindcss(pcTailwindConfig)]).process(raw, { from: srcPath })).css
+    : raw;
   const { out: purged, removedSel } = purgeAndOptimizeCss(src, tokenSet);
   const out = fixPcRemToPx(purged);
   const outName = `pc-page-${name}`;
