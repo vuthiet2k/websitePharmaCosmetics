@@ -17,10 +17,10 @@ const ROUTES = [
   '/blogs/tin-tuc-va-kien-thuc', '/blogs/tin-tuc-va-kien-thuc/retinol-thanh-phan-vang-chong-lao-hoa', '/cart', '/search?query=serum',
   '/account/login', '/account/register', '/account',
   '/about-us', '/ai-skin-quiz', '/ai-skin-quiz-results', '/chuyen-gia',
-  '/chuyen-gia-detail', '/chinh-sach-bao-mat', '/dai-ly-b2b',
-  '/dat-lich-tu-van', '/loyalty', '/order-lookup', '/order-tracking',
-  '/patient-portal', '/payment', '/seo-directory', '/skin-health-beauty',
-  '/skinhealthy-services', '/spa-services',
+  '/chuyen-gia-detail', '/chinh-sach-bao-mat',
+  '/dat-lich-tu-van', '/loyalty',
+  '/seo-directory', '/skin-health-beauty',
+  '/spa-services',
   '/trang-khong-ton-tai-404',
 ];
 

@@ -52,9 +52,6 @@ const { demoSettings, overrideSettings } = require('./data/settings-demo');
 // Merge: realSettings (cao nhất) > demoSettings (bổ sung) > overrideSettings (override UI)
 // Thứ tự spread: overrideSettings ghi đè tất cả.
 const settings = { ...demoSettings, ...realSettings, ...overrideSettings };
-if (Object.prototype.hasOwnProperty.call(localEnv, 'MOPS_GAS_URL')) {
-  settings.mops_gas_url = localEnv.MOPS_GAS_URL;
-}
 
 // ── 3. Data objects ───────────────────────────────────────────────────────
 const { store }                            = require('./data/store');
@@ -301,14 +298,6 @@ const TIERS_DEMO_SETTINGS = {
     loyalty_tier_3_enable: true, loyalty_tier_3_name: 'Hạng mẫu 3', loyalty_tier_3_threshold: '2000', loyalty_tier_3_color: '#075B40',
     loyalty_tier_3_perks: 'Quyền lợi mẫu A; Quyền lợi mẫu B; Quyền lợi mẫu C; Quyền lợi mẫu D',
   },
-  'page.dai-ly-b2b': {
-    b2b_tier_1_enable: true, b2b_tier_1_name: 'Gói mẫu 1', b2b_tier_1_min_order: 'Mức mẫu 1', b2b_tier_1_discount: '0%',
-    b2b_tier_1_features: 'Quyền lợi mẫu A; Quyền lợi mẫu B',
-    b2b_tier_2_enable: true, b2b_tier_2_featured: true, b2b_tier_2_name: 'Gói mẫu 2', b2b_tier_2_min_order: 'Mức mẫu 2', b2b_tier_2_discount: '0%',
-    b2b_tier_2_features: 'Quyền lợi mẫu A; Quyền lợi mẫu B dài hơn để kiểm chữ xuống dòng trong thẻ gói đại lý; Quyền lợi mẫu C',
-    b2b_tier_3_enable: true, b2b_tier_3_name: 'Gói mẫu 3', b2b_tier_3_min_order: 'Mức mẫu 3', b2b_tier_3_discount: '0%',
-    b2b_tier_3_features: 'Quyền lợi mẫu A; Quyền lợi mẫu B; Quyền lợi mẫu C; Quyền lợi mẫu D',
-  },
 };
 // L03b40 (09/11/2026): `?ba=demo` (dev-server) ⇒ khối «Trước & Sau» của page.indexskinhealthy (/skin-health-beauty) có ảnh MẪU
 // cho 3 nhóm (2 nhóm đủ trước + sau ⇒ dựng thanh kéo so sánh chứa tay kéo icon; 1 nhóm chỉ chú thích) — settings_data.json để
@@ -472,10 +461,6 @@ function getContext(templateName = 'index', routeParams = {}) {
   const PAGE_NAMES = {
     'page':                          'Demo Page',
     'page.indexskinhealthy':         'Skin Healthy',
-    'page.payment':                  'Đặt lịch & Thanh toán',
-    'page.order-lookup':             'Tra cứu đơn hàng',
-    'page.order-tracking':           'Theo dõi đơn hàng',
-    'page.mops-admin':               'MOPS Admin',
     'page.tin-tuc':                  'Tin tức & Kiến thức',
   };
   // L34 (24/10/2026): template chỉ gắn với 1 trang nội dung THẬT trên Sapo ⇒ page.alias/url = handle Sapo (Sapo trả

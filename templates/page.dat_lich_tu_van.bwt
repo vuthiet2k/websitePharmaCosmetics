@@ -2,18 +2,16 @@
 <script src="{{ 'crm-intake.js' | asset_url }}" defer></script>
 
 {%- assign booking_phone = settings.dat_lich_hotline | default: settings.store_phone -%}
-<div class="mops-page mops-booking-page">
-  <input type="hidden" id="mops-page-source" value="{{ page.alias | escape }}">
-
+<div class="bg-surface-page py-8 lg:py-12">
   <div class="container">
-    <div class="row align-items-start mops-booking-grid">
+    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
 
-      
-      <div class="col-12 col-lg-5 mops-booking-col-left">
+      <div class="lg:col-span-5">
 
-        <div class="mops-page-content">{{ page.content }}</div>
+        {%- if page.content != blank -%}
+        <div class="rte mb-4 text-sm leading-relaxed text-ink-secondary">{{ page.content }}</div>
+        {%- endif -%}
 
-        
         {%- comment -%}
           26/11/2026 (chủ dự án duyệt «ok dùng form của sapo»): bỏ MOPS/GAS khỏi trang đặt lịch — trước đây khách vào thẳng trang
           (không gắn dịch vụ) bấm gửi là gặp khung đỏ «Chưa cấu hình dịch vụ tư vấn miễn phí» vì ô free_consultation_svc_handle
@@ -31,69 +29,40 @@
           trái (max-lg:hidden), điện thoại in sau form (lg:hidden). Iframe loading=lazy ⇒ bản bị ẩn không tải. {%- endcomment -%}
         {%- assign maps_embed = settings.contactr_contact_maps -%}
         {%- capture dl_map -%}
-        <div class="mops-booking-map overflow-hidden rounded-2xl">
+        <div class="mt-4 h-[260px] w-full overflow-hidden rounded-2xl bg-surface-soft lg:mt-6 lg:h-[320px]">
           {%- if maps_embed != blank -%}
             <iframe
               src="{{ maps_embed }}"
               width="100%" height="100%"
-              class="border-0" allowfullscreen="" loading="lazy"
+              class="block h-full w-full border-0" allowfullscreen="" loading="lazy"
               referrerpolicy="no-referrer-when-downgrade"
               title="Bản đồ {{ store.name }}">
             </iframe>
           {%- else -%}
-            <div class="mops-booking-map__placeholder">
-              {% include 'ui_icon', name: 'map-pin', size: 28 %}
+            <div class="flex h-full flex-col items-center justify-center gap-2 p-6 text-center text-sm text-ink">
+              <span class="text-primary">{% include 'ui_icon', name: 'map-pin', size: 28 %}</span>
               <span>{{ settings.store_address | default: 'Hà Nội, Việt Nam' }}</span>
-              <span class="mops-booking-map__hint">Cấu hình bản đồ: Tùy chỉnh → Liên hệ &amp; Hỗ trợ</span>
+              <span class="text-xs text-ink-muted">Cấu hình bản đồ: Tùy chỉnh → Liên hệ &amp; Hỗ trợ</span>
             </div>
           {%- endif -%}
         </div>
         {%- endcapture -%}
         <div class="max-lg:hidden">{{ dl_map }}</div>
 
-        {%- comment -%} 06/12/2026 (chủ dự án: «cần bỏ ngay»): bỏ hàng nút chuyển tab Gọi tư vấn / Đặt lịch —
-          trang chỉ hiện form đặt lịch (panel 2 mặc định). {%- endcomment -%}
-
       </div>
 
-      
-      <div class="col-12 col-lg-7 mops-booking-col-right">
-        <div class="mops-booking-right-box rounded-2xl border border-solid border-line bg-white p-4 lg:p-6">
+      <div class="lg:col-span-7">
+        <div class="rounded-2xl border border-solid border-line bg-white p-4 shadow-sm lg:p-6">
 
-          
-          <div class="mops-tab-panel hidden" id="mops-panel-1">
-            <div class="mops-contact-panel">
-              {%- if settings.btnaction_1_title != blank -%}
-              <h2 class="mops-contact-panel__title">{{ settings.btnaction_1_title }}</h2>
-              {%- endif -%}
-              <p class="mops-contact-panel__desc">Đội ngũ chuyên gia sẵn sàng tư vấn miễn phí cho bạn</p>
-              <div class="mops-contact-panel__actions">
-                {%- if booking_phone != blank -%}
-                <a href="tel:{{ booking_phone | remove: ' ' | remove: '.' | remove: '-' }}" class="mops-contact-btn mops-contact-btn--call">
-                  {% include 'ui_icon', name: 'phone', size: 18 %}
-                  Gọi {{ booking_phone }}
-                </a>
-                {%- endif -%}
-                {%- if settings.contact_zalo != blank -%}
-                <a href="https://zalo.me/{{ settings.contact_zalo | remove: ' ' | remove: '+' }}" target="_blank" rel="noopener" class="mops-contact-btn mops-contact-btn--zalo">
-                  {% include 'ui_icon', name: 'message-circle', size: 18 %}
-                  Nhắn Zalo
-                </a>
-                {%- endif -%}
-              </div>
-            </div>
-          </div>
-
-          
-          <div class="mops-tab-panel" id="mops-panel-2">
+          <div id="dl-booking-panel">
 
             {%- if settings.title_dat_lich_form != blank or settings.content_dat_lich_form != blank -%}
-            <div class="mops-booking-intro">
+            <div class="mb-5">
               {%- if settings.title_dat_lich_form != blank -%}
-              <h2 class="mops-booking-intro__title">{{ settings.title_dat_lich_form }}</h2>
+              <h2 class="m-0 mb-1.5 font-heading text-lg font-bold text-ink">{{ settings.title_dat_lich_form }}</h2>
               {%- endif -%}
               {%- if settings.content_dat_lich_form != blank -%}
-              <div class="mops-booking-intro__desc">{{ settings.content_dat_lich_form }}</div>
+              <div class="text-sm text-ink-secondary">{{ settings.content_dat_lich_form }}</div>
               {%- endif -%}
             </div>
             {%- endif -%}
@@ -251,23 +220,6 @@
             {% endform %}
 
           </div>
-
-          {%- comment -%} 26/11/2026 (chủ dự án: «bỏ ngay mục tiếp thị liên kết»): tắt ô btnaction_3 ⇒ bỏ cả tab lẫn panel khỏi trang. {%- endcomment -%}
-          {%- if settings.btnaction_3 -%}
-          <div class="mops-tab-panel hidden" id="mops-panel-3">
-            <div class="mops-affiliate-panel">
-              {%- if settings.btnaction_3_title != blank -%}
-              <h2 class="mops-affiliate-panel__title">{{ settings.btnaction_3_title }}</h2>
-              {%- endif -%}
-              <p class="mops-affiliate-panel__desc">Tham gia chương trình đối tác và nhận hoa hồng hấp dẫn từ mỗi khách hàng giới thiệu thành công.</p>
-              {%- if settings.btnaction_3_url != blank -%}
-              <a href="{{ settings.btnaction_3_url }}" class="mops-affiliate-btn">
-                Tìm hiểu &amp; Đăng ký ngay
-              </a>
-              {%- endif -%}
-            </div>
-          </div>
-          {%- endif -%}
 
         </div>
         <div class="lg:hidden">{{ dl_map }}</div>
@@ -437,16 +389,5 @@
       setTimeout(go, 2500);
     });
   }
-
-  /* Tab (chỉ hiện khi bật «btn_3_action» trong cấu hình) */
-  var tabBtns   = document.querySelectorAll('.js-mops-tab');
-  var tabPanels = document.querySelectorAll('.mops-tab-panel');
-  tabBtns.forEach(function(btn) {
-    btn.addEventListener('click', function() {
-      var target = this.getAttribute('data-panel');
-      tabBtns.forEach(function(b) { b.classList.toggle('mops-booking-tab--active', b === btn); });
-      tabPanels.forEach(function(p) { p.classList.toggle('hidden', p.id !== target); });
-    });
-  });
 })();
 </script>

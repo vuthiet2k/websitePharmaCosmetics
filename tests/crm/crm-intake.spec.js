@@ -69,12 +69,12 @@ test.describe('CRM Intake độc lập', () => {
 
   test('Trang đặt lịch nạp customer context và client CRM tách riêng', async ({ page }) => {
     await page.goto('/dat-lich-tu-van');
-    await expect(page.locator('#mops-customer-phone')).toBeVisible();
+    await expect(page.locator('#dl-phone')).toBeVisible();
     await expect.poll(() => page.evaluate(() => ({
       customer: typeof window.PharmaCrmCustomerContext,
       client: typeof window.PharmaCrmIntake,
       endpoint: (window.PharmaCrmIntakeConfig || {}).endpoint
     }))).toMatchObject({ customer: 'object', client: 'object' });
-    await expect(page.locator('#mops-customer-phone')).toHaveAttribute('value', '');
+    await expect(page.locator('#dl-phone')).toHaveAttribute('value', '');
   });
 });

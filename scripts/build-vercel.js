@@ -12,7 +12,6 @@ const wsPort = 4174;
 const baseUrl = `http://127.0.0.1:${port}`;
 const pageExports = [
   { template: 'index', output: 'index.html' },
-  { template: 'page.mops-admin', output: 'mops-admin/index.html' },
 ];
 
 function outputAssetName(sourceName) {

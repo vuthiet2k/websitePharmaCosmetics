@@ -375,7 +375,7 @@ test('late app carousel moves and other routes keep their layout', async ({ page
   await expect(page.locator('.most-view-btn-pager-next')).toBeEnabled();
   await page.locator('.most-view-btn-pager-next').click();
   await expect.poll(() => body.evaluate(e => e.swiper.activeIndex)).toBeGreaterThan(0);
-  for (const url of ['/collections/all', '/dat-lich-tu-van', '/skin-health-beauty', '/mops-admin']) {
+  for (const url of ['/collections/all', '/dat-lich-tu-van', '/skin-health-beauty']) {
     const response = await page.goto(url, {waitUntil:'domcontentloaded'});
     expect(response.status()).toBe(200);
     await expect(page.locator('body')).not.toHaveClass(/pc-home-v3/);

@@ -113,10 +113,6 @@ const demoSettings = {
   skinhealthy_col_invasive:         'tri-mun',
   skinhealthy_programs_url:         '/lieu-trinh',
   skinhealthy_services_url:         '/skinhealthy-services',
-  // Ưu tiên env (build:vercel / preview có .env với real GAS URL); thiếu thì để trống (không dùng URL giả).
-  // Xem .env.example — copy sang .env và điền Web App URL được phép trước khi build staging.
-  mops_gas_url:                     process.env.MOPS_GAS_URL || '',
-
 };
 
 // ── Override mạnh (luôn thắng settings thực — dùng khi test UI mới) ──────────

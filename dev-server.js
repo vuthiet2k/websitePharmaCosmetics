@@ -678,12 +678,6 @@ function devCuratedGroups() {
     { label: 'Skin Healthy', items: [
       ['page.indexskinhealthy',           'SH · Trang chủ'],
     ]},
-    { label: 'MOPS', items: [
-      ['page.payment',       'MOPS · Đặt lịch / Thanh toán'],
-      ['page.order-lookup',  'MOPS · Tra cứu đơn'],
-      ['page.order-tracking','MOPS · Theo dõi đơn'],
-      ['page.mops-admin',    'MOPS · Admin'],
-    ]},
     // 2026-10-13: mục có phần tử thứ 3 = URL thật (mở đúng blog/bài như Sapo chọn template theo dữ liệu), thay vì
     // /?tpl=<tên> — với blog.video/article.video, ?tpl= sẽ lấy nhầm blog mặc định tin-tuc.
     { label: 'Tin tức & Video', items: [
@@ -700,7 +694,6 @@ function devCuratedGroups() {
       ['page.loyalty',       'Loyalty Rewards'],
       ['page.ai-skin-quiz',  'AI Skin Quiz'],
       ['page.dat_lich_tu_van','Đặt lịch khám (+ FAQ)'],
-      ['page.patient-portal', 'Patient Clinical Portal'],
       ['page.seo-directory', 'SEO Directory'],
       ['blog.instagram-feed', 'Blog · Instagram Feed (Mobile/Tablet)'],
       ['article', 'Article Detail'],
@@ -726,7 +719,6 @@ function listTemplateFiles() {
 function devTemplateUrl(tpl) {
   const name = tpl.replace(/^customers\//, '');
   if (name === 'index') return '/';
-  if (name === 'page.mops-admin') return '/mops-admin';
   const slug = Object.keys(PAGE_HANDLE_MAP).find((k) => PAGE_HANDLE_MAP[k] === name);
   if (slug) return '/' + slug;
   return '/?tpl=' + encodeURIComponent(name);
@@ -796,7 +788,7 @@ function devToolbarHtml(tpl) {
   </div>
   <div style="display:flex;align-items:center;gap:12px;">
     <span class="dev-tb-label">Template:</span>
-    <select id="tpl-select" onchange="var o=this.options[this.selectedIndex],v=this.value;location.href=(o.getAttribute('data-url')||(v==='page.mops-admin'?'/mops-admin':'/?tpl='+v))">${options}</select>
+    <select id="tpl-select" onchange="var o=this.options[this.selectedIndex],v=this.value;location.href=(o.getAttribute('data-url')||'/?tpl='+v)">${options}</select>
     <a class="tpl-badge" href="/__pages" style="text-decoration:none">📋 Tất cả trang</a>
     <span class="tpl-badge">localhost:${PORT}</span>
     <button type="button" class="dev-tb-btn" onclick="__devToolbar(true)" title="Ẩn thanh dev (Alt+Shift+D)">✕ Ẩn</button>
@@ -1032,13 +1024,8 @@ const PAGE_HANDLE_MAP = {
   // nhưng trang chưa từng tồn tại (404 thật trên production). "/chinh-sach" hiện có là trang
   // "Chính sách đổi trả" (khác nội dung), không dùng thay được.
   'chinh-sach-bao-mat':          'page.chinh-sach-bao-mat',
-  'dai-ly-b2b':                  'page.dai-ly-b2b',
   'dat-lich-tu-van':             'page.dat_lich_tu_van',
   'loyalty':                     'page.loyalty',
-  'order-lookup':                'page.order-lookup',
-  'order-tracking':              'page.order-tracking',
-  'patient-portal':              'page.patient-portal',
-  'payment':                     'page.payment',
   'seo-directory':               'page.seo-directory',
   'skin-health-beauty':         'page.indexskinhealthy',
   'spa-services':                'page.spa-services',
@@ -1046,9 +1033,6 @@ const PAGE_HANDLE_MAP = {
   'ui-kit':                      'page.ui-kit', // 14/11/2026: trang kiểm tra tuỳ chỉnh màu / nút / thẻ (100% class Tailwind)
   // 2026-10-17: alias Trang nội dung THẬT trên Sapo (đối soát sitemap_pages + vân tay giao diện) — vào đúng URL Sapo ở local.
   'chuyen-gia-1':                  'page.chuyen-gia',
-  'skin-health-beauty-thanh-toan': 'page.payment',
-  'dang-ky-lieu-trinh-tri-mun':    'page.payment',
-  'order':                         'page.order-lookup',
 };
 
 // Tập hợp tất cả slug 1-segment mà chính menu điều hướng của site (data/
@@ -1864,28 +1848,6 @@ async function requestHandler(req, res) {
     return;
   }
 
-  // ── Path-based routes (pretty URLs) ──────────────────────────────────────
-  // MOPS Admin phải có URL riêng, không dùng ?tpl=, vì Vue app trong page.mops-admin
-  // dùng history.replaceState + `url.search = ''` để đồng bộ ?tab=/?sub= — sẽ xoá
-  // mất tpl và live-reload rơi về `index`. Giữ pathname cố định thì reload luôn
-  // đúng trang, kể cả sau khi đã click sang tab khác trong app.
-  const PATH_ROUTES = {
-    '/mops-admin': 'page.mops-admin',
-  };
-  if (Object.prototype.hasOwnProperty.call(PATH_ROUTES, pathname)) {
-    try {
-      const html = await renderFullPage(PATH_ROUTES[pathname], null, { cartOverride: buildCartFromLines(readCartLines(req)) });
-      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      res.end(html);
-    } catch (err) {
-      console.error('[render error]', err);
-      broadcast('error');
-      res.writeHead(500, { 'Content-Type': 'text/plain' });
-      res.end('Render error: ' + err.message);
-    }
-    return;
-  }
-
   // ── Route: /__pages — danh sách mọi trang preview (dev)
   if (pathname === '/__pages') {
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -2285,7 +2247,6 @@ if (require.main === module) {
 ║   PHARMA COSMETICS — Dev Preview Server          ║
 ╠══════════════════════════════════════════════════╣
 ║  🌐  Preview : http://localhost:${PORT}              ║
-║  🛠  MOPS    : http://localhost:${PORT}/mops-admin   ║
 ║  🔍  Debug   : http://localhost:${PORT}/debug        ║
 ║  📦  JSON    : http://localhost:${PORT}/__data.json  ║
 ║  🔌  WS      : ws://localhost:${WS_PORT}             ║

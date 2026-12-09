@@ -37,24 +37,23 @@ const T = { touchMin: 24, touchRec: 44, textMin: 12, inputFont: 16, inputH: 44, 
 const PAGES = [
   '/', '/collections/all', '/collections/skinceuticals', '/collections/giai-phap-mun-trung-ca', '/collections/flash-sale-1',
   '/?tpl=collection.lieu-trinh', '/?tpl=collection.skinhealthy', '/?tpl=list_collections', '/products/serum-vitamin-c-15',
-  '/products/kem-duong-retinol-0-3-peptide', '/?tpl=product.lieu-trinh', '/?tpl=search', '/?tpl=cart', '/payment', '/order',
-  '/order-lookup', '/order-tracking', '/?tpl=login', '/?tpl=register', '/?tpl=reset_password', '/?tpl=account', '/?tpl=orders',
-  '/?tpl=addresses', '/?tpl=change_password', '/loyalty', '/patient-portal', '/dat-lich-tu-van', '/chuyen-gia', '/chuyen-gia-detail',
-  '/skin-health-beauty', '/skin-health-beauty-chi-tiet', '/skin-health-beauty-thanh-toan', '/skinhealthy-services',
-  '/skinhealthy-service-detail', '/spa-services', '/dich-vu-skin-healthy-beauty', 
-  '/dang-ky-lieu-trinh-tri-mun', '/soi-da', '/kham-da-ai', '/ai-skin-quiz', '/ai-skin-quiz-results',
+  '/products/kem-duong-retinol-0-3-peptide', '/?tpl=product.lieu-trinh', '/?tpl=search', '/?tpl=cart',
+  '/?tpl=login', '/?tpl=register', '/?tpl=reset_password', '/?tpl=account', '/?tpl=orders',
+  '/?tpl=addresses', '/?tpl=change_password', '/loyalty', '/dat-lich-tu-van', '/chuyen-gia', '/chuyen-gia-detail',
+  '/skin-health-beauty', '/spa-services',
+  '/soi-da', '/kham-da-ai', '/ai-skin-quiz', '/ai-skin-quiz-results',
   '/tin-tuc', '/blogs/tin-tuc-va-kien-thuc', '/blogs/tin-tuc-va-kien-thuc/retinol-thanh-phan-vang-chong-lao-hoa',
   '/blogs/bi-quyet', '/blogs/video', '/blogs/video/huong-dan-su-dung-toner-dung-cach', '/blogs/truoc-va-sau',
   '/blogs/truoc-va-sau/giam-tham-sau-mun-5-tuan', '/blogs/chuyen-gia', '/blogs/chuyen-gia/chuyen-gia-thanh-hang', '/blogs/hoat-chat',
   '/blogs/hoat-chat/retinol', '/blogs/van-de-da', '/blogs/van-de-da/tham-sau-mun', '/blogs/giai-phap-skin-health',
-  '/?tpl=blog.instagram-feed', '/about-us', '/gioi-thieu', '/dai-ly-b2b', '/chinh-sach-bao-mat', '/seo-directory',
+  '/?tpl=blog.instagram-feed', '/about-us', '/gioi-thieu', '/chinh-sach-bao-mat', '/seo-directory',
   '/?tpl=page', '/?tpl=404',
 ];
 const RESP_PAGES = ['/', '/collections/all', '/products/serum-vitamin-c-15', '/?tpl=cart', '/?tpl=search', '/?tpl=login', '/?tpl=register',
   '/?tpl=account', '/dat-lich-tu-van', '/skinhealthy-services', '/skinhealthy-service-detail', '/?tpl=product.lieu-trinh',
   '/soi-da', '/ai-skin-quiz', '/tin-tuc',
   '/blogs/tin-tuc-va-kien-thuc/retinol-thanh-phan-vang-chong-lao-hoa', '/blogs/truoc-va-sau', '/about-us',
-  '/chuyen-gia', '/order-lookup', '/dai-ly-b2b'];
+  '/chuyen-gia'];
 const PERF_PAGES = ['/', '/collections/all', '/products/serum-vitamin-c-15', '/?tpl=cart', '/soi-da', '/tin-tuc',
   '/blogs/tin-tuc-va-kien-thuc/retinol-thanh-phan-vang-chong-lao-hoa', '/skinhealthy-services', '/dat-lich-tu-van', '/?tpl=login'];
 const QUICK_DEFAULT = ['/', '/collections/all', '/products/serum-vitamin-c-15', '/?tpl=cart', '/dat-lich-tu-van', '/?tpl=login'];

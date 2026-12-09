@@ -52,11 +52,8 @@ const PAGES = (process.env.AUDIT_PAGES ? process.env.AUDIT_PAGES.replace(/,/g,'\
 /ai-skin-quiz
 /tin-tuc
 /loyalty
-/order-lookup
-/dai-ly-b2b
 /chinh-sach-bao-mat
-/seo-directory
-/patient-portal`).split('\n').map(s=>s.trim()).filter(Boolean);
+/seo-directory`).split('\n').map(s=>s.trim()).filter(Boolean);
 // = các bậc --fs-* (desktop + mobile) ở snippets/design_tokens.bwt — .clinerules/03 UI-2.2
 const SCALE = new Set([10,11,12,13,14,15,16,17,18,20,24,26,28,32,36,40,46,56,100,200]);
 (async () => {
