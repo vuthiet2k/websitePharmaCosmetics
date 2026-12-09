@@ -31,4 +31,9 @@ Bối cảnh: Thuật toán detect cho ra node-backend (có package.json, không
 Quyết định: (đề xuất) dùng node-backend + overrides: verify = build:pc, lint:guardrails, lint:liquid-globals, test:portal; protectedPaths gồm configs/settings_data.json, templates/page.mops-admin.bwt, snippets/mops_admin_tab_*.
 Hệ quả: Cần chủ dự án duyệt trước prompt 01.
 
+### D-007 | 2026-12-09 | Bỏ quyền push hugopc_dev khỏi bashAllow
+Bối cảnh: harness.overrides.json cho phép `git push origin hugopc_dev`, trái D-004 (GIT-1: hugopc_dev là nhánh người khác).
+Quyết định: (đã làm theo lệnh chủ dự án) xoá mục push khỏi bashAllow trong overrides; push chỉ khi người dùng bảo, chạy tay.
+Hệ quả: harness.config.json (generated, G01) cần người sinh lại hoặc sửa tay cho khớp overrides.
+
 ## Superseded
