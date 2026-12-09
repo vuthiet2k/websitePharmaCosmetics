@@ -17,7 +17,27 @@
 {%- assign pc_nb_days = settings.delivery_alert_hide_days | default: '0' | plus: 0 -%}
 {%- assign pc_nb_key = settings.delivery_alert_version | default: '1' | handleize -%}
 {%- assign pc_nb_phone = settings.store_phone | default: store.phone_number -%}
-{%- if notice_variant == 'hero' -%}
+{%- if notice_variant == 'cart' -%}
+{%- comment -%} 09/12/2026 (chủ dự án: «tương tự UNIQLO, thêm khung cảnh báo vào trang giỏ hàng»): khung cảnh báo cố định đầu trang
+  giỏ hàng — viền đỏ, icon tam giác, tiêu đề + câu cảnh báo + nút «Xem thêm» tới trang đầy đủ. Không có nút ✕ (luôn hiện như UNIQLO).
+  Dùng lại settings delivery_alert_* (tắt chung bằng delivery_alert_enable), không thêm trường cấu hình mới. {%- endcomment -%}
+{%- assign pc_nb_page = settings.delivery_alert_page_url | default: '/canh-bao-lua-dao' -%}
+{%- assign pc_nb_head = pc_nb_title | remove: ':' | strip -%}
+<aside class="container mb-4 mt-3" aria-label="{{ settings.delivery_alert_aria | default: 'Cảnh báo an toàn khi nhận hàng' | escape }}">
+  <a class="group flex items-center gap-3 rounded-2xl border-2 border-solid border-sale bg-white p-4 no-underline lg:gap-6 lg:px-8"
+    href="{{ pc_nb_page | escape }}">
+    <span class="inline-flex shrink-0 text-[44px] leading-none text-sale lg:text-[64px]" aria-hidden="true">
+      {%- include 'ui_icon', name: 'triangle-alert', size: 'em', label: '' -%}</span>
+    <span class="flex min-w-0 flex-1 flex-col items-start gap-1">
+      <strong class="text-base font-extrabold uppercase leading-tight text-sale lg:text-2xl">{{ pc_nb_head | escape }}</strong>
+      <span class="text-sm leading-relaxed text-ink">{{ pc_nb_text | escape }}</span>
+      <span class="mt-1 inline-flex items-center gap-1 rounded-full bg-sale px-4 py-1.5 text-sm font-semibold text-white
+        transition-opacity group-hover:opacity-90">{{ pc_nb_more | escape }}
+        {%- include 'ui_icon', name: 'chevron-right', size: 16, label: '' -%}</span>
+    </span>
+  </a>
+</aside>
+{%- elsif notice_variant == 'hero' -%}
 {%- comment -%} 12/11/2026 (chủ dự án: "tạo 1 page.xxx và trang chủ cho position ngay hero", ảnh UNIQLO): TRANG CHỦ — thẻ trắng bo góc nổi ở góc
   trên-trái Hero (section_hero), cuộn đi cùng Hero (không dính màn, D.17). Bấm câu / «Xem thêm» ⇒ trang đầy đủ delivery_alert_page_url
   (Trang nội dung alias canh-bao-lua-dao, giao diện mặc định — 14/11/2026 bỏ page.canh-bao-lua-dao). ✕ dùng chung khoá nhớ với dải vàng các trang khác (tắt 1 nơi ⇒ ẩn cả 2). {%- endcomment -%}
