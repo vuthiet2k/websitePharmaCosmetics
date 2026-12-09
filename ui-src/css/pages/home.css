@@ -1,0 +1,303 @@
+/* ===== v2.0 (03/11/2026) — 15. Hero trang chủ: slide ảnh/video toàn khổ (snippets/section_hero.bwt + assets/home-hero.js).
+   Thay thế hoàn toàn home-portal.css. ===== */
+.portal-hero { @apply relative p-0 overflow-hidden bg-slate-950; }
+.portal-hero::before { content: ""; @apply absolute inset-x-0 top-0 z-[2] h-[200px] pointer-events-none bg-gradient-to-b from-slate-950/60 to-transparent; }
+.portal-hero__media { @apply relative w-full h-[78svh] min-h-[420px] overflow-hidden lg:h-[100svh]; }
+.portal-hero__media .swiper-wrapper, .portal-hero__media .swiper-slide { @apply w-full h-full !important; }
+.portal-hero__slide { @apply relative w-full h-full overflow-hidden; }
+.portal-hero__image { @apply block w-full h-full max-w-none object-cover object-center origin-center will-change-transform; }
+.portal-hero__caption { @apply absolute z-[2] left-1/2 bottom-8 lg:bottom-[clamp(40px,5vw,72px)] -translate-x-1/2 w-[min(92%,760px)] text-center text-white; }
+.portal-hero__slide:not(.swiper-slide-active) .portal-hero__caption { visibility: hidden; }
+.portal-hero__slide:first-child:not(.swiper-slide-active) .portal-hero__caption { visibility: visible; }
+.swiper-container-initialized .portal-hero__slide:first-child:not(.swiper-slide-active) .portal-hero__caption { visibility: hidden; }
+.portal-hero__title { @apply m-0 text-white/90 text-2xl lg:text-4xl font-bold normal-case tracking-wider text-balance; text-shadow: 0 2px 10px rgba(0,0,0,0.5); }
+.portal-hero__sub { @apply m-0 mt-3 text-white/80 text-sm lg:text-base; }
+.portal-hero__cta { @apply mt-3 flex justify-center lg:mt-5; }
+.portal-hero__sr { @apply sr-only; }
+.swiper-container-initialized .swiper-slide-active .portal-hero__image { animation: pc-hero-kb-in var(--pc-hero-dur, 5.3s) linear both; }
+.swiper-container-initialized .swiper-slide-active:nth-child(even) .portal-hero__image { animation-name: pc-hero-kb-out; }
+.portal-hero__media:not(.swiper-container-initialized) .portal-hero__slide:only-child .portal-hero__image { animation: pc-hero-kb-in 7s ease-in-out infinite alternate; }
+.swiper-container-initialized .swiper-slide-active .portal-hero__caption { animation: pc-hero-rise .9s cubic-bezier(.2,.8,.2,1) .35s both; }
+:root .portal-hero__video { @apply pointer-events-none absolute inset-0 z-[1] overflow-hidden opacity-0 transition-opacity duration-500; container-type: size; }
+:root .portal-hero__slide.is-playing .portal-hero__video { @apply opacity-100; }
+:root .portal-hero__video::after { content: ""; @apply absolute inset-x-0 top-0 h-[180px] bg-gradient-to-b from-slate-950/45 to-transparent; }
+:root .portal-hero__video iframe { @apply absolute left-1/2 top-1/2 m-0 -translate-x-1/2 -translate-y-1/2 border-0; width: max(115cqw, 204.4cqh); height: max(115cqh, 64.7cqw); }
+@media (max-width: 767px) {
+    :root .portal-hero__video iframe {
+      width:  max(115cqw,  92cqh);
+      height: max(115cqh, 143.75cqw);
+    }
+  }
+:root .portal-hero__video video { @apply absolute inset-0 h-full w-full object-cover; }
+:root .portal-hero__slide.is-video-failed .portal-hero__video { @apply hidden; }
+:root .portal-hero__sound { @apply absolute bottom-[12px] left-[12px] z-10 hidden h-[44px] w-[44px] cursor-pointer items-center justify-center rounded-full border border-solid border-white/45
+                                     bg-slate-950/35 text-white/90 no-underline backdrop-blur transition-colors duration-200 hover:bg-slate-950/55
+                                     md:bottom-[clamp(40px,5vw,72px)] md:left-[clamp(16px,3vw,40px)]; }
+:root .portal-hero__slide.is-playing .portal-hero__sound { @apply inline-flex; }
+:root .portal-hero a.portal-hero__sound { @apply text-white/90; }
+:root .portal-hero__sound .portal-hero__sound-on, :root .portal-hero__sound[aria-pressed="true"] .portal-hero__sound-off { @apply hidden; }
+:root .portal-hero__sound-off, :root .portal-hero__sound[aria-pressed="true"] .portal-hero__sound-on { @apply inline-flex; }
+:root .portal-hero__sound:focus-visible { @apply outline outline-2 outline-offset-2 outline-white; }
+
+@keyframes pc-hero-kb-in { from { transform: scale(1) translate3d(0,0,0); } to { transform: scale(1.18) translate3d(-2%,-1.5%,0); } }
+@keyframes pc-hero-kb-out { from { transform: scale(1.18) translate3d(2%,1.5%,0); } to { transform: scale(1) translate3d(0,0,0); } }
+@keyframes pc-hero-rise { from { transform: translate3d(-50%,14px,0); } to { transform: translate3d(-50%,0,0); } }
+/* ===== v2.2 (12/11/2026, chủ dự án: "làm 1 phần thông tin như UNIQLO" — dải cảnh báo lừa đảo giao hàng COD) — 20. Thanh cảnh báo
+   PC-Notice (snippets/ui_notice_bar.bwt). Nền vàng kem token warning (không đỏ gắt), đầu header (trên topbar), cuộn đi cùng topbar — KHÔNG dính màn
+   (D.17). Cả câu là 1 vùng bấm ≥ 44px mở popup; nút đóng 44×44; chữ 12px (< 1024) / 14px. ===== */
+.pc-notice { @apply relative z-10 block bg-warning-tint font-sans text-warning; }
+.pc-notice[hidden] { @apply hidden; }
+.pc-notice__inner { @apply mx-auto flex w-full max-w-content items-center gap-2 pl-3 pr-0 lg:gap-3 lg:pl-8 lg:pr-5; }
+.pc-notice__icon { @apply flex shrink-0; }
+.pc-notice__msg { @apply m-0 flex min-h-11 min-w-0 flex-1 cursor-pointer items-center border-0 border-none bg-transparent px-0 py-1.5
+                           text-left font-sans text-xs font-medium text-warning no-underline lg:text-sm; }
+.pc-notice__msg:hover .pc-notice__more { @apply no-underline; }
+.pc-notice__body { @apply block min-w-0; }
+.pc-notice__title { @apply font-bold; }
+.pc-notice__more { @apply whitespace-nowrap font-semibold underline underline-offset-4; }
+.pc-notice__close { @apply m-0 inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center border-0 border-none
+                             bg-transparent p-0 text-warning; }
+:root :is(.pc-notice__msg, .pc-notice__close):focus-visible { @apply outline outline-2 outline-offset-[-2px] outline-warning; }
+/* Popup "Nhận hàng an toàn" — theo Figma «Main - SecurityAlertModal» (node 757:5, 12/11/2026, chủ dự án gửi): mobile là thẻ nổi
+     cách mép 12px bo 4 góc (366px ở khung 390); đầu popup có ô icon khiên + nút đóng tròn xám, gạch chân; khung nhắc vàng; lưu ý là
+     thẻ nền xám nhạt, icon trong ô trắng bo góc; chân xám dính đáy với hotline + 2 nút. Biến thể chỉ áp cho popup chứa .pc-notice-dlg.
+     12/11/2026 chủ dự án: "kẻ viền border ghê quá, bo góc thêm vào cho đúng thiết kế" ⇒ bỏ mọi viền/gạch ngăn, bo góc cả desktop (ngoại lệ R4 được duyệt). */
+.pc-modal:has(.pc-notice-dlg) { @apply pt-4 max-lg:inset-x-3 max-lg:bottom-3 max-lg:max-h-[calc(100dvh-24px)] border-0 rounded-2xl lg:pt-6; }
+.pc-modal:has(.pc-notice-dlg) .pc-modal__title { @apply m-0 -mx-4 flex items-center gap-3 px-4 pb-1 pr-14
+                                                          text-lg font-bold text-brand-darkest lg:-mx-6 lg:px-6 lg:pr-16; }
+.pc-modal:has(.pc-notice-dlg) .pc-modal__close { @apply right-2 top-2 lg:right-4 lg:top-4; }
+.pc-modal:has(.pc-notice-dlg) .pc-modal__close::before { content: ""; @apply absolute h-8 w-8 bg-slate-100 rounded-full; }
+.pc-modal:has(.pc-notice-dlg) .pc-modal__close svg { @apply relative h-4 w-4 text-ink-secondary; }
+.pc-modal:has(.pc-notice-dlg) > .mt-4 { @apply mt-0; }
+.pc-notice-dlg { @apply pt-4; }
+.pc-notice-dlg__badge { @apply flex h-9 w-9 shrink-0 items-center justify-center bg-brand-tint text-brand-deep rounded-xl; }
+.pc-notice-dlg__lead { @apply m-0 flex items-start gap-2.5 bg-warning-tint p-3 text-sm font-medium text-warning rounded-xl; }
+.pc-notice-dlg__lead-ico { @apply flex shrink-0 pt-px; }
+.pc-notice-dlg__list { @apply m-0 mt-3 grid list-none gap-2 p-0; }
+.pc-notice-dlg__item { @apply m-0 flex items-start gap-3 bg-slate-50 p-3 rounded-xl; }
+.pc-notice-dlg__ico { @apply flex h-8 w-8 shrink-0 items-center justify-center bg-white text-brand rounded-xl; }
+.pc-notice-dlg__txt { @apply min-w-0 self-center text-sm text-ink-secondary; }
+.pc-notice-dlg__txt strong { @apply font-bold text-ink; }
+:root .pc-notice-dlg__txt .pc-rich-alert { @apply text-sale; }
+.pc-notice-dlg__page { @apply m-0 mt-3 text-sm; }
+.pc-notice-dlg__page a { @apply inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-deep underline underline-offset-2; }
+/* Chân popup dính đáy khung cuộn (bù đúng padding p-4 / lg:p-6 của .pc-modal) ⇒ 2 nút liên hệ luôn thấy khi nội dung dài */
+.pc-notice-dlg__foot { @apply sticky -bottom-4 -mx-4 -mb-4 mt-4 bg-slate-50 px-4 pb-4 pt-3
+                                lg:-bottom-6 lg:-mx-6 lg:-mb-6 lg:px-6 lg:pb-6; }
+.pc-notice-dlg__ask { @apply m-0 text-center text-xs text-ink-secondary; }
+.pc-notice-dlg__num { @apply whitespace-nowrap text-sm font-bold text-brand-deep; }
+.pc-notice-dlg__actions { @apply mt-3 grid grid-cols-2 gap-2; }
+.pc-notice-dlg__actions > :only-child { @apply col-span-2; }
+:root .pc-notice-dlg__btn { @apply w-full whitespace-nowrap px-3 no-underline; }
+:root .pc-notice-dlg__btn.pc-btn--primary { @apply bg-brand-deep text-white hover:bg-brand-darkest hover:text-white; }
+:root .pc-notice-dlg__btn.pc-btn--secondary { @apply border-brand-deep bg-white text-brand-deep hover:bg-brand-tint hover:text-brand-deep; }
+.pc-notice-dlg__bank { @apply m-0 mt-3 flex items-start gap-2 text-sm text-ink-secondary; }
+/* 21. Trang Cảnh báo lừa đảo (templates/page.canh-bao-lua-dao.bwt, 12/11/2026 — chủ dự án: "thêm 1 trang nội dung cảnh báo lừa đảo
+     như UNIQLO"). Cùng ngôn ngữ với popup «Nhận hàng an toàn»: khối bo góc, KHÔNG viền (chủ dự án: "kẻ viền border ghê quá"). */
+.pc-scam { @apply bg-white font-sans text-ink; }
+/* 12/11/2026 (chủ dự án: "check container, suốt ngày mắc lỗi này"): khung = KHUNG CHUNG của site (--pc-container-max / --pc-container-gutter,
+     như  & breadcrumb) ⇒ mép chữ thẳng mép logo; trước đó max-w-3xl căn giữa lệch ~170px so với header. Đoạn văn dài giới hạn
+     ~48rem, căn TRÁI để dễ đọc. :root + .pc-scam để thắng reset .container cũ. */
+:root .pc-scam .pc-scam__wrap { @apply mx-auto box-border w-full pb-12 pt-6 lg:pb-16 lg:pt-10; max-width: var(--pc-container-max, 1280px); padding-inline: var(--pc-container-gutter, 16px); }
+.pc-scam__hero { @apply max-w-3xl; }
+/* Lưới cột: desktop 12 cột = nội dung 8 + khối liên hệ dính 4 (cột phải cuộn theo); mobile 1 cột, liên hệ xuống cuối. */
+.pc-scam__grid { @apply mt-6 grid grid-cols-1 gap-8 lg:mt-8 lg:grid-cols-12 lg:items-start lg:gap-10; }
+.pc-scam__main { @apply min-w-0 lg:col-span-8; }
+.pc-scam__main > .pc-scam__key { @apply mt-0; }
+.pc-scam__contact { @apply lg:sticky lg:top-24 lg:col-span-4; }
+.pc-scam__eyebrow { @apply m-0 inline-flex items-center gap-2 bg-brand-tint px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-brand-deep rounded-full; }
+.pc-scam__title { @apply m-0 mt-4 text-2xl font-bold leading-tight text-brand-darkest lg:text-3xl; }
+.pc-scam__intro { @apply m-0 mt-3 text-base leading-relaxed text-ink-secondary; }
+.pc-scam__key { @apply m-0 mt-6 flex items-start gap-3 bg-warning-tint p-4 text-base leading-relaxed text-warning rounded-2xl lg:p-5; }
+.pc-scam__key-ico { @apply flex shrink-0; }
+.pc-scam__key strong { @apply font-bold; }
+.pc-scam__sec { @apply mt-10; }
+.pc-scam__h2 { @apply m-0 text-lg font-bold text-brand-darkest lg:text-xl; }
+.pc-scam__txt { @apply min-w-0 self-center text-sm leading-relaxed text-ink-secondary lg:text-base; }
+.pc-scam__txt strong { @apply font-bold text-ink; }
+:root .pc-scam .pc-rich-alert { @apply font-bold text-sale; }
+.pc-scam__signs { @apply m-0 mt-4 grid list-none gap-3 p-0 lg:grid-cols-2; }
+.pc-scam__sign { @apply m-0 flex items-start gap-3 bg-slate-50 p-4 rounded-2xl; }
+.pc-scam__sign:last-child:nth-child(odd) { @apply lg:col-span-2; }
+/* số dấu hiệu lẻ ⇒ thẻ cuối rộng 2 cột, không hở ô */
+.pc-scam__sign-ico { @apply flex h-10 w-10 shrink-0 items-center justify-center bg-white text-sale rounded-xl; }
+.pc-scam__steps { @apply m-0 mt-4 grid list-none gap-3 p-0; }
+.pc-scam__step { @apply m-0 flex items-start gap-3 bg-brand-tint p-4 rounded-2xl; }
+.pc-scam__num { @apply flex h-8 w-8 shrink-0 items-center justify-center bg-brand-deep text-sm font-bold text-white rounded-full; }
+.pc-scam__alts { @apply m-0 mt-4 grid list-none gap-3 p-0; }
+.pc-scam__alt { @apply m-0 flex items-start gap-3 text-brand; }
+.pc-scam__alt > svg { @apply mt-0.5 shrink-0; }
+.pc-scam__extra { @apply mt-10 text-base leading-relaxed text-ink-secondary; }
+.pc-scam__contact { @apply mt-0 bg-slate-50 p-5 text-center rounded-2xl lg:p-8; }
+.pc-scam__contact-txt { @apply m-0 mt-2 text-sm text-ink-secondary lg:text-base; }
+.pc-scam__phone { @apply whitespace-nowrap font-bold text-brand-deep; }
+.pc-scam__actions { @apply mt-5 grid gap-2 sm:grid-cols-3 lg:grid-cols-1; }
+:root .pc-scam__btn { @apply w-full whitespace-nowrap px-3 no-underline; }
+:root .pc-scam__btn.pc-btn--primary { @apply bg-brand-deep text-white hover:bg-brand-darkest hover:text-white; }
+:root .pc-scam__btn.pc-btn--secondary { @apply border-brand-deep bg-white text-brand-deep hover:bg-brand-tint hover:text-brand-deep; }
+/* 22. (18/11/2026) Thẻ cảnh báo nổi trên Hero trang chủ — đã chuyển 100% Tailwind trong snippets/ui_notice_bar.bwt (UI-0), bỏ toàn bộ .pc-notice-hero*. */
+/* ===== 21. Thanh trên Topbar (chuyển từ site-topbar.css) ===== */
+/* Header Card Pattern: Card bọc ngoài, card-header làm Topbar, card-body làm Thân Header */
+/* 20/11/2026 SPEC-HOME-HEADER-01: khôi phục nền trắng + đệm 0 của .card (ec87393 làm lộ dải 5px xanh dưới header) */
+/* M-29: topbar thấp 36px, vùng bấm vẫn ≥ 44px nhờ ::after; hover đổi màu bằng token (không hex) */
+/* 2026-10-17 (UI-9): icon Font Awesome thay SVG tự vẽ */
+/* ===== STOREFRONT V3 (merged) ===== *//* 2026-10-17 (UI-2.9): chữ không đặt cỡ riêng kế thừa html{font-size:90%} mobile ⇒ 14.4px lẻ; body lấy cỡ từ token *//* CONTAINER-SSOT 2026-10-02: NGUỒN DUY NHẤT cho khung nội dung storefront (header, body, footer, home portal).
+   Trước đây .container bị định nghĩa chồng 5 nơi (vendor_bootstrap 15px/1140, global_core 30px/1280!important,
+   Tailwind CDN, header 32px, footer 32px) + chuỗi rác "$C" làm rơi rule >=1200px => header/thân trang lệch mép.
+   Đổi bề rộng/lề CHỈ qua 2 biến dưới đây; cấm khai báo max-width/padding cho .container ở file khác (.clinerules 2.1). *//* STICKY-OFFSET 2026-10-17: chiều cao header khi đã bám đỉnh (đo thật: thanh menu .hSticky 44px ≥992px; header mobile sticky 57px).
+   Phần tử sticky bên dưới header (subnav SHB, sidebar lọc…) dùng top:var(--pc-sticky-offset) — không ghi số riêng. *//* 09/11/2026: thanh dính 44 → 64px (logo 40px) — xem khối HEADER 09/11 cuối file *//* Thân trang: SSOT .pc-site-v3 .container (0,2,0) thắng các định nghĩa framework cũ (1140px/960px).
+   Với các khung hẹp có chủ đích (.ot-page 640px, .mops-hero 720px…), chúng có selector kép nên vẫn áp dụng được. Header/footer tiếp tục giữ !important.
+   20/11/2026: khôi phục lại sau khi ec87393 đổi nhầm về :where() 0,1,0 (thua khối Bootstrap nạp sau) — KHÔNG hạ độ ưu tiên. *//* Header and footer still use the store's menu, identity, legal content and account/cart hooks. *//* 20/11/2026 SPEC-HOME-HEADER-01: chỉ .main-header nhận nền --bgHeader; .card trắng, đệm 0 (tách lại như trước ec87393) *//* TOPBAR-BRAND 2026-09-17: nền/chữ đọc từ setting header_topbar_bg / header_topbar_text_color
+   (site_topbar.bwt truyền qua --pc-topbar-bg/--pc-topbar-fg), mặc định khớp mainColor của
+   schema-admin. mainColor + chữ trắng chỉ đạt ~2.66:1 (dưới AA 4.5:1) — chữ trắng là lựa chọn
+   chủ đích của người dùng, không phải bỏ sót; xem .clinerules mục 8. *//* FOOTER-BRAND 2026-09-17: nền theo mainColor của schema-admin, đồng bộ với topbar. Chữ trắng là
+   lựa chọn chủ đích của người dùng (giống topbar) dù mainColor + chữ trắng chỉ đạt ~2.66:1 (dưới
+   AA 4.5:1) — xem .clinerules mục 8, không tự ý đổi lại sang dark ink.
+   L02 25/10/2026 (docs/UI-STANDARD.md B.0/D.4): giữ chữ trắng, nền đổi sang Deep Forest #003F2D (--mainColorDark) — 12:1. *//* 2026-10-08: logo gốc PharmaCosmetics.svg màu xanh đậm → trắng trên nền footer xanh *//* FOOTER 2026-10-13 (snippets/footer.bwt): 1 nền mainColor; trên = cột thương hiệu (logo + liên hệ + mạng xã hội)
+   | 3 cột menu; dưới = dải pháp lý + bản quyền (.pc-foot__base) nằm ngoài container để đường kẻ trên chạy hết chiều ngang.
+   Người dùng: chữ vừa phải ngang menu header (13–14px), khoảng cách nhỏ gọn. Chữ trắng theo cấu hình. *//* 2026-10-14: logo thanh toán thật (assets/payment_N.png từ site đang chạy) trên chip trắng; tiêu đề cùng cỡ tiêu đề cột footer (14px in hoa). *//* 2026-10-16 (người dùng yêu cầu căn giữa badge BCT): cả dải pháp lý căn giữa, cùng trục với dòng bản quyền bên dưới *//* 2026-10-13: dải bản quyền tách riêng cuối footer — nền cùng top-header (--bgHeader, xanh đậm) để tách khỏi nền footer, chữ trắng, căn giữa. *//* "Cung cấp bởi Sapo": bắt buộc có trong mã nguồn theo quy định Sapo, ẩn khỏi giao diện theo yêu cầu người dùng. *//* N26 (31/10/2026): bỏ 2 nút header «Danh mục», «Tìm kiếm» khỏi viền #3CB371 (2,67:1 trên nền trắng) ⇒ dùng viền thư viện
+   tokens.css (2px #075B40). :not(:where()) giữ độ ưu tiên (0,2,1).
+   N27 (31/10/2026): viền #3CB371 chỉ còn trong khối nền tối #003F2D / #002E23 / #13241F (4,4–5,6:1) — danh sách đo bằng
+   ui-loop/evidence/N27/scan.mjs trên 70 trang; ngoài các khối này bỏ (2,67:1 trên nền trắng) ⇒ viền thư viện tokens.css
+   2px #075B40. Khối nền tối mới cần viền sáng: chờ component thư viện (N29). *//* 09/11/2026 (QA: link «Đến nội dung chính» hiện thường trực góc trên trái): chỉ hiện khi focus bàn phím; <main id=portal-main tabindex=-1>
+   nhận focus sau khi bấm ⇒ link rời focus, ẩn lại (trước đây link giữ focus nên đứng yên ở top:12px) */
+@media(min-width:992px){/* 2026-10-17: về đúng 68px của pharma_ui_kit HEADER-COMPACT (bản 64px 14/10 ghi nhầm nguồn; test home-portal chốt 68) *//* 2026-10-17 (người dùng: header bé, chữ nhỏ): menu 12px/500 ⇒ token menu --fs-body 14px/600, ≥1200px --fs-base 15px;
+    nút "Danh mục" cùng cỡ, đậm 700, cao 40px. 992–1199px giữ 14px để 5 mục + nút không tràn (đo 1024px). */}/* 992–1199px (đo 2026-10-17): 5 mục menu 14px cần 536px, chỗ trống chỉ 394–540px ⇒ nút "Danh mục" chỉ còn icon (đã có aria-label)
+   + chữ menu --fs-sm 13px/600, đệm 6px — vẫn to/đậm hơn bản cũ 12px/500 và không tràn. */
+@media(min-width:1200px){/* 1200px: 14px thừa 1px ⇒ tràn */}/* 2026-10-17 (ảnh mẫu người dùng gửi): nút "Danh mục" bỏ nền viên thuốc — chỉ icon + chữ xanh đậm, vạch ngăn với menu;
+   mục đang xem (link.active của Sapo) đậm 700, xanh đậm, gạch chân 3px mainColor; rê chuột hiện gạch chân nhạt;
+   đáy header là bóng mờ thay cho viền. */
+@media(min-width:992px){/* bỏ viền 2px active cũ — chỉ dùng gạch chân ::after *//* 15px ở 1440 lọt thỏm cạnh tim/giỏ 24px; ảnh mẫu ≈20px */}/* 2026-10-14: khối @media(min-width:992px) phía trên trước đây thiếu dấu đóng (đóng nhầm ở cuối cụm header) ⇒ rule ẩn
+   .pc-sticky-* bên dưới chỉ chạy ≥992px, logo + giỏ của thanh cuộn desktop lọt vào menu mobile. *//* 2026-10-13 (người dùng): logo + giỏ hàng trong thanh menu khi cuộn (header.bwt .pc-sticky-*). Ẩn mặc định; chỉ hiện khi .hSticky ≥992px.
+   Logo cao 32px (≈ nửa logo header 68px), giỏ 22px — vừa thanh 52px. *//* 2026-10-13 (người dùng): nút "Danh mục" (header khi cuộn) — chữ cùng cỡ/màu menu, icon menu phía trước, không nền/viền;
+   hover/focus mới có nền; đang mở (.active) nền mainColor. */
+@media(min-width:992px){/* 2026-10-17 (người dùng: "đưa lại chữ danh mục cho icon menu… để dạng active khác… spacing cân đối"): bỏ kiểu chỉ-icon
+    (13/10). Nút = viên thuốc nền xanh nhạt "☰ DANH MỤC ˅" — khác hẳn link menu chữ trơn; đang mở (.active) nền xanh đậm
+    chữ trắng (bỏ mũi tên ˅ cho gọn — menu dài không bị cắt). Vạch ngăn mảnh, cách đều 12px hai bên. Dropdown rộng 240px. */}
+@media(min-width:992px){/* 2026-10-13 (người dùng): icon Danh mục (☰) luôn hiện ngay trước menu (không chỉ khi cuộn); icon + menu là 1 cụm căn giữa
+    khoảng trống giữa logo và cụm icon phải (logo/cụm phải rộng theo nội dung, cột menu lấp phần còn lại) ⇒ 2 bên cách đều. *//* 2026-10-14: căn giữa #nav bằng margin auto thay cho justify-content:center — menu dài hơn khung (~1160px) thì mục đầu
+    tràn sang trái và bị cắt ("TRANG CHỦ" còn "CHỦ"); margin auto đủ chỗ vẫn giữa, thiếu chỗ bắt đầu từ mép trái, phần dư
+    cuộn bằng nút ‹ › (main.js đổi margin-left của #nav). *//* 2026-10-17: 177px làm tên mục gãy 3 dòng *//* 2026-10-17 (UX mega menu "Danh mục"): panel neo theo nút (rộng 240px) + lưới con left:100% rộng 405% ⇒ tràn quá mép phải
+    màn hình (đo 1440px: lưới chạy tới x=1724). Neo panel vào hàng header (.header-row) và trải 100% bề rộng khung:
+    cột nhóm 240px bên trái, lưới mục con lấp phần còn lại, cùng chiều cao, tự cuộn khi dài (vd 229 thương hiệu). *//* khi dính (.hSticky) .header-menu là thanh fixed — giữ nguyên, panel neo vào thanh đó *//* main.js: rê chuột = active *//* thanh dính fixed rộng cả màn hình ⇒ canh theo khung 1220px như khi chưa dính *//* 18/11/2026: nhãn cột trái (MUA SẮM THEO DANH MỤC…) bị cắt mép vì cột 240px ⇒ giảm cỡ chữ + padding để vừa *//* Mega menu product cards (hiển thị sản phẩm khi danh mục không có sub-linklists) */}/* 2026-10-13 (rà soát giao diện theme xem trước Sapo): badge giỏ hàng đỏ nổi bật (header thường + thanh dính khi cuộn). *//* Mũi tên dropdown menu cấp 1 căn giữa theo chiều dọc với chữ. */
+/* ===== THẺ CARD HEADER & TOPBAR (khi cuộn thì card-header ẩn đi, header-transparent khi mới vào) ===== */
+body.pc-home-v3 header.header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  width: 100%;
+}
+
+body.pc-home-v3 header.header.is-scrolled {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 1000 !important;
+  animation: pc-header-slide-down 0.25s ease-out;
+}
+
+@keyframes pc-header-slide-down {
+}
+/* ===== HEADER CARD SCROLL & TRANSPARENT LOGIC ===== *//* Khi cuộn thì card-header (topbar) ẩn đi hoàn toàn */
+/* ===== HEADER TRONG SUỐT KHI MỚI VÀO TRANG CHỦ (header-transparent) ===== */
+body.pc-home-v3 header.header.header-transparent:not(.is-scrolled) .card {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+body.pc-home-v3 header.header.header-transparent:not(.is-scrolled) .card-header {
+  background: transparent !important;
+  box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.18) !important;
+  color: #fff !important;
+}
+body.pc-home-v3 header.header.header-transparent:not(.is-scrolled) .card-header :is(.lang-btn, .topbar-account-btn, .pc-topbar__phone, a, button, span):not(:is(.lang-list, .topbar-account-list) *) {
+  color: #fff !important;
+}
+body.pc-home-v3 header.header.header-transparent:not(.is-scrolled) .card-body {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
+}
+body.pc-home-v3 header.header.header-transparent:not(.is-scrolled) .header-logo .pc-logo-master-img {
+  filter: brightness(0) invert(1) !important;
+}
+body.pc-home-v3 header.header.header-transparent:not(.is-scrolled) .header-menu:not(.current) {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+@media (min-width: 992px) {
+  body.pc-home-v3 header.header.header-transparent:not(.is-scrolled) #nav > .nav-item > .nav-link {
+    color: #fff !important;
+  }
+  body.pc-home-v3 header.header.header-transparent:not(.is-scrolled) #nav > .nav-item > .nav-link:hover {
+    color: #3CB371 !important;
+  }}
+body.pc-home-v3 header.header.header-transparent:not(.is-scrolled) .sudes-cate-header .title.js-menu-toggle {
+  color: #fff !important;
+  background: transparent !important;
+}
+body.pc-home-v3 header.header.header-transparent:not(.is-scrolled) .sudes-cate-header {
+  border-right-color: rgba(255, 255, 255, 0.3) !important;
+}
+body.pc-home-v3 header.header.header-transparent:not(.is-scrolled) .header-right :is(a, button, .box-icon, i, .header-action-search) {
+  color: #fff !important;
+}
+body.pc-home-v3 header.header.header-transparent:not(.is-scrolled) .menu-bar,
+body.pc-home-v3 header.header.header-transparent:not(.is-scrolled) .search-mobile,
+body.pc-home-v3 header.header.header-transparent:not(.is-scrolled) .sudes-header-cart > a {
+  color: #fff !important;
+}
+
+@media (min-width: 992px) {
+  body.pc-home-v3 header.header.header-transparent:not(.is-scrolled):hover .card-body,
+  body.pc-home-v3 header.header.header-transparent:not(.is-scrolled):focus-within .card-body {
+    background: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08) !important;
+    border-bottom-color: rgba(0, 46, 35, 0.08) !important;
+  }
+  body.pc-home-v3 header.header.header-transparent:not(.is-scrolled):hover .card-header,
+  body.pc-home-v3 header.header.header-transparent:not(.is-scrolled):focus-within .card-header {
+    background: #3CB371 !important;
+  }
+  body.pc-home-v3 header.header.header-transparent:not(.is-scrolled):hover #nav > .nav-item > .nav-link,
+  body.pc-home-v3 header.header.header-transparent:not(.is-scrolled):focus-within #nav > .nav-item > .nav-link,
+  body.pc-home-v3 header.header.header-transparent:not(.is-scrolled):hover .sudes-cate-header .title.js-menu-toggle,
+  body.pc-home-v3 header.header.header-transparent:not(.is-scrolled):focus-within .sudes-cate-header .title.js-menu-toggle,
+  body.pc-home-v3 header.header.header-transparent:not(.is-scrolled):hover .header-right :is(a, button, .box-icon, i, .header-action-search),
+  body.pc-home-v3 header.header.header-transparent:not(.is-scrolled):focus-within .header-right :is(a, button, .box-icon, i, .header-action-search) {
+    color: var(--mainColorDark, #003F2D) !important;
+  }
+  body.pc-home-v3 header.header.header-transparent:not(.is-scrolled):hover .header-logo .pc-logo-master-img,
+  body.pc-home-v3 header.header.header-transparent:not(.is-scrolled):focus-within .header-logo .pc-logo-master-img {
+    filter: none !important;
+  }
+  body.pc-home-v3 header.header.header-transparent:not(.is-scrolled):hover .sudes-cate-header,
+  body.pc-home-v3 header.header.header-transparent:not(.is-scrolled):focus-within .sudes-cate-header {
+    border-right-color: #E2E8F0 !important;
+  }}/* HEADING-SCALE 2026-10-16 (/goal review toàn site, .clinerules/03 UI-2.2/2.4): tiêu đề section ngoài trang chủ
+   lúc VIẾT HOA 28.13px/500, lúc 30px/700, lúc 26.25px — quy về một kiểu như trang chủ: chữ thường, 32/26px, 600.
+   Chữ hoa chỉ còn cho nhãn nhỏ 11px. Tên SP mọi lưới (danh mục, PDP, tìm kiếm) 15/14px 600 như thẻ trang chủ. *//* Tiêu đề kiểu cũ "<span>Sản phẩm</span> liên quan" (2 tông xanh + gạch chân dưới chữ đầu) ⇒ một màu mực như tiêu đề
+   trang chủ. Tên SP: min-height 46px của global_core cao hơn 2 dòng (2×21px) ⇒ lộ nửa dòng 3 — khoá đúng 2 dòng. */
+.pc-site-v3:not(.pc-home-v3) .bodywrap .item_product_main .price{color:#003F2D}/* TAP-TARGET 2026-10-16 (.clinerules/03 UI-4.1, đo audit:ui 390px): vùng bấm < 32px trên mobile *//* PCARD-UNIFY 2026-10-16 (/goal, .clinerules/03 UI-5.1): thẻ SP dạng product_grid_office ngoài trang chủ (PDP "Có thể bạn thích",
+   "Sản phẩm liên quan", "Đã xem", "Khách hàng yêu thích") từng dùng nút xanh lá dạng viên + nhãn đỏ góc phải — lệch thẻ trang
+   danh mục (mockup design/danh-muc: nút xanh rừng đậm bo 8px, nhãn giảm giá dạng viên góc trái). Quy về cùng ngôn ngữ đó. */
+.pc-site-v3:not(.pc-home-v3) .bodywrap .item_product_main .flash-sale{top:10px!important;left:10px!important;right:auto!important;padding:3px 10px!important;border-radius:999px!important;background:#B91C1C!important;color:#fff!important;font-size:var(--fs-2xs)!important;font-weight:700!important;line-height:17px!important;box-shadow:none!important}
+.pc-site-v3:not(.pc-home-v3) .bodywrap .item_product_main .flash-sale::before,.pc-site-v3:not(.pc-home-v3) .bodywrap .item_product_main .flash-sale::after{display:none!important}
+.pc-site-v3:not(.pc-home-v3) .bodywrap .item_product_main .btn-cart:not(.pc-pcard__cart){min-height:40px;border:0!important;border-radius:8px!important;background:var(--pc-color-btn)!important;color:var(--pc-color-btn-text,#fff)!important;font-size:var(--fs-body)!important;font-weight:600!important;box-shadow:none!important}
+.pc-site-v3:not(.pc-home-v3) .bodywrap .item_product_main .btn-cart:not(.pc-pcard__cart):hover{background:var(--pc-color-btn-hover, var(--mainColorDark))!important}
+.pc-site-v3:not(.pc-home-v3) .bodywrap .item_product_main .btn-cart.disabled,.pc-site-v3:not(.pc-home-v3) .bodywrap .item_product_main .btn-cart:disabled{background:#DCE5DF!important;color:#4E6560!important}
+@media (max-width:767px){.pc-site-v3:not(.pc-home-v3) .bodywrap .item_product_main .btn-cart:not(.pc-pcard__cart){min-height:36px;font-size:var(--fs-sm)!important}}/* ICON-FA 2026-10-17 (.clinerules/03 UI-9): icon header thay SVG tự vẽ/Bootstrap Icons bằng Font Awesome 6 — giữ kích cỡ cũ qua token *//* RECOMMEND-APP 2026-10-19 (.clinerules/03 UI-2.6/2.7/5.1): khối "Sản phẩm liên quan" của app Sapo Product Recommend
+   (snippets/product-recommend.bwt, có ở PDP + giỏ hàng). Style cũ chỉ nằm trong page_product.scss ⇒ ở trang giỏ app hiện CSS gốc:
+   tên SP cắt ngang giữa dòng 3, không khung thẻ, tiêu đề chữ HOA. Gom về đây, phủ cả 2 kiểu DOM app render
+   (owl #owl-product-recommend .item / danh sách ul.product-recommend-list-product-slide li). App tự đặt display:none khi không có gợi ý — không ép hiện. *//* Mobile: 5 thẻ/20% quá hẹp ⇒ vuốt ngang mọi thẻ (hiện cả thẻ app đang ẩn theo trang), bỏ chấm phân trang *//* MEGAMENU-NOIMG 2026-10-19: ô ảnh danh mục con chưa có ảnh (snippets/bean-menu-cate.bwt) — icon thay "NO IMAGE AVAILABLE" của Sapo.
+   N16 24/10/2026: xoá min-height:64px (ô thay thế 64px trong drawer mobile); desktop giữ cỡ ô bằng utility lg:min-h-16 trong snippet *//* HEADER 09/11/2026 (chủ dự án: logo bị menu chữ đậm lấn át; khi cuộn thanh dính 44px, logo 32px quá nhỏ — dòng «× SKIN HEALTH BEAUTY» không đọc được):
+   - Menu: nét 500 (thay 600), màu xám than ink-secondary; hover / mục đang chọn = xanh thương hiệu đậm, mục đang chọn 600 (thay 700).
+     Chữ IN HOA là dữ liệu tên mục menu Sapo (CSS không ép uppercase) — đổi sang «Trang chủ…» trong admin Sapo.
+   - Thanh dính ≥ 992px: cao 64px, logo 40px (max 210px); --pc-sticky-offset đầu file = 64px cho phần tử bám dưới header. */
+@media (min-width:992px){/* 20/11/2026 SPEC-HOME-HEADER-01: trang chủ chỉ dính bằng header fixed (is-scrolled) — logo chính thu 32px như thanh dính trang thường */
+ .pc-site-v3 header.header.hSticky .pc-sticky-logo img,body.pc-home-v3 header.header.is-scrolled .header-logo .pc-logo-master-img{height:32px;max-width:160px}}
+/* Coupon modal & items (section_flash_sale on homepage) */
+/* ===== PAGE_PRODUCT (merged from assets/page_product.scss.bwt) ===== */@keyframes progress_bar_fill{}.product-coupon__wrapper{position:relative;display:block;margin-bottom:15px}.product-coupon__wrapper .d-block.mb-2{margin-bottom:7px}.product-coupons{cursor:pointer;overflow-x:scroll;display:flex;align-items:center}.product-coupons::-webkit-scrollbar{display:none}.coupon_item.lite{border-radius:0;display:inline-block;filter:none;min-height:0;overflow:hidden;padding:0 !important;margin-right:7px}.coupon_item.lite:before{content:normal}.coupon_item.lite .coupon_content{background-color:var(--mainColor);color:#fff;padding:7px 12px;position:relative;font-weight:bold;line-height:1;text-align:center;display:flex;justify-content:center;align-items:center;border-radius:5px}@media (max-width: 767px){.coupon_item.lite .coupon_content{padding:7px 10px;font-size:var(--fs-sm)}}@media (max-width: 415px){.coupon_item.lite .coupon_content{padding:5px 8px;font-size:var(--fs-xs)}}@media (max-width: 350px){.coupon_item.lite .coupon_content{font-size:var(--fs-xs)}}.coupon_item.lite .coupon_content:before,.coupon_item.lite .coupon_content:after{content:'';position:absolute;border-radius:999px;width:10px;height:10px;background:#fff;border:1px solid var(--mainColor);top:50%;transform:translateY(-50%)}.coupon_item.lite .coupon_content:before{left:-5px}.coupon_item.lite .coupon_content:after{right:-5px}.product-coupons svg{width:12px;height:18px;color:var(--mainColor)}#modal-coupon-product{bottom:0;left:0;overflow-x:auto;overflow-y:auto;position:fixed;right:0;top:0 !important;z-index:9999}#modal-coupon-product .chosee_size{font-weight:600;font-size:var(--fs-base);text-transform:uppercase}#modal-coupon-product .chosee_size p{margin-bottom:10px}#modal-coupon-product .modal-coupon-product{position:absolute;width:650px;top:10%;height:auto;margin:0 auto;left:0;right:0;padding:10px;background-color:#fff;z-index:8011;border-radius:10px}@media (max-width: 767px){#modal-coupon-product .modal-coupon-product{width:96%;padding:5px 5px 15px}}#modal-coupon-product .modal-coupon-product .modalcoupon-close{position:absolute;right:10px;top:10px;color:#616161}#modal-coupon-product .modal-coupon-product .modalcoupon-close svg{width:15px;height:15px;transition:transform 0.3s}#modal-coupon-product .modal-coupon-product .modalcoupon-close:hover svg{transform:rotate(90deg)}#modal-coupon-product .modal-coupon-product .box-cpou-dk{margin-bottom:15px}#modal-coupon-product .modal-coupon-product .box-cpou-dk.last-cpou{margin-bottom:0px}#modal-coupon-product .modal-coupon-product .item_list_coupon{background:var(--bgBodySub);display:flex;align-items:center;border:1px dashed var(--mainColor);border-radius:5px;position:relative}#modal-coupon-product .modal-coupon-product .item_list_coupon .money_coupon__img{position:absolute;top:0;left:0;width:110px;height:100%;object-fit:cover;border-top-left-radius:5px;border-bottom-left-radius:5px}@media (max-width: 767px){#modal-coupon-product .modal-coupon-product .item_list_coupon .money_coupon__img{width:60px}}#modal-coupon-product .modal-coupon-product .item_list_coupon .money_coupon{background:var(--mainColor);vertical-align:middle;width:110px;padding:0 8px;border-right:1px dashed #fff;border-top-left-radius:5px;border-bottom-left-radius:5px;height:85px;display:flex;justify-content:center;align-items:center;font-size:var(--fs-2xl);font-weight:bold;color:#fff}@media (max-width: 767px){#modal-coupon-product .modal-coupon-product .item_list_coupon .money_coupon{width:60px;height:80px;font-size:var(--fs-sm)}}#modal-coupon-product .modal-coupon-product .item_list_coupon .money_coupon::before,#modal-coupon-product .modal-coupon-product .item_list_coupon .money_coupon::after{display:block;content:" ";width:16px;height:16px;background:#fff;position:absolute;left:101px;top:-8px;border-radius:50%;border-width:1px;border-style:dashed;border-color:transparent var(--mainColor) var(--mainColor) transparent;transform:rotate(45deg)}@media (max-width: 767px){#modal-coupon-product .modal-coupon-product .item_list_coupon .money_coupon::before,#modal-coupon-product .modal-coupon-product .item_list_coupon .money_coupon::after{left:51px}}#modal-coupon-product .modal-coupon-product .item_list_coupon .money_coupon::after{top:auto;bottom:-8px;transform:rotate(225deg)}#modal-coupon-product .modal-coupon-product .item_list_coupon .content_coupon{padding-left:10px;padding-right:10px;width:calc(100% - 110px)}@media (min-width: 768px){#modal-coupon-product .modal-coupon-product .item_list_coupon .content_coupon{display:flex;justify-content:space-between;align-items:center}}@media (max-width: 767px){#modal-coupon-product .modal-coupon-product .item_list_coupon .content_coupon{width:calc(100% - 60px)}#modal-coupon-product .modal-coupon-product .item_list_coupon .content_coupon .noidung_coupon{font-size:var(--fs-xs)}}@media (max-width: 767px){#modal-coupon-product .modal-coupon-product .item_list_coupon .content_coupon .zip_coupon{font-size:var(--fs-xs);line-height:1.3}}#modal-coupon-product .modal-coupon-product .item_list_coupon .content_coupon .zip_coupon b{color:var(--subColor)}@media (max-width: 767px){#modal-coupon-product .modal-coupon-product .item_list_coupon .content_coupon .boz-right{display:flex;justify-content:space-between;align-items:flex-end}}#modal-coupon-product .modal-coupon-product .item_list_coupon .content_coupon .boz-right .dis_copy{background-color:var(--mainColor);color:#fff;border:none;padding:0px 15px;cursor:pointer;outline:none !important;box-shadow:none;border-radius:5px;line-height:24px;height:32px;font-weight:600;font-size:var(--fs-sm)}@media (max-width: 767px){#modal-coupon-product .modal-coupon-product .item_list_coupon .content_coupon .boz-right .dis_copy{height:24px;font-size:var(--fs-xs);line-height:18px}}@media (max-width: 321px){#modal-coupon-product .modal-coupon-product .item_list_coupon .content_coupon .boz-right .dis_copy{height:20px;font-size:var(--fs-xs);line-height:16px}}#modal-coupon-product .modal-coupon-product .item_list_coupon .content_coupon .boz-right .dis_copy:hover{background-color:var(--subColor)}#modal-coupon-product .modal-coupon-product .item_list_coupon .content_coupon .boz-right .dk_btn{text-align:center;margin-top:5px;text-decoration:underline;color:#2E72D2;cursor:pointer}@media (max-width: 767px){#modal-coupon-product .modal-coupon-product .item_list_coupon .content_coupon .boz-right .dk_btn{font-size:var(--fs-xs)}}#modal-coupon-product .modal-coupon-product .item_list_coupon .content_coupon .boz-right .dk_btn:hover{color:var(--subColor)}#modal-coupon-product .modal-coupon-product .contet_dk{background-color:#fff4db;padding:5px;color:#000;border-radius:5px;line-height:18px;display:none}#modal-coupon-product .modalcoupon-overlay{position:fixed;top:0px !important;left:0;z-index:1040;width:100vw;height:100vh;background-color:#000;opacity:.5}#modal-coupon-product .chosee_size{font-weight:600;font-size:var(--fs-base);text-transform:uppercase}

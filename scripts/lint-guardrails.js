@@ -23,7 +23,15 @@ const TOKEN_FILE = 'snippets/design_tokens.bwt';
 const ICON_LIBRARY = 'snippets/ui_icon.bwt';
 // Vendor/thư viện bên thứ ba + file sinh: không sửa, không tính.
 // pc-ui.css / pc-legacy-tw.css: file sinh từ Tailwind (UI-STANDARD B.5, việc D01 24/10/2026) — cỡ chữ theo thang tailwind.pc.config.js.
-const VENDOR = /(^|\/)(vendor_[^/]*|[^/]*[.-]min\.[^/]*|vue\.global\.prod\.js|jquery[^/]*|swiper\.js\.bwt|sweetalert-min\.js\.bwt|bootstrap-datepicker\.js\.bwt|mops-tailwind\.css|pc-ui\.css|pc-legacy-tw\.css)$/i;
+const VENDOR = new RegExp(
+  '(^|/)(' + [
+    'vendor_[^/]*', '[^/]*[.-]min\\.[^/]*', 'vue\\.global\\.prod\\.js',
+    'jquery[^/]*', 'swiper\\.js\\.bwt', 'sweetalert-min\\.js\\.bwt',
+    'bootstrap-datepicker\\.js\\.bwt', 'mops-tailwind\\.css',
+    'pc-ui\\.css', 'pc-page-[a-z-]+\\.css', 'pc-legacy-tw\\.css',
+  ].join('|') + ')$',
+  'i'
+);
 const STYLE_FILE = /\.(css|scss\.bwt)$/i;
 const MARKUP_FILE = /\.bwt$/i;
 
