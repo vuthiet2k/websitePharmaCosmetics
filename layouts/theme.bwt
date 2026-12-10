@@ -7,13 +7,13 @@
           {%- assign is_skinhealthy_content = true -%}
         {%- endif -%}
 		<meta charset="UTF-8" />
-		{%- if settings.ga_id != blank -%}
-		<script async src="https://www.googletagmanager.com/gtag/js?id={{ settings.ga_id }}"></script>
+		{%- if settings.seo_ga_id != blank -%}
+		<script async src="https://www.googletagmanager.com/gtag/js?id={{ settings.seo_ga_id }}"></script>
 		<script>
 		  window.dataLayer = window.dataLayer || [];
 		  function gtag(){dataLayer.push(arguments);}
 		  gtag('js', new Date());
-		  gtag('config', '{{ settings.ga_id }}');
+		  gtag('config', '{{ settings.seo_ga_id }}');
 		</script>
 		{%- endif -%}
 		{%- comment -%} 2026-10-03: mã xác minh + meta GEO đọc từ schema-admin (Section "SEO"), không hardcode; trường trống thì không in thẻ. {%- endcomment -%}
@@ -42,7 +42,7 @@
 		<meta name="robots" content="noodp,index,follow" />
 		{% if current_page != 1 %}<meta name="description" content="{{ page_description }} | Trang {{ current_page }}">{% else %}<meta name="description" content="{{ page_description }}">{% endif %}
 		<title>{%if page_title == 'All'%}Tất cả sản phẩm{%else%}{{ page_title }}{%endif%}{% if current_tags.size > 0 %} tagged "{{ current_tags | join: ', ' }}"{% endif %}{% if current_page != 1 %} - Trang {{ current_page }}{% endif %}{% if settings.seo_title_suffix != blank %} {{ settings.seo_title_suffix | strip | escape }}{% endif %}		</title>
-		{%if template contains 'index' and is_skinhealthy_content == false%}{%if settings.home_page_keywords != '' and settings.home_page_keywords != null%}<meta name="keywords" content="{{settings.home_page_keywords}}"/>{%else%}<meta name="keywords" content="{{store.name}}, {{store.domain}}"/>{%endif%}{%elsif template contains 'product'%}<meta name="keywords" content="{{product.name}}, {%for collection in product.collections%}{{collection.name}}, {%endfor%}{%if product.tags.size > 0%}{% for tag in product.tags %}{{tag}}, {%endfor%}{%endif%}{{store.name}}, {{store.domain}}"/>{%elsif template contains 'collection'%}<meta name="keywords" content="{{collection.name }}, {{store.name}}, {{store.domain}}"/>{%elsif template contains 'blog'%}<meta name="keywords" content="{{blog.name }}, {{store.name}}, {{store.domain}}"/>{%elsif template contains 'article'%}<meta name="keywords" content="{{article.title}}, {{blog.name}}, {%if article.tags.size > 0%}{% for tag in article.tags %}{{tag}}, {%endfor%}{%endif%} {{store.name}}, {{store.domain}}"/>{%else%}<meta name="keywords" content="{{page_title}}, {{store.name}}, {{store.domain}}"/>{%endif%}
+		{%if template contains 'index' and is_skinhealthy_content == false%}{%if settings.seo_home_keywords != '' and settings.seo_home_keywords != null%}<meta name="keywords" content="{{settings.seo_home_keywords}}"/>{%else%}<meta name="keywords" content="{{store.name}}, {{store.domain}}"/>{%endif%}{%elsif template contains 'product'%}<meta name="keywords" content="{{product.name}}, {%for collection in product.collections%}{{collection.name}}, {%endfor%}{%if product.tags.size > 0%}{% for tag in product.tags %}{{tag}}, {%endfor%}{%endif%}{{store.name}}, {{store.domain}}"/>{%elsif template contains 'collection'%}<meta name="keywords" content="{{collection.name }}, {{store.name}}, {{store.domain}}"/>{%elsif template contains 'blog'%}<meta name="keywords" content="{{blog.name }}, {{store.name}}, {{store.domain}}"/>{%elsif template contains 'article'%}<meta name="keywords" content="{{article.title}}, {{blog.name}}, {%if article.tags.size > 0%}{% for tag in article.tags %}{{tag}}, {%endfor%}{%endif%} {{store.name}}, {{store.domain}}"/>{%else%}<meta name="keywords" content="{{page_title}}, {{store.name}}, {{store.domain}}"/>{%endif%}
 		{% include 'fb-open-graph-tags' %}
 		{%if settings.theme_favicon_enable%}<link rel="icon" href="{{ 'favicon.png' | asset_url }}" type="image/x-icon" />{%endif%}
 		{%- comment -%}
@@ -85,7 +85,7 @@
 		  trong .most-view-product-img, tức khối do app ngoài (.ab-most-view-product-module) chèn
 		  bằng JS chứ KHÔNG phải markup của theme → không thể gắn onerror vào từng thẻ <img>.
 		  Bắt sự kiện 'error' ở pha capture trên window: hứng được cả ảnh do app chèn động lẫn ảnh
-		  của theme, đổi sang ảnh dự phòng có sẵn (snippet placeholder_img_url — settings.placeholder_image hoặc khung SVG) thay vì để lộ khung vỡ/ô
+		  của theme, đổi sang ảnh dự phòng có sẵn (snippet placeholder_img_url — settings.theme_placeholder_image hoặc khung SVG) thay vì để lộ khung vỡ/ô
 		  xám. Gắn cờ dataset để không lặp vô hạn nếu chính ảnh dự phòng cũng lỗi.
 		{%- endcomment -%}
 		<script>
@@ -93,7 +93,7 @@
 			{%- assign _h = settings.home_brand_menu | default: 'thuong-hieu-san-pham' -%}
 			{%- assign pc_si_brand = linklists[_h] -%}
 			{%- if pc_si_brand == blank or pc_si_brand.links.size == 0 -%}{%- assign pc_si_brand = linklists['thuong-hieu'] -%}{%- endif -%}
-			{%- assign _h = settings.all_ing_menu | default: 'hoat-chat' -%}
+			{%- assign _h = settings.clinical_ing_menu | default: 'hoat-chat' -%}
 			{%- assign pc_si_ing = linklists[_h] -%}
 			{%- if pc_si_ing == blank or pc_si_ing.links.size == 0 -%}{%- assign pc_si_ing = linklists['mua-sam-theo-thanh-phan'] -%}{%- endif -%}
 			{%- if pc_si_ing == blank or pc_si_ing.links.size == 0 -%}{%- assign pc_si_ing = linklists['thanh-phan-hoat-chat'] -%}{%- endif -%}
@@ -103,7 +103,7 @@
 			{%- assign pc_si_cat3 = linklists[settings.footer_cate_group_3_menu] -%}
 			{%- capture pc_ic_search -%}{% include 'ui_icon', name: 'search', size: 16 %}{%- endcapture -%}
 			var PC_AI_ON = {% if settings.ai_chat_enable %}true{% else %}false{% endif %};
-			var PC_SI_L = { brand: {{ settings.search_label_brand | default: 'Thương hiệu' | json }}, ing: {{ settings.search_label_ing | default: 'Hoạt chất' | json }}, cat: {{ settings.search_label_cat | default: 'Danh mục' | json }}, all: {{ settings.search_label_all | default: 'Tìm “{q}” trong cửa hàng' | json }}, ai: {{ settings.search_label_ai | default: 'Hỏi trợ lý AI về “{q}”' | json }} };
+			var PC_SI_L = { brand: {{ settings.header_search_label_brand | default: 'Thương hiệu' | json }}, ing: {{ settings.header_search_label_ing | default: 'Hoạt chất' | json }}, cat: {{ settings.header_search_label_cat | default: 'Danh mục' | json }}, all: {{ settings.header_search_label_all | default: 'Tìm “{q}” trong cửa hàng' | json }}, ai: {{ settings.header_search_label_ai | default: 'Hỏi trợ lý AI về “{q}”' | json }} };
 			var PC_SI_ICON = {{ pc_ic_search | strip_newlines | json }};
 			var PC_SEARCH_INDEX = [
 			{%- assign _f = true -%}
@@ -383,7 +383,7 @@
 {%- comment -%} D06: Tailwind cũ dựng sẵn thay CDN — CUỐI <head> như <style> CDN cũ (xem chú thích đầu <head>). {%- endcomment -%}
 {{ 'pc-ui.css' | asset_url | stylesheet_tag }}
 {%- if template contains 'index' -%}{{ 'pc-page-home.css' | asset_url | stylesheet_tag }}{%- endif -%}
-{%- if settings.quickview_enable -%}{%- if template contains 'index' or template contains 'collection' or template contains 'product' or template contains 'search' or template contains 'article' or template contains 'page.khuyen-mai' or template contains 'cart' or template contains 'favorite' -%}{{ 'pc-page-quickview.css' | asset_url | stylesheet_tag }}{%- endif -%}{%- endif -%}
+{%- if settings.theme_quickview_enable -%}{%- if template contains 'index' or template contains 'collection' or template contains 'product' or template contains 'search' or template contains 'article' or template contains 'page.khuyen-mai' or template contains 'cart' or template contains 'favorite' -%}{{ 'pc-page-quickview.css' | asset_url | stylesheet_tag }}{%- endif -%}{%- endif -%}
 {%- if template contains 'product' -%}{{ 'pc-page-product.css' | asset_url | stylesheet_tag }}{%- endif -%}
 {%- if template contains 'collection' or template contains 'search' or template contains 'list_collections' -%}{{ 'pc-page-collection.css' | asset_url | stylesheet_tag }}{%- endif -%}
 {%- if template contains 'cart' -%}{{ 'pc-page-cart.css' | asset_url | stylesheet_tag }}{%- endif -%}
@@ -455,10 +455,10 @@
 		{% include 'mobile_bottom_nav' %}
 		{% include 'footer_script' %}
 		{%- include 'search_query_rewrite' -%}
-		{% if settings.iwish_enable %}
+		{% if settings.theme_wishlist_enable %}
 		{% include 'favorite_js' %}
 		{% endif %}
-		{%- if settings.sale_pop -%}{%- include 'popup_sale' -%}{%- endif -%}
+		{%- if settings.promo_salespop_enable -%}{%- include 'popup_sale' -%}{%- endif -%}
 		{% if settings.contact_us_enable %}{% include 'support' %}{%endif%}
 		<div id="popupCartModal" class="modal fade" role="dialog">
 		</div>

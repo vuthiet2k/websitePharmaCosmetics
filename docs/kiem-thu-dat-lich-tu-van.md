@@ -11,9 +11,9 @@
 | :-- | :-- | :-- | :-- |
 | P1 | Trang nội dung `dat-lich-tu-van` dùng giao diện **`page.dat_lich_tu_van`** | Sapo › Website › Trang nội dung | Mở `/dat-lich-tu-van` thấy form mới (mục 2) |
 | P2 | Email nhận thông báo liên hệ | Sapo › Cài đặt › Thông báo / Email cửa hàng | Hộp thư có người theo dõi hằng ngày |
-| P3 | Hotline đặt lịch | Cấu hình theme › Đặt lịch › Hotline (`dat_lich_hotline`) | Hiện là `0965594399`. ⚠ Khác số Zalo `0967194063` (`contact_zalo`): cần xác nhận đây là chủ ý |
-| P4 | Danh sách chi nhánh | Cấu hình theme › Đặt lịch (`list_room_booking`) | Mỗi chi nhánh ngăn bằng dấu `;`. Hiện có 1: «Cơ sở Hoàng Mai (Số 44 Ngõ 897 Giải Phóng, Hoàng Mai, Hà Nội)» |
-| P5 | Bản đồ | Cấu hình theme › Liên hệ & Hỗ trợ (`contactr_contact_maps`) | Link nhúng Google Maps, `https://www.google.com/maps/embed?...` |
+| P3 | Hotline đặt lịch | Cấu hình theme › Liên hệ, Cửa hàng & Đặt lịch › Hotline (`booking_hotline`) | Hiện là `0965594399`. ⚠ Khác số Zalo `0967194063` (`contact_zalo`): cần xác nhận đây là chủ ý |
+| P4 | Danh sách chi nhánh | Cấu hình theme › Liên hệ, Cửa hàng & Đặt lịch (`booking_room_list`) | Mỗi chi nhánh ngăn bằng dấu `;`. Hiện có 1: «Cơ sở Hoàng Mai (Số 44 Ngõ 897 Giải Phóng, Hoàng Mai, Hà Nội)» |
+| P5 | Bản đồ | Cấu hình theme › Liên hệ, Cửa hàng & Đặt lịch (`contact_maps_iframe`) | Link nhúng Google Maps, `https://www.google.com/maps/embed?...` |
 | P6 | Bộ nút tab | Cấu hình theme › Đặt lịch › nút 1, 2, 3 | Nút 1 «Gọi tư vấn ngay» bật · Nút 2 «Đặt lịch tư vấn» bật · **Nút 3 «Tiếp thị liên kết» TẮT** |
 | P7 | Chat AI | Cấu hình theme › Chat AI (`ai_chat_enable`) | Bật. Trang `/pages/chat-ai` tồn tại |
 | P8 | CRM | Cấu hình theme › CRM (`crm_intake_enabled`, `crm_intake_url`) | Bật, URL là web app của `crm-gas` (không phải `mops-gas`) |

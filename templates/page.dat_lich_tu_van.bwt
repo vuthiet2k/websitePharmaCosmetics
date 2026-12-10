@@ -1,7 +1,7 @@
 {% include 'customer_context_extractor' %}
 <script src="{{ 'crm-intake.js' | asset_url }}" defer></script>
 
-{%- assign booking_phone = settings.dat_lich_hotline | default: settings.store_phone -%}
+{%- assign booking_phone = settings.booking_hotline | default: settings.store_phone -%}
 <div class="bg-surface-page py-8 lg:py-12">
   <div class="container">
     <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
@@ -27,7 +27,7 @@
         {%- comment -%} 26/11/2026 (chủ dự án: «chuyển bản đồ để ngay phía dưới mục này»): bản đồ nằm ngay dưới khung «Đặt lịch tư vấn miễn phí» (trước đây ở cuối trang). {%- endcomment -%}
         {%- comment -%} 06/12/2026 (chủ dự án: «Mobile form cần đặt trên maps»): bản đồ dựng 1 lần vào dl_map — máy tính in ở cột
           trái (max-lg:hidden), điện thoại in sau form (lg:hidden). Iframe loading=lazy ⇒ bản bị ẩn không tải. {%- endcomment -%}
-        {%- assign maps_embed = settings.contactr_contact_maps -%}
+        {%- assign maps_embed = settings.contact_maps_iframe -%}
         {%- capture dl_map -%}
         <div class="mt-4 h-[260px] w-full overflow-hidden rounded-2xl bg-surface-soft lg:mt-6 lg:h-[320px]">
           {%- if maps_embed != blank -%}
@@ -56,13 +56,13 @@
 
           <div id="dl-booking-panel">
 
-            {%- if settings.title_dat_lich_form != blank or settings.content_dat_lich_form != blank -%}
+            {%- if settings.booking_form_title != blank or settings.booking_form_content != blank -%}
             <div class="mb-5">
-              {%- if settings.title_dat_lich_form != blank -%}
-              <h2 class="m-0 mb-1.5 font-heading text-lg font-bold text-ink">{{ settings.title_dat_lich_form }}</h2>
+              {%- if settings.booking_form_title != blank -%}
+              <h2 class="m-0 mb-1.5 font-heading text-lg font-bold text-ink">{{ settings.booking_form_title }}</h2>
               {%- endif -%}
-              {%- if settings.content_dat_lich_form != blank -%}
-              <div class="text-sm text-ink-secondary">{{ settings.content_dat_lich_form }}</div>
+              {%- if settings.booking_form_content != blank -%}
+              <div class="text-sm text-ink-secondary">{{ settings.booking_form_content }}</div>
               {%- endif -%}
             </div>
             {%- endif -%}
@@ -114,10 +114,10 @@
                 </div>
                 <div>
                   <label for="dl-branch" class="mb-1 block text-sm font-semibold text-ink">Chi nhánh <span class="text-sale">*</span></label>
-                  {%- assign branches = settings.list_room_booking | split: ';' -%}
-                  <select id="dl-branch" name="contact[Chi_nhanh]" required {% if settings.list_room_booking == blank %}disabled{% endif %}
+                  {%- assign branches = settings.booking_room_list | split: ';' -%}
+                  <select id="dl-branch" name="contact[Chi_nhanh]" required {% if settings.booking_room_list == blank %}disabled{% endif %}
                     class="min-h-[44px] w-full rounded-xl border border-line-control bg-white px-3 py-2.5 text-base text-ink focus:border-primary focus:ring-primary">
-                    {%- if settings.list_room_booking == blank -%}
+                    {%- if settings.booking_room_list == blank -%}
                     <option value="" disabled selected>— Vui lòng cấu hình danh sách chi nhánh —</option>
                     {%- else -%}
                     {%- comment -%} Test D5: mục chọn sẵn không bỏ trống được ⇒ dòng nhắc disabled, bắt buộc tự chọn. {%- endcomment -%}

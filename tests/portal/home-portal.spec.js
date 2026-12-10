@@ -112,7 +112,7 @@ test('topbar keeps accessible contrast, vector icons and a readable vertical tic
   const originalSlides = topbar.locator('.swiper-slide:not(.swiper-slide-duplicate)');
   await expect(originalSlides).toHaveCount(2);
   await expect(originalSlides.nth(0)).toContainText('Giao Hàng Toàn Quốc');
-  await expect(originalSlides.nth(1)).toContainText('Trị Liệu Da Cá Nhân Hóa Chuẩn Y Khoa');
+  await expect(originalSlides.nth(1)).toContainText('Chăm Sóc Da Cá Nhân Hóa Theo Khoa Học');
   await expect(topbar).not.toContainText('⌄');
   await expect(topbar.locator('.pc-topbar__chevron')).toHaveCount(2);
   await expect(topbar.locator('.pc-topbar__phone .pc-topbar__icon')).toHaveCount(1);
@@ -317,7 +317,7 @@ test('missing and failed images use the local fallback, including dynamic app co
     document.querySelector('.ab-most-view-product-module').append(img);
   });
   const img = page.locator('#failed-product-image');
-  // 2026-10-03: ảnh dự phòng lấy từ snippet placeholder_img_url (settings.placeholder_image hoặc
+  // 2026-10-03: ảnh dự phòng lấy từ snippet placeholder_img_url (settings.theme_placeholder_image hoặc
   // khung SVG inline) thay cho assets/no-image.jpg — build:sapo cấm ảnh bitmap nội dung trong assets/.
   await expect(img).toHaveAttribute('src', /^data:image\/svg\+xml,/);
   await expect.poll(() => img.evaluate(e => e.complete && e.naturalWidth > 0)).toBeTruthy();

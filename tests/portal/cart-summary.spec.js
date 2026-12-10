@@ -10,7 +10,7 @@ test('khung đơn hàng: voucher điền vào ô, tổng + phí vận chuyển +
   const sum = page.locator('.col-cart-right .ajaxcart__footer');
   await expect(sum.locator('.checkout-header')).toHaveText('Thông tin đơn hàng');
   await expect(page.locator('[data-cart-count]')).toHaveText('2 sản phẩm');
-  await expect(sum.locator('[data-cart-shipping-value]')).toContainText('Miễn phí'); // ≥ free_shipping_price 500.000
+  await expect(sum.locator('[data-cart-shipping-value]')).toContainText('Miễn phí'); // ≥ cart_freeship_threshold 500.000
   await expect(sum.locator('[data-cart-total]')).toContainText('760');
   await expect(sum.locator('.cart-trust-item')).toHaveCount(4);
   await expect(page.locator('.col-cart-left > .cart-continue-link')).toHaveAttribute('href', '/collections/all');

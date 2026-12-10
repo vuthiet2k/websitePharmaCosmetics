@@ -291,11 +291,11 @@ const mockCustomer = buildMockCustomer();
 // Chữ ghi rõ "mẫu", không phải nội dung thật; không sửa settings dùng chung.
 const TIERS_DEMO_SETTINGS = {
   'page.loyalty': {
-    loyalty_tier_1_enable: true, loyalty_tier_1_name: 'Hạng mẫu 1', loyalty_tier_1_threshold: '0', loyalty_tier_1_color: '#9CA3AF',
+    loyalty_tier_1_enable: true, loyalty_tier_1_name: 'Hạng mẫu 1', loyalty_tier_1_threshold: '0', color_loyalty_tier_1: '#9CA3AF',
     loyalty_tier_1_perks: 'Quyền lợi mẫu A; Quyền lợi mẫu B',
-    loyalty_tier_2_enable: true, loyalty_tier_2_name: 'Hạng mẫu 2', loyalty_tier_2_threshold: '500', loyalty_tier_2_color: '#D4A017',
+    loyalty_tier_2_enable: true, loyalty_tier_2_name: 'Hạng mẫu 2', loyalty_tier_2_threshold: '500', color_loyalty_tier_2: '#D4A017',
     loyalty_tier_2_perks: 'Quyền lợi mẫu A; Quyền lợi mẫu B dài hơn để kiểm chữ xuống dòng trong thẻ hạng thành viên; Quyền lợi mẫu C',
-    loyalty_tier_3_enable: true, loyalty_tier_3_name: 'Hạng mẫu 3', loyalty_tier_3_threshold: '2000', loyalty_tier_3_color: '#075B40',
+    loyalty_tier_3_enable: true, loyalty_tier_3_name: 'Hạng mẫu 3', loyalty_tier_3_threshold: '2000', color_loyalty_tier_3: '#075B40',
     loyalty_tier_3_perks: 'Quyền lợi mẫu A; Quyền lợi mẫu B; Quyền lợi mẫu C; Quyền lợi mẫu D',
   },
 };

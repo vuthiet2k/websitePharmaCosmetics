@@ -152,27 +152,27 @@
 									<div class="summary-total">
 										{%- include 'cart_initial_ssr', target: 'footer' -%}
 									</div>
-									{%- comment -%} Phí vận chuyển: phí thật do checkout Sapo tính; ở giỏ chỉ báo "Miễn phí" khi đạt mức settings.free_shipping_price
+									{%- comment -%} Phí vận chuyển: phí thật do checkout Sapo tính; ở giỏ chỉ báo "Miễn phí" khi đạt mức settings.cart_freeship_threshold
 									(thay thanh tiến độ freeship cũ), chưa đạt thì báo số tiền còn thiếu; tắt freeship ⇒ "tính ở bước thanh toán". {%- endcomment -%}
-									{%- assign _ship_min = settings.free_shipping_price | default: 0 | plus: 0 -%}
-									<div class="cart-shipping-row" data-cart-shipping data-enabled="{% if settings.free_shipping_enable and _ship_min > 0 %}1{% else %}0{% endif %}" data-min="{{ _ship_min }}" data-free="{{ settings.cart_shipping_free | default: 'Miễn phí' | escape }}" data-more="{{ settings.cart_shipping_more | default: 'Mua thêm {so_tien} để được miễn phí' | escape }}" data-pending="{{ settings.cart_shipping_pending | default: 'Tính ở bước thanh toán' | escape }}">
+									{%- assign _ship_min = settings.cart_freeship_threshold | default: 0 | plus: 0 -%}
+									<div class="cart-shipping-row" data-cart-shipping data-enabled="{% if settings.cart_freeship_enable and _ship_min > 0 %}1{% else %}0{% endif %}" data-min="{{ _ship_min }}" data-free="{{ settings.cart_shipping_free | default: 'Miễn phí' | escape }}" data-more="{{ settings.cart_shipping_more | default: 'Mua thêm {so_tien} để được miễn phí' | escape }}" data-pending="{{ settings.cart_shipping_pending | default: 'Tính ở bước thanh toán' | escape }}">
 										<span class="cart-shipping-row__label">{{ settings.cart_shipping_label | default: 'Phí vận chuyển' | escape }}</span>
 										{%- comment -%} L03b5 (31/10/2026): icon xe cho nhánh «Miễn phí» dựng bằng JS (sự kiện ajaxCart) lấy SVG ui_icon từ template này — không dùng Font Awesome. {%- endcomment -%}
 										<template data-cart-ship-icon><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'truck', size: 'em' %}</i></template>
 										<span class="cart-shipping-row__value" data-cart-shipping-value>
-											{%- if settings.free_shipping_enable and _ship_min > 0 -%}
+											{%- if settings.cart_freeship_enable and _ship_min > 0 -%}
 												{%- if cart.total_price >= _ship_min -%}<i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'truck', size: 'em' %}</i> {{ settings.cart_shipping_free | default: 'Miễn phí' }}
 												{%- else -%}{%- assign _ship_left = _ship_min | minus: cart.total_price | money -%}{{ settings.cart_shipping_more | default: 'Mua thêm {so_tien} để được miễn phí' | replace: '{so_tien}', _ship_left }}{%- endif -%}
 											{%- else -%}{{ settings.cart_shipping_pending | default: 'Tính ở bước thanh toán' }}{%- endif -%}
 										</span>
 									</div>
-									{%if settings.delivery_show or settings.use_cart_vat%}
+									{%if settings.cart_delivery_enable or settings.cart_vat_enable%}
 									<div class="summary-vat">
 
 										<form method="post" action="/cart" novalidate="" class="formVAT">
-											{%if settings.delivery_show %}
+											{%if settings.cart_delivery_enable %}
 											<h4>
-												{{settings.delivery_heading}}
+												{{settings.cart_delivery_heading}}
 											</h4>
 											<div class="timedeli-modal">
 												<fieldset class="input_group date_pick">
@@ -180,8 +180,8 @@
 												</fieldset>
 												<fieldset class="input_group date_time">
 													<select name="time" class="timeer timedeli-cta" >
-														<option value="" selected>{{settings.delivery_time_default | default: 'Chọn khung giờ'}}</option>
-														{%assign options = settings.delivery_time | split: ';'%}
+														<option value="" selected>{{settings.cart_delivery_time_default | default: 'Chọn khung giờ'}}</option>
+														{%assign options = settings.cart_delivery_time_slots | split: ';'%}
 														{%for opt in options%}
 														{%- assign _opt = opt | strip -%}{%- if _opt != blank -%}<option value="{{_opt}}">{{_opt}}</option>{%- endif -%}
 														{%endfor%}
@@ -189,7 +189,7 @@
 												</fieldset>
 											</div>
 											{% endif %}
-											{% if settings.use_cart_vat %}
+											{% if settings.cart_vat_enable %}
 											<div class="r-bill">
 												<div class="checkbox">
 													<input type="hidden" name="attributes[invoice]" id="re-checkbox-bill"
@@ -234,7 +234,7 @@
 										</form>
 									</div>
 									{%endif%}
-									{%- if settings.use_cart_coupons -%}
+									{%- if settings.cart_coupons_enable -%}
 									<div class="summary-coupon">
 										<label class="coupon-label" for="coupon-code-input"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'ticket', size: 'em' %}</i> {{ settings.cart_coupon_label | default: 'Mã giảm giá' | escape }}</label>
 										<div class="coupon-input-wrap">
@@ -367,7 +367,7 @@
 	/* 2026-10-15: bỏ JS "chọn sản phẩm để tính tổng" — ô chọn đã bị ẩn (page_cart.scss: checkout Sapo luôn
 	   lấy TOÀN BỘ giỏ) nhưng JS vẫn đổi số Tạm tính, còn bản mobile lại hiện ô chọn không có tác dụng. */
 	function proceedCheckout(e) {
-		{%- if settings.delivery_show or settings.use_cart_vat -%}
+		{%- if settings.cart_delivery_enable or settings.cart_vat_enable -%}
 		if (typeof goToCheckout === 'function') { goToCheckout(e || { preventDefault: function(){} }); return; }
 		{%- endif -%}
 		window.location.href = window.cartCheckoutUrl || '/checkout';
@@ -436,7 +436,7 @@
 
 })(jQuery);
 </script>
-{% if settings.use_cart_vat or settings.delivery_show%}
+{% if settings.cart_vat_enable or settings.cart_delivery_enable%}
 <script src='{{"sweetalert-min.js" | asset_url}}'></script>
 <link rel="preload" as="script" href="{{ 'bootstrap-datepicker.js' | asset_url}}" />
 {{ 'bootstrap-datepicker.js' | asset_url | script_tag }}
@@ -452,7 +452,7 @@
 			startDate: tomorrow
 		});
 
-		{%- if settings.delivery_show -%}
+		{%- if settings.cart_delivery_enable -%}
 		/* Validate delivery date ≥ tomorrow before proceeding to checkout */
 		var _baseCheckout = window.cartGoToCheckout;
 		window.cartGoToCheckout = function(e) {

@@ -38,7 +38,7 @@ Mọi cấu hình nói tới trong tài liệu nằm ở **Sapo Admin › Websit
   ô nhận handle danh mục (Danh mục hiển thị, Blog lấy bài viết khuyên đọc…) là trỏ vào danh mục không tồn tại.
 - Ô **Danh mục hiển thị** (`news_hub_blogs`) nên là: `bi-quyet, y-kien-chuyen-gia, tin-tuc-va-kien-thuc`. Kiểm 17/10: theme
   `hugo_2026` (1172249) vẫn đang dùng giá trị cũ bắt đầu bằng `tin-tuc` — lưu lại đúng theme này.
-- Ô **Chọn danh mục bài viết** (`relate_blog`, cột phải trang danh mục) đang là `tin-tuc` ⇒ đổi sang `bi-quyet`.
+- Ô **Chọn danh mục bài viết** (`blog_sidebar_featured_blog`, cột phải trang danh mục) đang là `tin-tuc` ⇒ đổi sang `bi-quyet`.
 - Danh mục 0 bài tự ẩn trên web; đăng bài vào là tự hiện, không cần sửa cấu hình.
 
 ## 2. Tạo danh mục Video (chỉ làm 1 lần)
