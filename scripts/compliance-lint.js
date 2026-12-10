@@ -10,14 +10,21 @@
  *     dung/tên riêng cần con người rà soát từng chỗ trước khi đổi sang "Chuyên gia" — đổi tự
  *     động có thể làm sai lệch bằng cấp chuyên khoa (CKI/CKII) đã ghi trong data/doctors.js.
  *
- * Đây là "Audit Gatekeeper" chạy CỤC BỘ (không phải CI/CD tự động, ADR-001/ADR-007) — evidence
- * E2 (log thực thi), người vận hành xem log rồi quyết định sửa/không sửa.
+ *   - 10/12/2026 (chủ dự án): thêm kiểm tra LỜI QUẢNG CÁO mỹ phẩm (scripts/lib/claims-check.js,
+ *     bộ từ ngữ scripts/lib/claims-lexicon.json) cho theme + configs; dữ liệu Sapo chỉ báo cáo.
  *
- * Usage: node scripts/compliance-lint.js [--fail-on-warn]
+ * Đây là "Audit Gatekeeper" chạy CỤC BỘ (không phải CI/CD tự động, ADR-001/ADR-007) — evidence
+ * E2 (log thực thi), người vận hành xem log rồi quyết định sửa/không sửa. Chạy trong build:sapo.
+ *
+ * Usage: node scripts/compliance-lint.js [--fail-on-warn] [--strict] [--update-baseline] [--sapo]
+ *   --strict           exit 1 khi lời quảng cáo rủi ro MỚI vượt scripts/compliance-baseline.json.
+ *   --update-baseline  ghi lại baseline theo số hiện tại (chỉ chạy khi đã chủ động chấp nhận).
+ *   --sapo             liệt kê từng chỗ trong dữ liệu Sapo (data/*.json) cần sửa tay trong Admin.
  */
 
 const fs = require('fs');
 const path = require('path');
+const claims = require('./lib/claims-check');
 
 const ROOT = path.join(__dirname, '..');
 const SCAN_DIRS = ['templates', 'snippets', 'layouts', 'data'];
@@ -92,11 +99,42 @@ function main() {
     console.log('  trong .project-agent/EXECUTION_PLAN.yaml để biết vì sao).');
   }
 
-  if (violations.length > 0 || (failOnWarn && warnings.length > 0)) {
+  const claimFailed = reportClaims(files.filter((f) => !isDataFile(f)));
+  if (violations.length > 0 || claimFailed || (failOnWarn && warnings.length > 0)) {
     process.exitCode = 1;
   } else {
     process.exitCode = 0;
   }
+}
+
+function isDataFile(file) {
+  return path.relative(ROOT, file).split(path.sep)[0] === 'data';
+}
+
+// Lời quảng cáo: theme + configs bị chặn; data/ (bản chụp Sapo Admin) chỉ báo cáo. Trả về true nếu phải fail.
+function reportClaims(themeFiles) {
+  const configFiles = [];
+  walk(path.join(ROOT, 'configs'), configFiles);
+  const update = process.argv.includes('--update-baseline');
+  const result = claims.checkTheme(themeFiles.concat(configFiles.filter((f) => f.endsWith('.json'))), ROOT, update);
+  const label = Object.fromEntries(result.terms.map((t) => [t.id, `${t.reason} → gợi ý: ${t.suggest}`]));
+  console.log(`\nLời quảng cáo (theme + configs): từ bị cấm ${result.bans.length}`
+    + ` · từ rủi ro ${result.warnTotal} · vượt baseline ${result.over.length}`);
+  result.bans.forEach((b) => console.log(`  [CẤM] ${b.file}:${b.line} — ${label[b.id]}\n    "${b.text}"`));
+  result.over.forEach((o) => console.log(`  [MỚI] ${o.file}:${o.sample.line} — ${o.id} ${o.count}/${o.allowed}`
+    + ` — ${label[o.id]}\n    "${o.sample.text}"`));
+  if (update) console.log(`  Đã ghi baseline: ${path.relative(ROOT, claims.BASELINE_PATH)}`);
+
+  const sapo = claims.scanSapoData(path.join(ROOT, 'data'));
+  const sapoBans = sapo.filter((s) => s.level === 'ban');
+  const sapoHint = process.argv.includes('--sapo') ? '' : ' (thêm --sapo để xem từng chỗ)';
+  console.log(`Dữ liệu Sapo (sửa tay trong Admin): từ bị cấm ${sapoBans.length}`
+    + ` · từ rủi ro ${sapo.length - sapoBans.length}${sapoHint}`);
+  if (process.argv.includes('--sapo')) {
+    sapoBans.concat(sapo.filter((s) => s.level !== 'ban'))
+      .forEach((s) => console.log(`  [${s.level}] ${s.file} ${s.where} — ${s.id}\n    "${s.text}"`));
+  }
+  return result.bans.length > 0 || (process.argv.includes('--strict') && result.over.length > 0);
 }
 
 main();

@@ -190,6 +190,12 @@ dữ liệu Admin đã lưu trong `settings_data.json`.
 **Danh xưng (RULE-P0-02):** dùng **"Chuyên gia"**, không dùng "Bác sĩ"/"BS."/"DS.".
 `scripts/compliance-lint.js` cảnh báo nếu vi phạm.
 
+**Lời quảng cáo mỹ phẩm (10/12/2026, chủ dự án):** không dùng "chuẩn y khoa" (thay bằng "theo khoa học" /
+"cá nhân hóa"). Từ rủi ro (điều trị, đặc trị, chữa, dứt điểm/vĩnh viễn, tốt nhất/số 1…) ở
+`scripts/lib/claims-lexicon.json` — chờ pháp chế xác nhận. `npm run lint:compliance` (chạy trong `build:sapo`)
+chặn từ cấm và mọi chỗ rủi ro MỚI so với `scripts/compliance-baseline.json`; chủ động chấp nhận thì chạy
+`node scripts/compliance-lint.js --update-baseline`. Nội dung trong Sapo Admin: `npm run audit:claims-sapo`.
+
 **Section trang chủ** (`home_section_1..18` trong `settings_data.json` khối `current`, lọc qua whitelist 14 snippet trong
 `snippets/home_portal.bwt`; trùng/không có trong whitelist ⇒ bỏ qua). **Thứ tự đang chạy (đối soát 04/11/2026, 10 section):**
 
