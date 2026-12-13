@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haness.dev/ohp/1/lock.schema.json",
+  "title": "OHP — .agent/harness.lock.json (sở hữu file + phiên bản spec đã render)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "specVersion", "adapter", "files", "migrationsApplied", "renderedAt"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "specVersion": { "$ref": "common.schema.json#/$defs/semver" },
+    "adapter": { "$ref": "common.schema.json#/$defs/slug" },
+    "packs": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/slug" }, "uniqueItems": true },
+    "migrationsApplied": { "type": "array", "items": { "$ref": "common.schema.json#/$defs/semver" }, "uniqueItems": true },
+    "renderedAt": { "$ref": "common.schema.json#/$defs/isoDate" },
+    "files": {
+      "type": "object",
+      "propertyNames": { "$ref": "common.schema.json#/$defs/relPath" },
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "type": "object", "additionalProperties": false, "required": ["mode"],
+            "properties": { "mode": { "const": "seed" } }
+          },
+          {
+            "type": "object", "additionalProperties": false, "required": ["mode", "hash"],
+            "properties": { "mode": { "enum": ["managed", "generated"] }, "hash": { "$ref": "#/$defs/hash" } }
+          },
+          {
+            "type": "object", "additionalProperties": false, "required": ["mode", "sections"],
+            "properties": {
+              "mode": { "const": "sections" },
+              "sections": { "type": "object", "minProperties": 1, "additionalProperties": { "$ref": "#/$defs/hash" } }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": { "hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" } }
+}

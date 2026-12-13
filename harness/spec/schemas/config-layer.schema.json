@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haness.dev/ohp/1/config-layer.schema.json",
+  "title": "OHP — một lớp config (adapter, pack, harness.overrides.json)",
+  "$comment": "Lớp chỉ chứa phần khác lớp dưới. Khoá có thể mang tiền tố + (nối mảng) và giá trị {\"$unset\": true} (xoá khoá). Hình dạng chi tiết của từng khoá được kiểm trên config CUỐI bằng harness-config.schema.json sau khi merge (brain-check dựng mọi tổ hợp).",
+  "type": "object",
+  "propertyNames": {
+    "pattern": "^(\\$(comment|schema|adapter|pack)|\\+?(adapter|runtime|sourceRoots|fileTypes|limits|rules|exemptions|protectedPaths|riskPatterns|riskPaths|checkPorts|minFreeDiskMb|cacheDirs|commands|quality|gates|budget|vault|portability|acceptance|rubricExtra|errorPatterns|profiles|orchestrator|architecture|providers|graph|router|learn|forge|security|sandbox|evidence|governance|audit|healing))$"
+  },
+  "additionalProperties": {
+    "$ref": "#/$defs/layerValue"
+  },
+  "properties": {
+    "$comment": {
+      "type": "string"
+    },
+    "$schema": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "unset": {
+      "type": "object",
+      "required": ["$unset"],
+      "properties": {
+        "$unset": {
+          "const": true
+        }
+      },
+      "additionalProperties": false
+    },
+    "layerValue": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/unset"
+        },
+        {
+          "type": ["string", "number", "boolean", "null", "array"]
+        },
+        {
+          "type": "object",
+          "not": {
+            "required": ["$unset"]
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/layerValue"
+          }
+        }
+      ]
+    }
+  }
+}

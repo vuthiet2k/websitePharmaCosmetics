@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haness.dev/ohp/1/claude-settings.schema.json",
+  "title": "OHP — phần hooks của .claude/settings.json mà harness sinh (chỉ lệnh tương đối $CLAUDE_PROJECT_DIR)",
+  "type": "object",
+  "required": ["hooks"],
+  "properties": {
+    "hooks": {
+      "type": "object",
+      "propertyNames": { "enum": ["PreToolUse", "PostToolUse", "Stop", "SubagentStop", "SessionStart", "UserPromptSubmit"] },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "type": "object", "additionalProperties": false, "required": ["hooks"],
+          "properties": {
+            "matcher": { "type": "string" },
+            "hooks": {
+              "type": "array", "minItems": 1,
+              "items": {
+                "type": "object", "additionalProperties": false, "required": ["type", "command"],
+                "properties": {
+                  "type": { "const": "command" },
+                  "timeout": { "type": "integer", "minimum": 1 },
+                  "command": { "type": "string", "pattern": "\\$CLAUDE_PROJECT_DIR/\\.claude/hooks/[a-z-]+\\.mjs" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

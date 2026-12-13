@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haness.dev/ohp/1/governance.schema.json",
+  "title": "OHP — governance policy and reviewer signatures",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "minApprovals": { "type": "integer", "minimum": 1, "maximum": 16 },
+    "codeowners": { "anyOf": [{ "type": "null" }, { "$ref": "common.schema.json#/$defs/relPath" }] },
+    "requireSignatures": { "type": "boolean" },
+    "requireImmutableAudit": { "type": "boolean" },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["paths", "minApprovals"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "paths": { "type": "array", "minItems": 1, "items": { "$ref": "common.schema.json#/$defs/relPath" } },
+          "minApprovals": { "type": "integer", "minimum": 1, "maximum": 16 },
+          "requiredTeams": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true }
+        }
+      }
+    },
+    "reviewers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object", "additionalProperties": false, "required": ["teams"],
+        "properties": {
+          "teams": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true },
+          "keyId": { "type": "string", "pattern": "^[A-Za-z0-9_-]{1,128}$" }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "approval": {
+      "type": "object", "additionalProperties": false,
+      "required": ["taskId", "approver", "at", "decision", "diffHash"],
+      "properties": {
+        "taskId": { "$ref": "common.schema.json#/$defs/taskId" },
+        "approver": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "role": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "at": { "$ref": "common.schema.json#/$defs/isoDate" },
+        "decision": { "enum": ["approve", "reject"] },
+        "note": { "type": ["string", "null"], "maxLength": 8192 },
+        "diffHash": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+        "signature": { "$ref": "dsse-envelope.schema.json" },
+        "invalidatedAt": { "$ref": "common.schema.json#/$defs/isoDate" }
+      }
+    }
+  }
+}

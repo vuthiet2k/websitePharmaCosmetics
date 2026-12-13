@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haness.dev/ohp/1/battle-scenarios.schema.json",
+  "title": "Battle calibration scenarios",
+  "type": "array",
+  "minItems": 1,
+  "items": {
+    "type": "object",
+    "required": ["id", "adapter", "path", "clean", "fault", "rule"],
+    "additionalProperties": false,
+    "properties": {
+      "id": { "type": "string", "minLength": 1 },
+      "adapter": { "type": "string", "minLength": 1 },
+      "path": { "type": "string", "pattern": "^[^\\\\:]+$" },
+      "clean": { "type": "string", "minLength": 1 },
+      "fault": { "type": "string", "minLength": 1 },
+      "repairs": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+      "overrides": { "$ref": "config-layer.schema.json" },
+      "files": {
+        "type": "object", "propertyNames": { "$ref": "common.schema.json#/$defs/relPath" },
+        "additionalProperties": { "type": "string" }
+      },
+      "rule": { "anyOf": [
+        { "type": "string", "pattern": "^G[0-9]{2}$" },
+        { "enum": ["architecture", "duplicate"] }
+      ] }
+    }
+  }
+}

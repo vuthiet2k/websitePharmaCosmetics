@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haness.dev/ohp/1/feature-list.schema.json",
+  "title": "OHP — .agent/feature_list.json (task + DAG phụ thuộc)",
+  "$comment": "Tính chất DAG (depends_on trỏ id có thật, không chu trình, id duy nhất) kiểm bằng validateDag() của core — JSON Schema chỉ mô tả hình dạng.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "tasks"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/task"
+      }
+    }
+  },
+  "$defs": {
+    "task": {
+      "type": "object",
+      "required": [
+        "id",
+        "title",
+        "status"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/taskId"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "spec": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "type": {
+          "type": "string"
+        },
+        "acceptance": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "uses": {
+          "$ref": "common.schema.json#/$defs/relPaths"
+        },
+        "new_code_justification": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "files_allowed": {
+          "$ref": "common.schema.json#/$defs/relPaths"
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/taskId"
+          },
+          "uniqueItems": true
+        },
+        "risk": {
+          "enum": [
+            "normal",
+            "high"
+          ]
+        },
+        "profile": {
+          "anyOf": [
+            {
+              "$ref": "common.schema.json#/$defs/profileName"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_files": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "acceptance_check": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "status": {
+          "$ref": "common.schema.json#/$defs/taskStatus"
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "history": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/transition"
+          }
+        },
+        "checks": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "approval": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/approval"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rework": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{7,64}$"
+        },
+        "evidence": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "approvals": {
+          "type": "array",
+          "items": {
+            "$ref": "governance.schema.json#/$defs/approval"
+          }
+        }
+      }
+    },
+    "transition": {
+      "type": "object",
+      "required": [
+        "from",
+        "to",
+        "at",
+        "actor"
+      ],
+      "properties": {
+        "from": {
+          "$ref": "common.schema.json#/$defs/taskStatus"
+        },
+        "to": {
+          "$ref": "common.schema.json#/$defs/taskStatus"
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/isoDate"
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "object"
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "required": [
+        "approver",
+        "at",
+        "decision"
+      ],
+      "properties": {
+        "approver": {
+          "type": "string",
+          "minLength": 1
+        },
+        "at": {
+          "$ref": "common.schema.json#/$defs/isoDate"
+        },
+        "decision": {
+          "enum": [
+            "approve",
+            "reject"
+          ]
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

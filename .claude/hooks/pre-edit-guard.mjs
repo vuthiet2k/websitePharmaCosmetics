@@ -1,23 +1,19 @@
-// pre-edit-guard.mjs — PreToolUse(Write/Edit/MultiEdit/NotebookEdit): áp G01–G12. Lỗi nội bộ thì fail-closed.
+#!/usr/bin/env node
+// Hook pre-edit-guard — shim managed do HANESS sinh (docs/05 §1).
+// Logic nằm ở harness/core/hooks (một nguồn, không trôi dạt).
+// Fail-closed: không nạp được core → exit 2 kèm [HARNESS-INTERNAL] (docs/05 §1).
 import fs from 'node:fs';
-import { loadConfig } from '../../harness/config.mjs';
-import { decideEdit, formatBlock } from '../../harness/guard-edit.mjs';
-import { findProjectRoot } from '../../harness/paths.mjs';
+import path from 'node:path';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = process.env.CLAUDE_PROJECT_DIR || path.resolve(here, '..', '..');
+const candidates = ['harness/core/hooks/runner.mjs', 'core/hooks/runner.mjs'].map((p) => path.join(root, p));
+const runner = candidates.find((c) => fs.existsSync(c));
 try {
-  const input = JSON.parse(fs.readFileSync(0, 'utf8') || '{}');
-  const root = findProjectRoot(process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd());
-  if (!root) process.exit(0);
-  const res = decideEdit({
-    root,
-    config: loadConfig(root),
-    toolName: input.tool_name,
-    input: input.tool_input ?? {},
-    role: process.env.HARNESS_ROLE ?? 'builder'
-  });
-  if (res.allow) process.exit(0);
-  process.stderr.write(formatBlock(res.violations) + '\n');
-  process.exit(2);
+  if (!runner) throw new Error('không tìm thấy harness/core/hooks/runner.mjs');
+  const mod = await import(pathToFileURL(runner).href);
+  await mod.runHook('pre-edit-guard');
 } catch (err) {
   process.stderr.write(`[HARNESS-INTERNAL] pre-edit-guard: ${err.message}\n`);
   process.exit(2);

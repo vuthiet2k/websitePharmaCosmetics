@@ -1,9 +1,9 @@
 # AGENTS.md — Chỉ dẫn cho AI agent làm việc trong repo này
 
-<!-- harness:begin id=agents-pointer spec=1.0.0 -->
-Dự án này dùng Local Agent Harness (spec 1.0.0).
+<!-- harness:begin id=agents-pointer spec=8.0.1 -->
+Dự án này dùng Local Agent Harness (spec 8.0.1).
 Luật bắt buộc nằm trong `CLAUDE.md` — đọc toàn bộ file đó trước khi làm bất cứ việc gì.
-Các công cụ không có hook (Codex, Gemini CLI, Cursor) vẫn bị kiểm bởi `node harness/verify.mjs --mode full`
+Các công cụ không có hook (Codex, Gemini CLI, Cursor) vẫn bị kiểm bởi `node harness/bin/haness.mjs verify --mode full` (hoặc MCP server `node harness/bin/haness.mjs mcp`)
 sau mỗi phiên; vi phạm sẽ bị loại bỏ toàn bộ thay đổi.
 <!-- harness:end id=agents-pointer -->
 

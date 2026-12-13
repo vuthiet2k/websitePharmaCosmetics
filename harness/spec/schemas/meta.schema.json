@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haness.dev/ohp/1/meta.schema.json",
+  "title": "OHP — meta-schema: schema OHP chỉ được dùng tập keyword mà core/schema/validate.mjs hỗ trợ",
+  "$ref": "#/$defs/schema",
+  "$defs": {
+    "schema": {
+      "anyOf": [
+        { "type": "boolean" },
+        {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "$schema", "$id", "$ref", "$defs", "$comment", "title", "description", "type", "enum", "const",
+              "properties", "required", "additionalProperties", "patternProperties", "propertyNames", "minProperties",
+              "items", "prefixItems", "minItems", "maxItems", "uniqueItems", "contains", "minimum", "maximum",
+              "exclusiveMinimum", "minLength", "maxLength", "pattern", "format", "allOf", "anyOf", "oneOf", "not",
+              "if", "then", "else"
+            ]
+          },
+          "properties": {
+            "$defs": { "type": "object", "additionalProperties": { "$ref": "#/$defs/schema" } },
+            "properties": { "type": "object", "additionalProperties": { "$ref": "#/$defs/schema" } },
+            "patternProperties": { "type": "object", "additionalProperties": { "$ref": "#/$defs/schema" } },
+            "additionalProperties": { "$ref": "#/$defs/schema" },
+            "propertyNames": { "$ref": "#/$defs/schema" },
+            "items": { "$ref": "#/$defs/schema" },
+            "prefixItems": { "type": "array", "items": { "$ref": "#/$defs/schema" } },
+            "contains": { "$ref": "#/$defs/schema" },
+            "allOf": { "type": "array", "items": { "$ref": "#/$defs/schema" } },
+            "anyOf": { "type": "array", "items": { "$ref": "#/$defs/schema" } },
+            "oneOf": { "type": "array", "items": { "$ref": "#/$defs/schema" } },
+            "not": { "$ref": "#/$defs/schema" },
+            "if": { "$ref": "#/$defs/schema" },
+            "then": { "$ref": "#/$defs/schema" },
+            "else": { "$ref": "#/$defs/schema" },
+            "type": {
+              "anyOf": [
+                { "$ref": "#/$defs/typeName" },
+                { "type": "array", "items": { "$ref": "#/$defs/typeName" }, "minItems": 1 }
+              ]
+            },
+            "required": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+            "enum": { "type": "array", "minItems": 1 },
+            "format": { "enum": ["date-time", "semver"] },
+            "pattern": { "type": "string" },
+            "$ref": { "type": "string", "pattern": "^([a-z-]+\\.schema\\.json)?(#(/[^/]+)*)?$" }
+          }
+        }
+      ]
+    },
+    "typeName": { "enum": ["null", "boolean", "number", "integer", "string", "array", "object"] }
+  }
+}

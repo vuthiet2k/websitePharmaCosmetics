@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haness.dev/ohp/1/audit-pack.schema.json",
+  "title": "OHP — Compliance Audit Pack Manifest (ADR-0023)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "pack", "generatedAt", "signed", "summary", "artifacts", "digest"],
+  "properties": {
+    "schema": { "const": 1 },
+    "pack": { "enum": ["soc2-audit", "pci-dss", "fintech-strict"] },
+    "from": { "type": ["string", "null"] },
+    "to": { "type": ["string", "null"] },
+    "generatedAt": { "$ref": "common.schema.json#/$defs/isoDate" },
+    "signed": { "type": "boolean" },
+    "digest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "summary": {
+      "type": "object",
+      "required": ["commits", "attestedCommits", "unattestedCommits", "zeroBypassOk", "evidenceCount"],
+      "properties": {
+        "commits": { "type": "integer", "minimum": 0 },
+        "attestedCommits": { "type": "integer", "minimum": 0 },
+        "unattestedCommits": { "type": "integer", "minimum": 0 },
+        "zeroBypassOk": { "type": "boolean" },
+        "evidenceCount": { "type": "integer", "minimum": 0 },
+        "approvalCount": { "type": "integer", "minimum": 0 },
+        "keyCount": { "type": "integer", "minimum": 0 },
+        "revokedKeys": { "type": "integer", "minimum": 0 },
+        "egressEvents": { "type": "integer", "minimum": 0 },
+        "governanceEvents": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "sha256", "bytes"],
+        "properties": {
+          "path": { "type": "string", "minLength": 1 },
+          "sha256": { "$ref": "common.schema.json#/$defs/sha256Hex" },
+          "bytes": { "type": "integer", "minimum": 0 }
+        }
+      }
+    }
+  }
+}

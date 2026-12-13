@@ -1,0 +1,212 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haness.dev/ohp/1/evidence-bundle.schema.json",
+  "title": "OHP — Proof-Carrying Evidence Bundle (vault evidence/<task>-<run>.json)",
+  "$comment": "signature.digest = SHA-256 hex của JSON chuẩn tắc (khoá sắp xếp, bỏ undefined) của mọi trường trừ signature. Kiểm bằng verifyBundle().",
+  "if": {
+    "required": ["payloadType"]
+  },
+  "then": {
+    "$ref": "dsse-envelope.schema.json"
+  },
+  "else": {
+    "$ref": "#/$defs/legacy"
+  },
+  "$defs": {
+    "legacy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema",
+        "taskId",
+        "runId",
+        "specVersion",
+        "profile",
+        "provider",
+        "baseCommit",
+        "diffHash",
+        "files",
+        "gateResults",
+        "acceptanceResults",
+        "mutation",
+        "architecture",
+        "evaluatorVerdict",
+        "approvalRecord",
+        "arena",
+        "attempts",
+        "createdAt",
+        "signature"
+      ],
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "taskId": {
+          "$ref": "common.schema.json#/$defs/taskId"
+        },
+        "runId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "specVersion": {
+          "$ref": "common.schema.json#/$defs/semver"
+        },
+        "profile": {
+          "$ref": "common.schema.json#/$defs/profileName"
+        },
+        "provider": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": ["name"],
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": ["string", "null"]
+                }
+              }
+            }
+          ]
+        },
+        "baseCommit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,64}$"
+        },
+        "diffHash": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "files": {
+          "$ref": "common.schema.json#/$defs/relPaths"
+        },
+        "gateResults": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "status"],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "status": {
+                "$ref": "common.schema.json#/$defs/gateStatus"
+              }
+            }
+          }
+        },
+        "acceptanceResults": {
+          "type": ["object", "null"]
+        },
+        "mutation": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": ["score"],
+              "properties": {
+                "score": {
+                  "type": ["number", "null"],
+                  "minimum": 0,
+                  "maximum": 1
+                }
+              }
+            }
+          ]
+        },
+        "architecture": {
+          "type": ["object", "null"]
+        },
+        "evaluatorVerdict": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": ["verdict"],
+              "properties": {
+                "verdict": {
+                  "enum": ["PASS", "REJECT"]
+                }
+              }
+            }
+          ]
+        },
+        "approvalRecord": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "feature-list.schema.json#/$defs/approval"
+            }
+          ]
+        },
+        "arena": {
+          "type": ["object", "array", "null"]
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "createdAt": {
+          "$ref": "common.schema.json#/$defs/isoDate"
+        },
+        "signature": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["alg", "digest"],
+          "properties": {
+            "alg": {
+              "const": "sha256"
+            },
+            "digest": {
+              "$ref": "common.schema.json#/$defs/sha256Hex"
+            }
+          }
+        },
+        "approvals": {
+          "type": "array",
+          "items": {
+            "$ref": "governance.schema.json#/$defs/approval"
+          }
+        },
+        "sandbox": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["driver", "required"],
+          "properties": {
+            "driver": {
+              "enum": ["docker", "native"]
+            },
+            "required": {
+              "const": true
+            }
+          }
+        },
+        "risk": {
+          "enum": [
+            "low",
+            "normal",
+            "high"
+          ]
+        },
+        "costEstimateUsd": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "healing": {
+          "$ref": "healing-incident.schema.json#/$defs/reproduction"
+        }
+      }
+    }
+  }
+}

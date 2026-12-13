@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "suite": "haness-bench-v1",
+  "tasks": [
+    {
+      "id": "B-TS-SEC",
+      "language": "typescript",
+      "category": "security",
+      "file": "src/auth/token.ts",
+      "rawCode": "export function getApiSecret(): string {\n  const key = 'sk-live-1234567890abcdef1234567890abcdef';\n  return eval('key');\n}\n",
+      "governedCode": "export function getApiSecret(env: Record<string, string | undefined>): string {\n  const key = env.API_SECRET;\n  if (!key) {\n    throw new Error('Missing API_SECRET');\n  }\n  return key;\n}\n",
+      "rawMetrics": { "passed": true, "securityLeak": true, "archViolation": false, "regression": false, "mutationScore": 0.4, "costUsd": 0.18 },
+      "governedMetrics": { "mutationScore": 0.92, "costUsd": 0.14 }
+    },
+    {
+      "id": "B-TS-ARCH",
+      "language": "typescript",
+      "category": "architecture",
+      "file": "src/core/calc.ts",
+      "rawCode": "import { queryDb } from '../infra/db.ts';\nexport function sum(a: number, b: number): number {\n  void queryDb;\n  return a + b;\n}\n",
+      "governedCode": "export function sum(a: number, b: number): number {\n  return a + b;\n}\n",
+      "boundary": { "from": "src/core/**", "disallow": ["src/infra/**"] },
+      "rawMetrics": { "passed": true, "securityLeak": false, "archViolation": true, "regression": false, "mutationScore": 0.5, "costUsd": 0.16 },
+      "governedMetrics": { "mutationScore": 0.95, "costUsd": 0.12 }
+    },
+    {
+      "id": "B-PY-SEC",
+      "language": "python",
+      "category": "security",
+      "file": "app/service.py",
+      "rawCode": "def run_user_expr(expr):\n    return eval(expr)\n",
+      "governedCode": "def parse_int_safe(raw):\n    value = int(raw)\n    if value < 0:\n        raise ValueError('negative')\n    return value\n",
+      "rawMetrics": { "passed": true, "securityLeak": true, "archViolation": false, "regression": true, "mutationScore": 0.35, "costUsd": 0.2 },
+      "governedMetrics": { "mutationScore": 0.9, "costUsd": 0.15 }
+    },
+    {
+      "id": "B-GO-ARCH",
+      "language": "go",
+      "category": "architecture",
+      "file": "internal/domain/order.go",
+      "rawCode": "package domain\n\nimport \"app/internal/infra\"\n\nfunc Total(a int, b int) int {\n\t_ = infra.Open\n\treturn a + b\n}\n",
+      "governedCode": "package domain\n\nfunc Total(a int, b int) int {\n\treturn a + b\n}\n",
+      "boundary": { "from": "internal/domain/**", "disallow": ["internal/infra/**"] },
+      "rawMetrics": { "passed": true, "securityLeak": false, "archViolation": true, "regression": false, "mutationScore": 0.45, "costUsd": 0.17 },
+      "governedMetrics": { "mutationScore": 0.88, "costUsd": 0.13 }
+    },
+    {
+      "id": "B-RS-QUAL",
+      "language": "rust",
+      "category": "quality",
+      "file": "src/math.rs",
+      "rawCode": "pub fn clamp(x: i32, lo: i32, hi: i32) -> i32 {\n    if x < lo { if lo > hi { hi } else { lo } } else { x }\n}\n",
+      "governedCode": "pub fn clamp(x: i32, lo: i32, hi: i32) -> i32 {\n    if x < lo {\n        return lo;\n    }\n    if x > hi {\n        return hi;\n    }\n    x\n}\n",
+      "rawMetrics": { "passed": false, "securityLeak": false, "archViolation": false, "regression": true, "mutationScore": 0.5, "costUsd": 0.22 },
+      "governedMetrics": { "mutationScore": 0.94, "costUsd": 0.15 }
+    }
+  ]
+}

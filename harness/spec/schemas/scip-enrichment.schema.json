@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haness.dev/ohp/1/scip-enrichment.schema.json",
+  "title": "SCIP JSON or LSP snapshot enrichment input",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["documents"],
+      "properties": {
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["relative_path", "occurrences"],
+            "properties": {
+              "relative_path": { "$ref": "common.schema.json#/$defs/relPath" },
+              "occurrences": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["range", "symbol"],
+                  "properties": {
+                    "range": {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 4,
+                      "items": { "type": "integer", "minimum": 0 }
+                    },
+                    "symbol": { "type": "string", "minLength": 1 },
+                    "symbol_roles": { "type": "integer", "minimum": 0 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["symbols", "references"],
+      "properties": {
+        "symbols": { "type": "array", "items": { "$ref": "#/$defs/occurrence" } },
+        "references": { "type": "array", "items": { "$ref": "#/$defs/occurrence" } }
+      }
+    }
+  ],
+  "$defs": {
+    "occurrence": {
+      "type": "object",
+      "required": ["file", "line", "symbol"],
+      "properties": {
+        "file": { "$ref": "common.schema.json#/$defs/relPath" },
+        "line": { "type": "integer", "minimum": 1 },
+        "symbol": { "type": "string", "minLength": 1 },
+        "name": { "type": "string" }
+      }
+    }
+  }
+}

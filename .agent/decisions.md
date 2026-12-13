@@ -25,6 +25,11 @@ Bối cảnh: Cần kỷ luật tất định cho agent chạy dài; đội agen
 Quyết định: Hồ sơ L2 (.agent/) lập trước; kích hoạt đủ bằng prompt 01→03 sau khi máy có vault HDD.
 Hệ quả: Mọi tuỳ biến harness đi qua harness.overrides.json và được ghi lại tại đây.
 
+### D-008 | 2026-12-13 | Nâng harness 1.0.0 → 8.0.1
+Bối cảnh: Brain có phiên bản mới.
+Quyết định: Áp migrations 1.0.0 → 8.0.1 (xem CHANGELOG của brain).
+Hệ quả: Render lại file managed/sections/generated.
+
 ## Proposed
 ### D-006 | 2026-12-06 | Adapter harness cho theme Sapo
 Bối cảnh: Thuật toán detect cho ra node-backend (có package.json, không vue/react), nhưng dự án là theme Liquid .bwt.

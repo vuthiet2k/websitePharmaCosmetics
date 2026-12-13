@@ -1,0 +1,711 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haness.dev/ohp/1/harness-config.schema.json",
+  "title": "OHP — harness.config.json (config cuối sau merge các lớp)",
+  "type": "object",
+  "additionalProperties": false,
+  "patternProperties": {
+    "^\\$(comment|generated|schema)$": true
+  },
+  "required": [
+    "adapter",
+    "runtime",
+    "sourceRoots",
+    "fileTypes",
+    "limits",
+    "rules",
+    "exemptions",
+    "protectedPaths",
+    "riskPatterns",
+    "riskPaths",
+    "checkPorts",
+    "minFreeDiskMb",
+    "cacheDirs",
+    "commands",
+    "quality",
+    "gates",
+    "budget",
+    "vault",
+    "portability",
+    "acceptance",
+    "rubricExtra",
+    "errorPatterns",
+    "profiles",
+    "orchestrator",
+    "architecture",
+    "providers",
+    "graph",
+    "router",
+    "learn"
+  ],
+  "properties": {
+    "adapter": {
+      "$ref": "common.schema.json#/$defs/slug"
+    },
+    "enforcement": {
+      "enum": [
+        "shadow",
+        "warn",
+        "enforce"
+      ]
+    },
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nodeMin"],
+      "properties": {
+        "nodeMin": {
+          "$ref": "common.schema.json#/$defs/semver"
+        }
+      }
+    },
+    "sourceRoots": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "tests"],
+      "properties": {
+        "code": {
+          "$ref": "common.schema.json#/$defs/relPaths"
+        },
+        "tests": {
+          "$ref": "common.schema.json#/$defs/relPaths"
+        },
+        "serviceLayer": {
+          "$ref": "common.schema.json#/$defs/relPaths"
+        },
+        "staticData": {
+          "$ref": "common.schema.json#/$defs/relPaths"
+        },
+        "uiLibrary": {
+          "type": ["object", "null"]
+        }
+      }
+    },
+    "fileTypes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["scan", "sourceExt"],
+      "properties": {
+        "scan": {
+          "$ref": "#/$defs/extList"
+        },
+        "sourceExt": {
+          "$ref": "#/$defs/extList"
+        },
+        "denyCreate": {
+          "$ref": "#/$defs/extList"
+        },
+        "denyCreatePatterns": {
+          "$ref": "common.schema.json#/$defs/relPaths"
+        }
+      }
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lineLimits", "maxLineLength", "minFileLines"],
+      "properties": {
+        "lineLimits": {
+          "type": "object",
+          "required": ["default"],
+          "propertyNames": {
+            "pattern": "^(default|\\.[a-z0-9]+)$"
+          },
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "maxLineLength": {
+          "type": "integer",
+          "minimum": 40
+        },
+        "minFileLines": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minFileLinesExempt": {
+          "$ref": "common.schema.json#/$defs/relPaths"
+        }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "noNestedTernary": {
+          "type": "boolean"
+        },
+        "hardcodeLiteralThreshold": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "forbidAbsolutePaths": {
+          "type": "boolean"
+        },
+        "blockOutsideRoot": {
+          "type": "boolean"
+        },
+        "bannedPatterns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bannedPattern"
+          }
+        },
+        "astPatterns": {
+          "type": "array",
+          "maxItems": 128,
+          "items": {
+            "$ref": "counterfactual-proposal.schema.json#/$defs/astRule"
+          }
+        }
+      }
+    },
+    "exemptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "testFiles": {
+          "$ref": "common.schema.json#/$defs/relPaths"
+        },
+        "agentNotes": {
+          "$ref": "common.schema.json#/$defs/relPaths"
+        },
+        "absolutePathAllow": {
+          "$ref": "common.schema.json#/$defs/relPaths"
+        },
+        "pragma": {
+          "type": "string",
+          "pattern": "^[a-z][a-z-]*$"
+        }
+      }
+    },
+    "protectedPaths": {
+      "$ref": "common.schema.json#/$defs/relPaths"
+    },
+    "riskPatterns": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/regex"
+      }
+    },
+    "riskPaths": {
+      "$ref": "common.schema.json#/$defs/relPaths"
+    },
+    "checkPorts": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 65535
+      },
+      "uniqueItems": true
+    },
+    "minFreeDiskMb": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cacheDirs": {
+      "$ref": "common.schema.json#/$defs/relPaths"
+    },
+    "commands": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lint", "typecheck", "test", "build"],
+      "properties": {
+        "lint": {
+          "$ref": "common.schema.json#/$defs/command"
+        },
+        "typecheck": {
+          "$ref": "common.schema.json#/$defs/command"
+        },
+        "test": {
+          "$ref": "common.schema.json#/$defs/command"
+        },
+        "build": {
+          "$ref": "common.schema.json#/$defs/command"
+        },
+        "testEnv": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "quality": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jscpdThreshold": {
+          "type": "number",
+          "minimum": 0
+        },
+        "mutationThreshold": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    },
+    "gates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["enabled"],
+      "properties": {
+        "enabled": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gateName"
+          },
+          "uniqueItems": true
+        },
+        "disabled": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gateName"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^(maxTasksPerRun|maxAttemptsPerTask|sameErrorHashLimit|builderTimeoutMin|maxWallClockMin|maxChangedFiles|maxNewFiles|maxDiffLines|stopGateMaxBlocks)$": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "vault": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "spoolMaxMb": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "subdirs": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/slug"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "portability": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "forkSuspectHours": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "acceptance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["adapter"],
+      "properties": {
+        "adapter": {
+          "enum": ["none", "cli-smoke", "http-api", "playwright-web"]
+        },
+        "config": {
+          "type": "object"
+        }
+      }
+    },
+    "rubricExtra": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "errorPatterns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "regex", "kind"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]*$"
+          },
+          "regex": {
+            "$ref": "common.schema.json#/$defs/regex"
+          },
+          "kind": {
+            "enum": ["ENVIRONMENT", "CODE"]
+          }
+        }
+      }
+    },
+    "profiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["selection"],
+      "properties": {
+        "selection": {
+          "enum": ["auto", "fast-lane", "standard", "high-assurance"]
+        },
+        "fast-lane": {
+          "$ref": "#/$defs/profileSettings"
+        },
+        "standard": {
+          "$ref": "#/$defs/profileSettings"
+        },
+        "high-assurance": {
+          "$ref": "#/$defs/profileSettings"
+        }
+      }
+    },
+    "orchestrator": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxParallel": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "worktreeDir": {
+          "$ref": "common.schema.json#/$defs/relPath"
+        },
+        "integrationBranch": {
+          "type": "string",
+          "pattern": "^[\\w./-]+$"
+        },
+        "stateFiles": {
+          "$ref": "common.schema.json#/$defs/relPaths"
+        }
+      }
+    },
+    "architecture": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "forbidCycles": {
+          "type": "boolean"
+        },
+        "boundaries": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["from", "disallow"],
+            "properties": {
+              "from": {
+                "$ref": "common.schema.json#/$defs/relPath"
+              },
+              "disallow": {
+                "$ref": "common.schema.json#/$defs/relPaths"
+              },
+              "message": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "providers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "builder": {
+          "$ref": "common.schema.json#/$defs/providerName"
+        },
+        "evaluator": {
+          "$ref": "common.schema.json#/$defs/providerName"
+        },
+        "specTest": {
+          "$ref": "common.schema.json#/$defs/providerName"
+        },
+        "arena": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/providerName"
+          }
+        },
+        "options": {
+          "type": "object"
+        }
+      }
+    },
+    "graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hotspotWindow": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/namedInclude"
+          }
+        },
+        "scipFile": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/relPath"
+            }
+          ]
+        }
+      }
+    },
+    "router": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "minSamples": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "costWeight": {
+          "type": "number",
+          "minimum": 0
+        },
+        "escalateBelow": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "maxCostUsdPerRun": {
+          "type": ["number", "null"],
+          "minimum": 0
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["provider"],
+            "properties": {
+              "provider": {
+                "$ref": "common.schema.json#/$defs/providerName"
+              },
+              "model": {
+                "type": "string"
+              },
+              "expectedCostUsd": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "pricing": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["inPer1k", "outPer1k"],
+            "properties": {
+              "inPer1k": {
+                "type": "number",
+                "minimum": 0
+              },
+              "outPer1k": {
+                "type": "number",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "taskTypes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/namedInclude"
+          }
+        }
+      }
+    },
+    "learn": {
+      "type": "object",
+      "additionalProperties": false,
+      "patternProperties": {
+        "^(minClusterSize|minPatternTasks|maxExamples)$": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "properties": {
+        "replayCommits": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 500
+        },
+        "maxFalsePositiveRate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "maxPatternCandidates": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 128
+        }
+      }
+    },
+    "governance": {
+      "$ref": "governance.schema.json"
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "algorithm": {
+          "enum": ["sha256", "ed25519"]
+        },
+        "requireSigning": {
+          "type": "boolean"
+        },
+        "signingKeyId": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,128}$"
+        },
+        "publicKeys": {
+          "$ref": "trust-store.schema.json"
+        }
+      }
+    },
+    "audit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "maxEntries": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100000
+        }
+      }
+    },
+    "sandbox": {
+      "$ref": "sandbox.schema.json"
+    },
+    "security": {
+      "$ref": "security.schema.json"
+    },
+    "forge": {
+      "$ref": "forge.schema.json"
+    },
+    "healing": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sourcePrefixes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "testExtension": {
+          "type": "string",
+          "pattern": "^[a-zA-Z0-9.]+$"
+        },
+        "testTimeoutMs": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 600000
+        }
+      }
+    }
+  },
+  "$defs": {
+    "extList": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^\\.[A-Za-z0-9]+$"
+      },
+      "uniqueItems": true
+    },
+    "gateName": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$"
+    },
+    "bannedPattern": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["regex", "message"],
+      "properties": {
+        "appliesTo": {
+          "$ref": "common.schema.json#/$defs/relPaths"
+        },
+        "regex": {
+          "$ref": "common.schema.json#/$defs/regex"
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "id": {
+          "type": "string"
+        }
+      }
+    },
+    "namedInclude": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "include"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "include": {
+          "$ref": "common.schema.json#/$defs/relPaths"
+        }
+      }
+    },
+    "profileSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxFilesAllowed": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "specTest": {
+          "type": "boolean"
+        },
+        "evaluator": {
+          "type": "boolean"
+        },
+        "arena": {
+          "type": "boolean"
+        },
+        "arenaCandidates": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "mutation": {
+          "type": "boolean"
+        },
+        "evidence": {
+          "enum": ["lite", "full"]
+        }
+      }
+    }
+  }
+}
