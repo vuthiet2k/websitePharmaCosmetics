@@ -34,8 +34,15 @@ Repo: **websitePharmaCosmetics** — theme giao diện **Sapo Web (.bwt)** cho P
 
 ## Tóm tắt nhanh (không thay thế 2 file rule ở trên)
 
-- Nội dung hiển thị phải **cấu hình hoá**: `settings.<id>` + `| default:` trong snippet, khai báo
-  `id`/`default` ở `configs/settings_schema.json`, giá trị ở `configs/settings_data.json`.
+- **Zero-Bloat Settings (SSOT + Native-First + Convention over Configuration, chốt 13/12/2026):**
+  - CHỈ GIỮ 3 loại trường: (1) brand token & thông tin chung — logo, favicon, màu (`#3CB371`, UI-BRAND),
+    font, hotline/địa chỉ/MXH/pháp lý; (2) object pointer — mỗi khối trỏ 1 `link_list`/`collection`/
+    `blog`/`page`, tên/ảnh/link/mô tả đọc từ chính object; (3) toggle layout & campaign — bật/tắt section,
+    số lượng hiển thị, banner chiến dịch, mã nhúng.
+  - CẤM 4 loại: (1) trùng nguồn native object (ô tên/mô tả/ảnh nhập tay kèm `link_list`; mẫu đã dọn
+    `snippets/section_solutions.bwt`); (2) slot đánh số `_1_.._N_`; (3) micro-copy UI cố định (nhãn nút,
+    placeholder, trạng thái rỗng — viết thẳng trong snippet); (4) key chết/mồ côi/di sản.
+  - `npm run lint:config-health` chặn vượt `MAX_SCHEMA_FIELDS`, slot đánh số vượt baseline, và báo dead key.
 - **Màu thương hiệu bất di bất dịch (RULE CỨNG UI-BRAND, chốt 14/11/2026):** `#3CB371` (MediumSeaGreen) là **MÀU XANH THƯƠNG HIỆU** duy nhất của Pharma Cosmetics. Dùng cho: Topbar (`header_topbar_bg`), nút CTA chính, icon chủ đạo, badge, viền nhấn, màu chủ đạo theme (`theme_main_color`). Tuyệt đối không tự ý đổi Topbar hay màu chính sang bất kỳ mã màu nào khác.
 - **Class Tailwind + màu theo cấu hình (RULE CỨNG UI-0, chốt 14/11/2026 — thắng mọi mục giao diện khác):** markup mới/sửa dùng 100% class Tailwind (`bg-primary`, `bg-btn`, `bg-card`, `bg-flash`…), màu chỉ đổi ở Cấu hình theme › Màu sắc; không class CSS tự đặt, không `style=""`/`<style>`, không `@media` mới, không dark mode tự động; dữ liệu có trên object Sapo thì đọc object, không tạo ô nhập tay. Trang kiểm `/ui-kit`. Chi tiết: `.clinerules/03` mục UI-0.
 - **Cỡ chữ = biến (RULE CỨNG UI-2.9):** mọi `font-size`/`font:` dùng `var(--fs-*)` (`snippets/design_tokens.bwt`) — cấm px/rem/pt ghi cứng; `npm run lint:guardrails` (trong `build:sapo`) FAIL nếu vi phạm. Cần cỡ mới thì thêm bậc token, không ghi số tại chỗ.

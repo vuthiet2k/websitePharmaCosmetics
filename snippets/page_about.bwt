@@ -38,9 +38,9 @@
         {{ settings.about_hero_desc | default: '400+ thương hiệu nhập khẩu chính ngạch. Phòng trị liệu da ngay tại cửa hàng.' }}
       </p>
       <div class="flex flex-wrap gap-4">
-        {%- if settings.about_hero_btn1_text != blank -%}
+        {%- if 'Đặt lịch tư vấn & soi da miễn phí' != blank -%}
         <a href="{{ settings.about_hero_btn1_url | default: '/dat-lich-tu-van' }}" class="pc-kit-btn-primary">
-          {{ settings.about_hero_btn1_text }} <i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'arrow-right', size: 'em' %}</i>
+          {{ 'Đặt lịch tư vấn & soi da miễn phí' }} <i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'arrow-right', size: 'em' %}</i>
         </a>
         {%- endif -%}
         {%- if settings.about_hero_btn2_text != blank -%}
@@ -60,11 +60,12 @@
       {%- capture k_target -%}about_stat_{{ i }}_target{%- endcapture -%}
       {%- capture k_suffix -%}about_stat_{{ i }}_suffix{%- endcapture -%}
       {%- capture k_label -%}about_stat_{{ i }}_label{%- endcapture -%}
-      {%- assign v_target = settings[k_target] -%}
+      {%- include 'blog_item', bi_blog: 'gioi-thieu-so-lieu', bi_idx: i, bi_kt: k_label, bi_kb: '', bi_kv: k_target, bi_ks: k_suffix -%}
+      {%- assign v_target = bi_val -%}
       {%- if v_target != blank -%}
       <div>
-        <div class="text-xl lg:text-3xl font-extrabold text-white font-heading" data-count-up="{{ v_target | remove: '+' | remove: '%' | plus: 0 }}" data-count-suffix="{{ settings[k_suffix] }}">{{ v_target }}{{ settings[k_suffix] }}</div>
-        <div class="text-xs text-white/80 mt-1 uppercase leading-tight tracking-normal lg:tracking-wider">{{ settings[k_label] }}</div>
+        <div class="text-xl lg:text-3xl font-extrabold text-white font-heading" data-count-up="{{ v_target | remove: '+' | remove: '%' | plus: 0 }}" data-count-suffix="{{ bi_suffix }}">{{ v_target }}{{ bi_suffix }}</div>
+        <div class="text-xs text-white/80 mt-1 uppercase leading-tight tracking-normal lg:tracking-wider">{{ bi_title }}</div>
       </div>
       {%- endif -%}
       {%- endfor -%}
@@ -109,7 +110,9 @@
   trong 1 cột dùng chung, bỏ nền xen kẽ trắng/xám vì giờ chung 1 cột) và gom vào rail nav.
 {%- endcomment -%}
 {%- assign has_story = false -%}
-{%- if settings.about_story_title != blank or settings.about_story_body_1 != blank -%}{%- assign has_story = true -%}{%- endif -%}
+{%- comment -%} Lô C1 (13/12/2026): nội dung trang (page.content) có chữ ⇒ thay about_story_body_1..2. {%- endcomment -%}
+{%- assign about_story_native = page.content | strip_html | strip -%}
+{%- if settings.about_story_title != blank or settings.about_story_body_1 != blank or about_story_native != blank -%}{%- assign has_story = true -%}{%- endif -%}
 {%- assign has_mission = false -%}
 {%- if settings.about_mission_title != blank -%}{%- assign has_mission = true -%}{%- endif -%}
 {%- assign has_method = false -%}
@@ -148,8 +151,12 @@
       {%- endif -%}
       <div class="{% if settings.about_story_img != blank %}lg:col-span-7{% else %}lg:col-span-12 max-w-3xl{% endif %} space-y-4">
         <h2 class="text-2xl sm:text-3xl font-extrabold text-forest-900 font-heading">{{ settings.about_story_title }}</h2>
+        {%- if about_story_native != blank -%}
+        <div class="text-sm sm:text-base text-gray-600 leading-relaxed space-y-4">{{ page.content }}</div>
+        {%- else -%}
         {%- if settings.about_story_body_1 != blank -%}<p class="text-sm sm:text-base text-gray-600 leading-relaxed">{{ settings.about_story_body_1 }}</p>{%- endif -%}
         {%- if settings.about_story_body_2 != blank -%}<p class="text-sm sm:text-base text-gray-600 leading-relaxed">{{ settings.about_story_body_2 }}</p>{%- endif -%}
+        {%- endif -%}
         {%- if settings.about_story_blockquote != blank -%}
         <blockquote class="border-l-4 border-emerald-600 pl-4 italic text-gray-700 text-sm sm:text-base">
           “{{ settings.about_story_blockquote }}”
@@ -191,7 +198,8 @@
       {%- for i in (1..3) -%}
       {%- capture k_title -%}about_pillar_{{ i }}_title{%- endcapture -%}
       {%- capture k_body -%}about_pillar_{{ i }}_body{%- endcapture -%}
-      {%- assign v_title = settings[k_title] -%}
+      {%- include 'blog_item', bi_blog: 'gioi-thieu-tru-cot', bi_idx: i, bi_kt: k_title, bi_kb: k_body, bi_kv: '', bi_ks: '' -%}
+      {%- assign v_title = bi_title -%}
       {%- if v_title != blank -%}
       {%- assign idx0 = i | minus: 1 -%}
       {%- comment -%} 05/11/2026: gán icon ra biến trước — tham số include dạng mảng[chỉ số] không chắc được Sapo parse. {%- endcomment -%}
@@ -202,7 +210,7 @@
         </div>
         <span class="text-xs font-bold text-{{ pillar_colors[idx0] }}-700 uppercase tracking-widest">TRỤ CỘT 0{{ i }}</span>
         <h3 class="text-lg font-bold text-gray-900 mt-2 mb-3">{{ v_title }}</h3>
-        <p class="text-sm text-gray-600 leading-relaxed">{{ settings[k_body] }}</p>
+        <p class="text-sm text-gray-600 leading-relaxed">{{ bi_body }}</p>
       </div>
       {%- endif -%}
       {%- endfor -%}
@@ -220,12 +228,13 @@
       {%- for i in (1..3) -%}
       {%- capture k_title -%}about_step_{{ i }}_title{%- endcapture -%}
       {%- capture k_body -%}about_step_{{ i }}_body{%- endcapture -%}
-      {%- assign v_title = settings[k_title] -%}
+      {%- include 'blog_item', bi_blog: 'gioi-thieu-quy-trinh', bi_idx: i, bi_kt: k_title, bi_kb: k_body, bi_kv: '', bi_ks: '' -%}
+      {%- assign v_title = bi_title -%}
       {%- if v_title != blank -%}
       <div class="relative p-6 rounded-2xl bg-emerald-50/60 border border-emerald-100">
         <span class="absolute -top-4 -left-2 w-9 h-9 rounded-full bg-emerald-700 text-white flex items-center justify-center font-bold font-heading">{{ i }}</span>
         <h3 class="text-base font-bold text-gray-900 mt-3 mb-2">{{ v_title }}</h3>
-        <p class="text-sm text-gray-600 leading-relaxed">{{ settings[k_body] }}</p>
+        <p class="text-sm text-gray-600 leading-relaxed">{{ bi_body }}</p>
       </div>
       {%- endif -%}
       {%- endfor -%}
@@ -249,6 +258,8 @@
       <h2 class="text-2xl sm:text-3xl font-extrabold text-forest-900 mt-2 font-heading">{{ settings.about_team_title }}</h2>
       {%- if settings.about_team_subtitle != blank -%}<p class="text-sm text-gray-600 mt-2 max-w-2xl">{{ settings.about_team_subtitle }}</p>{%- endif -%}
     </div>
+    {%- assign about_ex_handle = settings.expert_blog_handle | default: 'chuyen-gia' -%}
+    {%- assign about_ex_blog = blogs[about_ex_handle] -%}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
       {%- for i in (1..4) -%}
       {%- capture k_name -%}about_expert_{{ i }}_name{%- endcapture -%}
@@ -257,16 +268,33 @@
       {%- capture k_img -%}about_expert_{{ i }}_img{%- endcapture -%}
       {%- assign v_name = settings[k_name] -%}
       {%- assign v_role = settings[k_role] -%}
+      {%- assign v_desc = settings[k_desc] -%}
+      {%- assign v_img = '' -%}
+      {%- if settings[k_img] != blank -%}{%- assign v_img = settings[k_img] | img_url: 'medium' -%}{%- endif -%}
+      {%- comment -%} Lô C1 (13/12/2026): blog chuyên gia có bài ⇒ bài thứ i (expert_fields: chucdanh/chuyenkhoa, summary, ảnh bài); chưa có ⇒ about_expert_N_*. {%- endcomment -%}
+      {%- if about_ex_blog.articles.size > 0 -%}
+        {%- assign v_name = '' -%}{%- assign v_role = '' -%}{%- assign v_desc = '' -%}{%- assign v_img = '' -%}
+        {%- for pc_ex in about_ex_blog.articles limit: 4 -%}{%- if forloop.index == i -%}
+          {%- include 'expert_fields' -%}
+          {%- assign v_name = pc_ex.title -%}
+          {%- assign v_role = pc_ex_title -%}
+          {%- if pc_ex_title == blank -%}{%- assign v_role = pc_ex_specialty -%}
+          {%- elsif pc_ex_specialty != blank -%}{%- assign v_role = pc_ex_title | append: ' — ' | append: pc_ex_specialty -%}
+          {%- endif -%}
+          {%- assign v_desc = pc_ex.summary | strip_html | strip -%}
+          {%- if pc_ex.image.src != blank -%}{%- assign v_img = pc_ex.image.src | img_url: 'medium' -%}{%- endif -%}
+        {%- endif -%}{%- endfor -%}
+      {%- endif -%}
       {%- if v_name != blank or v_role != blank -%}
       <div class="bg-white p-6 rounded-2xl border border-gray-200 text-center">
-        {%- if settings[k_img] != blank -%}
-        <img src="{{ settings[k_img] | img_url: 'medium' }}" alt="{{ v_role | default: 'Chuyên gia' | escape }}" width="80" height="80" class="w-20 h-20 rounded-xl object-cover mx-auto mb-4 shadow">
+        {%- if v_img != blank -%}
+        <img src="{{ v_img }}" alt="{{ v_role | default: 'Chuyên gia' | escape }}" width="80" height="80" class="w-20 h-20 rounded-xl object-cover mx-auto mb-4 shadow">
         {%- else -%}
         <div class="w-20 h-20 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto mb-4 text-2xl"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'stethoscope', size: 'em' %}</i></div>
         {%- endif -%}
         {%- comment -%} T-15: Ẩn tên riêng cá nhân — chỉ hiện vai trò chuyên môn (RULE-P0-02: không dùng "Bác sĩ") {%- endcomment -%}
         <p class="text-xs text-emerald-700 font-semibold mb-2">{{ v_role }}</p>
-        <p class="text-xs text-gray-600 leading-relaxed">{{ settings[k_desc] }}</p>
+        <p class="text-xs text-gray-600 leading-relaxed">{{ v_desc }}</p>
       </div>
       {%- endif -%}
       {%- endfor -%}
@@ -287,7 +315,8 @@
         <div class="flex flex-wrap justify-center gap-3">
           {%- for i in (1..4) -%}
           {%- capture k_badge -%}about_lab_badge_{{ i }}{%- endcapture -%}
-          {%- assign v_badge = settings[k_badge] -%}
+          {%- include 'blog_item', bi_blog: 'gioi-thieu-chung-nhan', bi_idx: i, bi_kt: k_badge -%}
+          {%- assign v_badge = bi_title -%}
           {%- if v_badge != blank -%}<span class="pc-kit-badge-clinical text-xs"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'check', size: 'em' %}</i> {{ v_badge }}</span>{%- endif -%}
           {%- endfor -%}
         </div>
@@ -398,11 +427,11 @@
       <h2 class="text-2xl sm:text-3xl font-extrabold font-heading mb-3">{{ settings.about_cta_title }}</h2>
       {%- if settings.about_cta_body != blank -%}<p class="text-sm sm:text-base text-emerald-100 mb-6 max-w-2xl mx-auto">{{ settings.about_cta_body }}</p>{%- endif -%}
       <div class="flex flex-wrap justify-center gap-4">
-        {%- if settings.about_cta_btn1_text != blank -%}
-        <a href="{{ settings.about_cta_btn1_url | default: '/dat-lich-tu-van' }}" class="pc-kit-btn-primary bg-white text-emerald-900 hover:bg-emerald-100">{{ settings.about_cta_btn1_text }}</a>
+        {%- if 'NHẤN VÀO ĐÂY ĐỂ CHAT VỚI CHUYÊN GIA' != blank -%}
+        <a href="{{ settings.about_cta_btn1_url | default: '/dat-lich-tu-van' }}" class="pc-kit-btn-primary bg-white text-emerald-900 hover:bg-emerald-100">{{ 'NHẤN VÀO ĐÂY ĐỂ CHAT VỚI CHUYÊN GIA' }}</a>
         {%- endif -%}
-        {%- if settings.about_cta_btn2_text != blank -%}
-        <a href="{{ settings.about_cta_btn2_url | default: '/search' }}" class="pc-kit-btn-secondary bg-transparent text-white border-white/40 hover:bg-white/10">{{ settings.about_cta_btn2_text }}</a>
+        {%- if 'Khám phá sản phẩm' != blank -%}
+        <a href="{{ settings.about_cta_btn2_url | default: '/search' }}" class="pc-kit-btn-secondary bg-transparent text-white border-white/40 hover:bg-white/10">{{ 'Khám phá sản phẩm' }}</a>
         {%- endif -%}
       </div>
     </div>
@@ -438,7 +467,7 @@
         {%- if pc_ab_zalo != blank -%}
         <div class="pt-3">
           <a href="https://zalo.me/{{ pc_ab_zalo }}" target="_blank" rel="noopener" class="pc-kit-btn-primary w-full justify-center min-h-[44px]">
-            <i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'messages-square', size: 'em' %}</i> {{ settings.about_contact_zalo_label | default: 'Chat Zalo với chuyên gia tư vấn' }}
+            <i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'messages-square', size: 'em' %}</i> {{ 'Chat Zalo với chuyên gia tư vấn' }}
           </a>
         </div>
         {%- endif -%}
@@ -487,7 +516,7 @@
             <a href="{{ pages['chinh-sach'].url | default: '/chinh-sach' }}" class="text-emerald-700 underline">Chính sách bảo mật</a>.
           </label>
         </div>
-        <button type="submit" class="pc-kit-btn-primary w-full justify-center">{{ settings.about_contact_btn_text | default: 'Gửi tin nhắn' }}</button>
+        <button type="submit" class="pc-kit-btn-primary w-full justify-center">{{ 'Gửi tin nhắn' }}</button>
         </div>
       {% endform %}
       </div>

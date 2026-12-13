@@ -247,7 +247,15 @@ Mỗi lần tải lên Sapo chỉ báo 1 lỗi đầu tiên ⇒ mọi quy tắc 
 ## 8. Self-check bắt buộc trước khi báo hoàn thành
 
 1. `configs/*.json` parse được; `npm run build` chạy không lỗi (khi sửa asset/config).
-2. Không hardcode nội dung cấu hình: mọi chuỗi/nút/URL có `setting + default`.
+2. Ma trận Zero-Bloat cho Theme Settings (SSOT + Native-First):
+  - CHỈ GIỮ 3 loại trường: (1) brand token & thông tin chung — logo, favicon, màu (`#3CB371`, UI-BRAND),
+    font, hotline/địa chỉ/MXH/pháp lý; (2) object pointer — mỗi khối trỏ 1 `link_list`/`collection`/
+    `blog`/`page`, tên/ảnh/link/mô tả đọc từ chính object; (3) toggle layout & campaign — bật/tắt section,
+    số lượng hiển thị, banner chiến dịch, mã nhúng.
+  - CẤM 4 loại: (1) trùng nguồn native object (ô tên/mô tả/ảnh nhập tay kèm `link_list`; mẫu đã dọn
+    `snippets/section_solutions.bwt`); (2) slot đánh số `_1_.._N_`; (3) micro-copy UI cố định (nhãn nút,
+    placeholder, trạng thái rỗng — viết thẳng trong snippet); (4) key chết/mồ côi/di sản.
+  - `npm run lint:config-health` chặn vượt `MAX_SCHEMA_FIELDS`, slot đánh số vượt baseline, và báo dead key.
 3. Ảnh: đúng `img_url`, `alt` riêng, `width/height`, lazy đúng chỗ (hero thì preload thay vì lazy).
 4. Responsive 320–1920 OK, không scrollbar ngang, không console error; khung section dùng `.container`
    thẳng hàng header (mục 2.1).

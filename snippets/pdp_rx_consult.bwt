@@ -22,12 +22,16 @@
 				<p class="pc-rx-consult__text">{{ settings.product_rx_warning | default: 'Đây là thuốc kê đơn. Việc sử dụng cần được đánh giá và tư vấn phù hợp bởi chuyên gia/dược sĩ.' }}</p>
 			</div>
 		</div>
-		{%- if settings.product_rx_step_1 != blank or settings.product_rx_step_2 != blank or settings.product_rx_step_3 != blank -%}
+		{%- comment -%} Lô C1 (13/12/2026): blog "quy-trinh-ke-don" có bài ⇒ tiêu đề 3 bài đầu thay product_rx_step_N. {%- endcomment -%}
+		{%- assign pc_rx_any = false -%}
+		{%- for i in (1..3) -%}{%- capture pc_rx_step_key -%}product_rx_step_{{ i }}{%- endcapture -%}{%- include 'blog_item', bi_blog: 'quy-trinh-ke-don', bi_idx: i, bi_kt: pc_rx_step_key -%}{%- if bi_title != blank -%}{%- assign pc_rx_any = true -%}{%- endif -%}{%- endfor -%}
+		{%- if pc_rx_any -%}
 		<ol class="pc-rx-consult__steps">
 			{%- for i in (1..3) -%}
 			{%- capture pc_rx_step_key -%}product_rx_step_{{ i }}{%- endcapture -%}
-			{%- if settings[pc_rx_step_key] != blank -%}
-			<li><span class="pc-rx-consult__step-no" aria-hidden="true">{{ i }}</span><span>{{ settings[pc_rx_step_key] }}</span></li>
+			{%- include 'blog_item', bi_blog: 'quy-trinh-ke-don', bi_idx: i, bi_kt: pc_rx_step_key -%}
+			{%- if bi_title != blank -%}
+			<li><span class="pc-rx-consult__step-no" aria-hidden="true">{{ i }}</span><span>{{ bi_title }}</span></li>
 			{%- endif -%}
 			{%- endfor -%}
 		</ol>

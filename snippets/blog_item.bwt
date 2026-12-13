@@ -1,0 +1,39 @@
+{%- comment -%}
+  blog_item.bwt — Lô C1 Zero-Bloat (13/12/2026): đọc 1 mục nội dung "Native-First" từ blog, fallback setting cũ.
+  Đầu vào : bi_blog (handle blog), bi_idx (1..N, thứ tự bài), và khoá setting cũ để fallback:
+            bi_kt (tiêu đề), bi_kb (mô tả/nội dung), bi_kv (giá trị số), bi_ks (hậu tố), bi_ki (icon). Ảnh chỉ có ở nhánh blog.
+  Đầu ra  : bi_title, bi_body, bi_val, bi_suffix, bi_icon, bi_img (URL ảnh 'large' hoặc rỗng), bi_native.
+  Quy ước bài viết: Tiêu đề = tiêu đề mục; Tóm tắt = mô tả; Ảnh đại diện = ảnh; tag "giatri:98", "hauto:%",
+  "icon:fa-leaf". Blog có ≥ 1 bài ⇒ MỌI mục lấy từ blog (bài thiếu ⇒ mục rỗng, bị ẩn); blog trống ⇒ setting cũ.
+{%- endcomment -%}
+{%- assign bi_native = false -%}
+{%- assign bi_src = blogs[bi_blog] -%}
+{%- if bi_blog != blank and bi_src.articles.size > 0 -%}{%- assign bi_native = true -%}{%- endif -%}
+{%- if bi_native -%}
+  {%- assign bi_title = '' -%}
+  {%- assign bi_body = '' -%}
+  {%- assign bi_val = '' -%}
+  {%- assign bi_suffix = '' -%}
+  {%- assign bi_icon = '' -%}
+  {%- assign bi_img = '' -%}
+  {%- for bi_a in bi_src.articles limit: 12 -%}
+    {%- if forloop.index == bi_idx -%}
+      {%- assign bi_title = bi_a.title -%}
+      {%- assign bi_body = bi_a.summary | strip_html | strip -%}
+      {%- if bi_a.image.src != blank -%}{%- assign bi_img = bi_a.image.src | img_url: 'large' -%}{%- endif -%}
+      {%- for bi_t in bi_a.tags -%}
+        {%- if bi_t contains 'giatri:' -%}{%- assign bi_val = bi_t | remove_first: 'giatri:' | strip -%}
+        {%- elsif bi_t contains 'hauto:' -%}{%- assign bi_suffix = bi_t | remove_first: 'hauto:' | strip -%}
+        {%- elsif bi_t contains 'icon:' -%}{%- assign bi_icon = bi_t | remove_first: 'icon:' | strip -%}
+        {%- endif -%}
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- else -%}
+  {%- assign bi_title = settings[bi_kt] -%}
+  {%- assign bi_body = settings[bi_kb] -%}
+  {%- assign bi_val = settings[bi_kv] -%}
+  {%- assign bi_suffix = settings[bi_ks] -%}
+  {%- assign bi_icon = settings[bi_ki] -%}
+  {%- assign bi_img = '' -%}
+{%- endif -%}

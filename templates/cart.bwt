@@ -49,7 +49,7 @@
 						</div>
 					</div>
 					{%- comment -%} 2026-10-16 (thiết kế giỏ hàng): "Tiếp tục mua hàng" chuyển từ khung đơn hàng xuống dưới bảng sản phẩm. {%- endcomment -%}
-					<a class="cart-continue-link inline-flex min-h-[44px] items-center gap-1.5" href="{{ settings.cart_continue_url | default: '/collections/all' | escape }}"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'arrow-left', size: 'em' %}</i> {{ settings.cart_continue_label | default: 'Tiếp tục mua hàng' | escape }}</a>
+					<a class="cart-continue-link inline-flex min-h-[44px] items-center gap-1.5" href="{{ settings.cart_continue_url | default: '/collections/all' | escape }}"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'arrow-left', size: 'em' %}</i> {{ 'Tiếp tục mua hàng' | escape }}</a>
 					{%- comment -%} 2026-10-16: cá nhân hoá theo kết quả soi da / khảo sát (localStorage + GAS) — xem snippets/cart_skin_plan.bwt. {%- endcomment -%}
 					{%- if settings.cart_skin_enable -%}
 					{%- include 'customer_context_extractor' -%}
@@ -156,7 +156,7 @@
 									(thay thanh tiến độ freeship cũ), chưa đạt thì báo số tiền còn thiếu; tắt freeship ⇒ "tính ở bước thanh toán". {%- endcomment -%}
 									{%- assign _ship_min = settings.cart_freeship_threshold | default: 0 | plus: 0 -%}
 									<div class="cart-shipping-row" data-cart-shipping data-enabled="{% if settings.cart_freeship_enable and _ship_min > 0 %}1{% else %}0{% endif %}" data-min="{{ _ship_min }}" data-free="{{ settings.cart_shipping_free | default: 'Miễn phí' | escape }}" data-more="{{ settings.cart_shipping_more | default: 'Mua thêm {so_tien} để được miễn phí' | escape }}" data-pending="{{ settings.cart_shipping_pending | default: 'Tính ở bước thanh toán' | escape }}">
-										<span class="cart-shipping-row__label">{{ settings.cart_shipping_label | default: 'Phí vận chuyển' | escape }}</span>
+										<span class="cart-shipping-row__label">{{ 'Phí vận chuyển' | escape }}</span>
 										{%- comment -%} L03b5 (31/10/2026): icon xe cho nhánh «Miễn phí» dựng bằng JS (sự kiện ajaxCart) lấy SVG ui_icon từ template này — không dùng Font Awesome. {%- endcomment -%}
 										<template data-cart-ship-icon><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'truck', size: 'em' %}</i></template>
 										<span class="cart-shipping-row__value" data-cart-shipping-value>
@@ -236,20 +236,18 @@
 									{%endif%}
 									{%- if settings.cart_coupons_enable -%}
 									<div class="summary-coupon">
-										<label class="coupon-label" for="coupon-code-input"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'ticket', size: 'em' %}</i> {{ settings.cart_coupon_label | default: 'Mã giảm giá' | escape }}</label>
+										<label class="coupon-label" for="coupon-code-input"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'ticket', size: 'em' %}</i> {{ 'Mã giảm giá' | escape }}</label>
 										<div class="coupon-input-wrap">
-											<input type="text" class="coupon-code-input min-h-[44px]" id="coupon-code-input" placeholder="{{ settings.cart_coupon_placeholder | default: 'Nhập mã giảm giá' | escape }}" autocomplete="off">
-											<button type="button" class="coupon-apply-btn js-apply-coupon min-h-[44px]">{{ settings.cart_coupon_apply_label | default: 'Áp dụng' | escape }}</button>
+											<input type="text" class="coupon-code-input min-h-[44px]" id="coupon-code-input" placeholder="{{ 'Nhập mã giảm giá' | escape }}" autocomplete="off">
+											<button type="button" class="coupon-apply-btn js-apply-coupon min-h-[44px]">{{ 'Áp dụng' | escape }}</button>
 										</div>
 										<p class="coupon-feedback"></p>
 										{%- comment -%} 2026-10-16: mã voucher đang bật (Cài đặt › Mã giảm giá, promo_coupon_N_*) — bấm để điền vào ô, mô tả ưu đãi hiện bên dưới. {%- endcomment -%}
 										{%- capture _cp_chips -%}
 										{%- for i in (1..6) -%}
-										{%- capture _cp_en -%}promo_coupon_{{ i }}_enable{%- endcapture -%}
-										{%- capture _cp_code -%}promo_coupon_{{ i }}_code{%- endcapture -%}
-										{%- capture _cp_value -%}promo_coupon_{{ i }}_value{%- endcapture -%}
-										{%- if settings[_cp_en] and settings[_cp_code] != blank -%}
-										<button type="button" class="coupon-chip js-coupon-chip min-h-[44px] inline-flex items-center justify-center" data-code="{{ settings[_cp_code] | strip | escape }}" data-desc="{{ settings[_cp_value] | strip_html | strip | escape }}">{{ settings[_cp_code] | strip }}</button>
+										{%- include 'coupon_slot', idx: i -%}
+										{%- if cp_on and cp_code != blank -%}
+										<button type="button" class="coupon-chip js-coupon-chip min-h-[44px] inline-flex items-center justify-center" data-code="{{ cp_code | strip | escape }}" data-desc="{{ cp_value | strip_html | strip | escape }}">{{ cp_code | strip }}</button>
 										{%- endif -%}
 										{%- endfor -%}
 										{%- endcapture -%}
@@ -263,12 +261,12 @@
 									{%- endif -%}
 									{%- comment -%} Tổng thanh toán = cart.total_price (đã trừ khuyến mãi tự động của Sapo); JS cập nhật theo 'ajaxCart'. {%- endcomment -%}
 									<div class="cart-total-row">
-										<span class="cart-total-row__label">{{ settings.cart_total_label | default: 'Tổng thanh toán' | escape }}</span>
+										<span class="cart-total-row__label">{{ 'Tổng thanh toán' | escape }}</span>
 										<span class="cart-total-row__value" data-cart-total>{{ cart.total_price | money }}</span>
 									</div>
 									<div class="summary-button">
 										<div class="cart__btn-proceed-checkout-dt">
-											{%- assign _checkout_label = settings.cart_checkout_label | default: 'Đặt hàng ngay' -%}
+											{%- assign _checkout_label = 'Đặt hàng ngay' -%}
 											{%- comment -%} M-23 (17/11/2026): nút chính duy nhất của khối, token nút (bỏ màu san hô + biến --pc-cart-cta); onclick → móc [data-cart-checkout] (JS bên dưới). {%- endcomment -%}
 											<button type="button" data-cart-checkout class="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border-0 bg-btn px-4 text-base font-bold text-btn-text transition-colors hover:bg-btn-hover" id="btn-proceed-checkout" title="{{ _checkout_label | escape }}">{% include 'ui_icon', name: 'lock', size: 'em' %}<span>{{ _checkout_label | escape }}</span>{% include 'ui_icon', name: 'arrow-right', size: 'em' %}</button>
 										</div>

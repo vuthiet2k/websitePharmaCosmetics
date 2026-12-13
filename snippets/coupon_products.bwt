@@ -3,12 +3,11 @@
 	<strong class="d-block mb-2">Các mã giảm giá có thể áp dụng: </strong>
 	<div class="product-coupons coupon-toggle-btn">
 		{%- for i in (1..6) -%}
-		{%- capture enable_slide -%}promo_coupon_{{i}}_enable{%- endcapture -%}
-		{%- capture code -%}promo_coupon_{{i}}_code{%- endcapture -%}
-		{%if settings[enable_slide]%}
+		{%- include 'coupon_slot', idx: i -%}
+		{%- if cp_on -%}
 		<div class="coupon_item lite">
 			<div class="coupon_content">
-				{{settings[code]}}
+				{{cp_code}}
 			</div>
 		</div>
 		{%- endif -%}
@@ -25,37 +24,31 @@
 					<p class="title-size">MÃ KHUYẾN MÃI</p>
 				</div>
 				{%- for i in (1..6) -%}
-				{%- capture enable_slide -%}promo_coupon_{{i}}_enable{%- endcapture -%}
-				{%- capture image -%}promo_coupon_{{i}}_image{%- endcapture -%}
-				{%- capture price -%}promo_coupon_{{i}}_min_order{%- endcapture -%}
-				{%- capture code -%}promo_coupon_{{i}}_code{%- endcapture -%}
-				{%- capture time -%}promo_coupon_{{i}}_expires{%- endcapture -%}
-				{%- capture giatri -%}promo_coupon_{{i}}_value{%- endcapture -%}
-				{%- capture dieukien -%}promo_coupon_{{i}}_condition{%- endcapture -%}
-				{%if settings[enable_slide]%}
+				{%- include 'coupon_slot', idx: i -%}
+				{%- if cp_on -%}
 				<div class="box-cpou-dk {% if forloop.last == true %}last-cpou{% endif %}">
 					<div class="item_list_coupon">
 						<div class="money_coupon">
-							{%- if settings[image] != blank -%}
+							{%- if cp_image != blank -%}
 							<img class="money_coupon__img lazyload" width="110" height="85"
 								src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVQI12NgAAIABQAABjE+ibYAAAAASUVORK5CYII="
-								data-src="{{ settings[image] | img_url: 'compact' }}"
-								alt="{{ settings[code] }}"
+								data-src="{{ cp_image }}"
+								alt="{{ cp_code }}"
 								onerror="this.onerror=null;this.remove();">
 							{%- endif -%}
-							{{settings[price]}}
+							{{cp_amount}}
 						</div>
 						<div class="content_coupon">
 							<div class="boz-left">
 								<div class="zip_coupon">
-									Mã giảm giá <b>{{settings[code]}}</b>
+									Mã giảm giá <b>{{cp_code}}</b>
 								</div>
 								<div class="noidung_coupon">
-									{{settings[giatri]}}
+									{{cp_value}}
 								</div>
 							</div>
 							<div class="boz-right">
-								<button class="btn dis_copy min-h-[44px] inline-flex items-center justify-center px-3" data-copy="{{settings[code]}}">
+								<button class="btn dis_copy min-h-[44px] inline-flex items-center justify-center px-3" data-copy="{{cp_code}}">
 									<span>Sao chép</span>
 								</button>
 								<div class="dk_btn dk_btn_{{forloop.index}} min-h-[44px] inline-flex items-center">
@@ -65,7 +58,7 @@
 						</div>
 					</div>
 					<div class="contet_dk contet_dk_{{forloop.index}}">
-						{{settings[dieukien]}}
+						{{cp_cond}}
 					</div>
 				</div>
 				{%- endif -%}

@@ -8,9 +8,7 @@
   Hiệu ứng theo dự án tham khảo của người dùng (xadinhhoa.vercel.app/v2): Ken Burns zoom ảnh slide đang hiện, fade,
   mũi tên kính mờ (2026-10-16: bỏ mũi tên + chấm); tắt khi prefers-reduced-motion. Cập nhật cùng ngày: text "chìm" (trắng trong mờ hoà vào ảnh)
   + nút là link chữ có mũi tên theo ảnh mẫu (bỏ nút viên thuốc).
-  2026-10-18: trang khác dùng lại được (templates/page.indexskinhealthy.bwt): gán trước khi include hero_lead_image /
-  hero_lead_eyebrow / hero_lead_text / hero_lead_sub / hero_lead_btn / hero_lead_url / hero_lead_label ⇒ Hero CHỈ gồm slide đó
-  (cấu hình riêng của trang, không lấy slide trang chủ). Trang chủ không gán ⇒ không đổi gì.
+  2026-12-13 (Zero-Bloat): gỡ nhánh hero_lead_* — chỉ landing Skin Healthy (đã bỏ) dùng.
   2026-11-03 (người dùng): mỗi slide thêm ô Video (home_hero_video / home_hero_video_N) — dán nguyên mã <iframe> YouTube, link YouTube
   (watch / youtu.be / embed / shorts) hoặc link file .mp4/.webm. Slide có video: ảnh (nếu có) làm ảnh chờ, video tắt tiếng tự chạy phủ kín
   Hero; autoplay Swiper DỪNG trong lúc video chạy, video chạy HẾT mới sang slide kế (assets/home-hero.js). Video nạp khi slide được
@@ -23,24 +21,6 @@
 {%- assign hero_slide_count = 0 -%}
 {%- assign hero_h1_done = false -%}
 {%- capture hero_slides -%}
-{%- if hero_lead_image != blank -%}
-  {%- assign hero_slide_count = 1 -%}
-  <div class="swiper-slide portal-hero__slide">
-    <img class="portal-hero__image" src="{{ hero_lead_image | img_url: '2048x2048' }}" data-hero-source="{{ hero_lead_image | img_url: '2048x2048' }}"
-      alt="{{ hero_lead_text | default: hero_lead_label | strip_newlines | escape }}" width="1920" height="1080" loading="eager" fetchpriority="high">
-    {%- comment -%} 18/11/2026 (team): lớp tối mờ đáy ảnh chỉ ở mobile — chữ tiêu đề/CTA đọc được trên vùng ảnh sáng (gradient slate-900 phủ mờ, không đổi màu chữ). {%- endcomment -%}
-    <div class="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-2/5 bg-gradient-to-t from-slate-900/60 to-transparent lg:hidden" aria-hidden="true"></div>
-    <div class="portal-hero__caption">
-      {%- if hero_lead_eyebrow != blank -%}<p class="portal-hero__eyebrow">{{ hero_lead_eyebrow | escape }}</p>{%- endif -%}
-      {%- if hero_lead_text != blank -%}{%- assign hero_h1_done = true -%}<h1 class="portal-hero__title" id="portal-hero-title">{{ hero_lead_text | escape | newline_to_br }}</h1>{%- endif -%}
-      {%- if hero_lead_sub != blank -%}<p class="portal-hero__sub">{{ hero_lead_sub | escape | newline_to_br }}</p>{%- endif -%}
-      {%- capture hero_cta_label -%}<span class="max-lg:hidden">{{ hero_lead_btn | default: 'Đặt lịch tư vấn' | escape }}</span><span class="animate-shine bg-gradient-to-r from-primary from-40% via-white via-50% to-primary to-60% bg-clip-text text-base text-transparent lg:hidden" data-pc-motion>{{ settings.home_hero_btn_short_text | default: 'Đặt lịch' | escape }}</span><i class="inline-flex leading-none" aria-hidden="true">{% include 'ui_icon', name: 'arrow-right', size: 'em' %}</i>{%- endcapture -%}
-      {%- assign hero_cta_href = hero_lead_url | default: '/dat-lich-tu-van' | escape -%}
-      <div class="portal-hero__cta"><a href="{{ hero_cta_href }}" class="inline-flex min-h-[44px] items-center justify-center gap-2 font-semibold text-primary no-underline max-lg:rounded-full max-lg:bg-primary-darkest max-lg:px-5 lg:rounded-full lg:bg-btn lg:px-6 lg:text-base lg:text-white lg:transition-colors lg:hover:bg-btn-hover">{{ hero_cta_label }}</a></div>
-    </div>
-  </div>
-{%- endif -%}
-{%- if hero_lead_image == blank -%}
 {%- for i in (1..5) -%}
   {%- if i == 1 -%}
     {%- assign hero_image = settings.home_hero_image -%}
@@ -138,23 +118,22 @@
       {%- unless hero_h1_done -%}{%- assign hero_h1_done = true -%}<h1 class="portal-hero__title" id="portal-hero-title">{{ hero_text | escape | newline_to_br }}</h1>
       {%- else -%}<h2 class="portal-hero__title">{{ hero_text | escape | newline_to_br }}</h2>{%- endunless -%}
       {%- endif -%}
-      {%- capture hero_cta_label -%}<span class="max-lg:hidden">{{ hero_btn | escape }}</span><span class="animate-shine bg-gradient-to-r from-primary from-40% via-white via-50% to-primary to-60% bg-clip-text text-base text-transparent lg:hidden" data-pc-motion>{{ settings.home_hero_btn_short_text | default: 'Đặt lịch' | escape }}</span><i class="inline-flex leading-none" aria-hidden="true">{% include 'ui_icon', name: 'arrow-right', size: 'em' %}</i>{%- endcapture -%}
+      {%- capture hero_cta_label -%}<span class="max-lg:hidden">{{ hero_btn | escape }}</span><span class="animate-shine bg-gradient-to-r from-primary from-40% via-white via-50% to-primary to-60% bg-clip-text text-base text-transparent lg:hidden" data-pc-motion>{{ 'Đặt lịch' | escape }}</span><i class="inline-flex leading-none" aria-hidden="true">{% include 'ui_icon', name: 'arrow-right', size: 'em' %}</i>{%- endcapture -%}
       {%- assign hero_cta_href = hero_url | default: '/dat-lich-tu-van' | escape -%}
       <div class="portal-hero__cta"><a href="{{ hero_cta_href }}" class="inline-flex min-h-[44px] items-center justify-center gap-2 font-semibold text-primary no-underline max-lg:rounded-full max-lg:bg-primary-darkest max-lg:px-5 lg:rounded-full lg:bg-btn lg:px-6 lg:text-base lg:text-white lg:transition-colors lg:hover:bg-btn-hover">{{ hero_cta_label }}</a></div>
     </div>
   </div>
   {%- endif -%}
 {%- endfor -%}
-{%- endif -%}
 {%- endcapture -%}
 {%- if hero_slide_count > 0 -%}
-<section class="hero portal-hero" data-portal-hero data-delay="{{ settings.home_hero_delay | default: 5000 }}" data-autoplay="{{ settings.home_hero_autoplay }}" aria-roledescription="carousel" aria-label="{{ hero_lead_label | default: settings.store_name | default: store.name | escape }}">
+<section class="hero portal-hero" data-portal-hero data-delay="{{ settings.home_hero_delay | default: 5000 }}" data-autoplay="{{ settings.home_hero_autoplay }}" aria-roledescription="carousel" aria-label="{{ settings.store_name | default: store.name | escape }}">
   <div class="portal-hero__media swiper-container" id="portalHeroMedia">
     <div class="swiper-wrapper">{{ hero_slides }}</div>
     {%- comment -%} 2026-10-16 (người dùng): bỏ chấm phân trang + mũi tên trước/sau — slide tự chạy, vuốt để chuyển. {%- endcomment -%}
   </div>
   {%- comment -%} 12/11/2026 (chủ dự án, ảnh UNIQLO): thẻ cảnh báo lừa đảo giao hàng nổi góc trên-trái Hero trang chủ (header.bwt bỏ dải vàng ở trang chủ). {%- endcomment -%}
-  {%- if hero_lead_image == blank -%}{% include 'ui_notice_bar', notice_variant: 'hero' %}{%- endif -%}
+  {% include 'ui_notice_bar', notice_variant: 'hero' %}
   {%- unless hero_h1_done -%}<h1 class="portal-hero__sr">{{ settings.store_name | default: store.name | escape }}</h1>{%- endunless -%}
 </section>
 {%- else -%}

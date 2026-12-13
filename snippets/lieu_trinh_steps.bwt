@@ -21,14 +21,16 @@
       {%- assign k_text = 'lt_step_' | append: i | append: '_text' -%}
       {%- case i -%}{%- when 1 -%}{%- assign lt_si = lt_buoc1 -%}{%- when 2 -%}{%- assign lt_si = lt_buoc2 -%}{%- when 3 -%}{%- assign lt_si = lt_buoc3 -%}{%- when 4 -%}{%- assign lt_si = lt_buoc4 -%}{%- else -%}{%- assign lt_si = lt_buoc5 -%}{%- endcase -%}
       {%- if lt_si == blank and settings[k_img] != blank -%}{%- assign lt_si = settings[k_img] -%}{%- endif -%}
-      {%- if settings[k_title] != blank -%}
-      {%- assign lt_st = settings[k_title] | replace: '[ten]', lt_short -%}
+      {%- comment -%} Lô C1 (13/12/2026): blog "lieu-trinh-cac-buoc" có bài ⇒ tiêu đề/tóm tắt bài thứ i thay lt_step_N_title/_text. {%- endcomment -%}
+      {%- include 'blog_item', bi_blog: 'lieu-trinh-cac-buoc', bi_idx: i, bi_kt: k_title, bi_kb: k_text -%}
+      {%- if bi_title != blank -%}
+      {%- assign lt_st = bi_title | replace: '[ten]', lt_short -%}
       <li class="lt-card lt-step">
         {%- if lt_si != blank -%}<div class="lt-media lt-media--4x3"><img src="{{ lt_si | img_url: 'large' }}" alt="{{ lt_st | escape }}" width="1200" height="900" loading="lazy" decoding="async"></div>{%- elsif lt_any -%}{%- case i -%}{%- when 1 -%}{%- assign lt_sicon = 'microscope' -%}{%- when 2 -%}{%- assign lt_sicon = 'soap-dispenser-droplet' -%}{%- when 3 -%}{%- assign lt_sicon = 'wand-sparkles' -%}{%- when 4 -%}{%- assign lt_sicon = 'shield-check' -%}{%- else -%}{%- assign lt_sicon = 'chart-line' -%}{%- endcase -%}<div class="lt-media lt-media--4x3 lt-media--icon"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: lt_sicon, size: 'em' %}</i></div>{%- endif -%}
         <div class="lt-card__body">
           <span class="lt-num">Bước 0{{ i }}</span>
           <h3 class="lt-card__title">{{ lt_st | escape }}</h3>
-          {%- if settings[k_text] != blank -%}<p class="lt-card__text">{{ settings[k_text] | replace: '[ten]', lt_short | escape }}</p>{%- endif -%}
+          {%- if bi_body != blank -%}<p class="lt-card__text">{{ bi_body | replace: '[ten]', lt_short | escape }}</p>{%- endif -%}
         </div>
       </li>
       {%- endif -%}

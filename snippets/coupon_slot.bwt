@@ -1,0 +1,50 @@
+{%- comment -%}
+  coupon_slot.bwt — Lô C1 Zero-Bloat (13/12/2026). Chuẩn hoá 1 mã giảm giá thứ `idx` (1..6) thành biến dùng chung:
+  cp_on, cp_code, cp_amount, cp_value, cp_cond, cp_time, cp_type, cp_image.
+  Native-First: nếu blog "ma-giam-gia" có bài ⇒ bài thứ idx là mã thứ idx:
+    - Tiêu đề bài = mô tả ưu đãi (cp_value); Tóm tắt bài = điều kiện áp dụng (cp_cond); Ảnh đại diện = cp_image.
+    - Tag: "code:ABC10" (mã, bắt buộc), "giam:50K" hoặc "giam:10%" (mức giảm), "het-han:31/12/2026", "loai:freeship".
+  Chưa có bài nào ⇒ dùng lại promo_coupon_N_* (Cài đặt › Mã giảm giá) như cũ. Lô C2 xoá các setting này sau khi
+  Admin đã nhập đủ bài.
+{%- endcomment -%}
+{%- capture cp_k_en -%}promo_coupon_{{ idx }}_enable{%- endcapture -%}
+{%- capture cp_k_code -%}promo_coupon_{{ idx }}_code{%- endcapture -%}
+{%- capture cp_k_amount -%}promo_coupon_{{ idx }}_min_order{%- endcapture -%}
+{%- capture cp_k_value -%}promo_coupon_{{ idx }}_value{%- endcapture -%}
+{%- capture cp_k_cond -%}promo_coupon_{{ idx }}_condition{%- endcapture -%}
+{%- capture cp_k_time -%}promo_coupon_{{ idx }}_expires{%- endcapture -%}
+{%- capture cp_k_type -%}promo_coupon_{{ idx }}_type{%- endcapture -%}
+{%- capture cp_k_image -%}promo_coupon_{{ idx }}_image{%- endcapture -%}
+{%- assign cp_on = settings[cp_k_en] -%}
+{%- assign cp_code = settings[cp_k_code] -%}
+{%- assign cp_amount = settings[cp_k_amount] -%}
+{%- assign cp_value = settings[cp_k_value] -%}
+{%- assign cp_cond = settings[cp_k_cond] -%}
+{%- assign cp_time = settings[cp_k_time] -%}
+{%- assign cp_type = settings[cp_k_type] -%}
+{%- assign cp_image = '' -%}
+{%- if settings[cp_k_image] != blank -%}{%- assign cp_image = settings[cp_k_image] | img_url: 'compact' -%}{%- endif -%}
+{%- assign cp_blog = blogs['ma-giam-gia'] -%}
+{%- if cp_blog.articles.size > 0 -%}
+  {%- assign cp_on = false -%}
+  {%- for cp_a in cp_blog.articles limit: 6 -%}
+    {%- if forloop.index == idx -%}
+      {%- assign cp_value = cp_a.title -%}
+      {%- assign cp_cond = cp_a.summary | strip_html | strip -%}
+      {%- assign cp_image = '' -%}
+      {%- if cp_a.image.src != blank -%}{%- assign cp_image = cp_a.image.src | img_url: 'compact' -%}{%- endif -%}
+      {%- assign cp_code = '' -%}
+      {%- assign cp_amount = '' -%}
+      {%- assign cp_time = '' -%}
+      {%- assign cp_type = '' -%}
+      {%- for cp_t in cp_a.tags -%}
+        {%- if cp_t contains 'code:' -%}{%- assign cp_code = cp_t | remove_first: 'code:' | strip -%}
+        {%- elsif cp_t contains 'giam:' -%}{%- assign cp_amount = cp_t | remove_first: 'giam:' | strip -%}
+        {%- elsif cp_t contains 'het-han:' -%}{%- assign cp_time = cp_t | remove_first: 'het-han:' | strip -%}
+        {%- elsif cp_t contains 'loai:' -%}{%- assign cp_type = cp_t | remove_first: 'loai:' | strip -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- if cp_code != blank -%}{%- assign cp_on = true -%}{%- endif -%}
+    {%- endif -%}
+  {%- endfor -%}
+{%- endif -%}

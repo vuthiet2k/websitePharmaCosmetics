@@ -4,6 +4,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkBloat } from './lib/config-bloat.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SCHEMA_PATH = path.join(ROOT, 'configs', 'settings_schema.json');
@@ -11,28 +12,22 @@ const DATA_PATH = path.join(ROOT, 'configs', 'settings_data.json');
 
 const NEED_DEFAULT = new Set(['text', 'textarea', 'checkbox', 'color', 'select', 'radio']);
 const FORBID_DEFAULT = new Set(['image', 'collection', 'blog', 'page', 'link_list', 'snippet', 'font']);
-const COLOR_GROUP = 'Theme & Màu sắc';
+const COLOR_GROUP = 'Thương hiệu, Màu sắc & Header';
 
-// Quy ước tiền tố được phép theo từng nhóm Page-First (ảnh đuôi file Sapo như favicon.png được miễn).
+// Quy ước tiền tố theo 7 nhóm Zero-Bloat (Lô D, 13/12/2026; ảnh đuôi file Sapo như favicon.png được miễn).
 const GROUP_PREFIXES = {
-  'Theme & Màu sắc': ['color_', 'header_topbar_', 'theme_'],
-  'Header & Điều hướng': ['delivery_alert_', 'header_'],
-  'Khuyến mãi, Voucher & Popup': ['promo_'],
-  'Trang chủ — Bố cục, Hero & Portal': ['home_', 'portal_'],
-  'Trang chủ — Các khối nội dung': ['home_', 'promo_coupon_home_'],
-  'Trang danh mục': ['card_', 'collection_', 'filter_', 'product_recent_', 'product_upsell_'],
-  'Trang sản phẩm': ['product_', 'return_policy_', 'shipping_policy_'],
-  'Giỏ hàng': ['cart_'],
-  'Blog & Video': ['blog_', 'feed_', 'news_', 'video_'],
-  'Mobile': ['mobile_'],
-  'Chân trang': ['footer_'],
-  'Liên hệ, Cửa hàng & Đặt lịch': ['booking_', 'contact_', 'store_'],
-  'Skin Healthy — Cấu hình Theme': ['skinhealthy_', 'spa_'],
-  'Trang liệu trình (Sản phẩm)': ['lt_'],
-  'Trợ lý Chat AI & CRM': ['ai_chat_', 'crm_'],
-  'Soi da AI & Khảo sát làn da': ['ai_skin_scan_', 'quiz_', 'skin_'],
-  'Trang Về chúng tôi': ['about_'],
-  'Trang chuyên khoa': ['clinical_', 'expert_', 'ingredient_', 'loyalty_', 'testimonial_'],
+  'Thương hiệu, Màu sắc & Header': ['color_', 'header_topbar_', 'theme_', 'delivery_alert_', 'header_', 'mobile_'],
+  'Trang chủ & Khuyến mãi': ['home_', 'portal_', 'promo_coupon_home_', 'promo_'],
+  'Danh mục, Sản phẩm & Giỏ hàng': [
+    'card_', 'collection_', 'filter_', 'product_recent_', 'product_upsell_',
+    'product_', 'return_policy_', 'shipping_policy_', 'lt_', 'cart_',
+  ],
+  'Blog & Trang nội dung': [
+    'blog_', 'feed_', 'news_', 'video_', 'about_',
+    'clinical_', 'expert_', 'ingredient_', 'loyalty_', 'testimonial_', 'spa_',
+  ],
+  'Chân trang, Liên hệ & Đặt lịch': ['footer_', 'booking_', 'contact_', 'store_'],
+  'Trợ lý AI, Soi da & CRM': ['ai_chat_', 'crm_', 'ai_skin_scan_', 'quiz_', 'skin_'],
   'Tài khoản, SEO & Hệ thống': ['account_', 'auth_', 'business_', 'geo_', 'seo_', 'system_'],
 };
 
@@ -140,6 +135,7 @@ function main() {
     checkGroupFields(group, seenIds, expectedDataIds, errors);
   }
   checkSettingsData(data, expectedDataIds, errors);
+  const bloat = checkBloat(schema, ROOT, errors);
 
   if (errors.length) {
     console.error(`lint:config-health FAIL (${errors.length} lỗi):`);
@@ -151,6 +147,10 @@ function main() {
   console.log(
     `lint:config-health: OK (${schema.length} nhóm, ${seenIds.size} trường schema, ` +
     `${expectedDataIds.size} key data đồng bộ, 0 màu rò rỉ, 0 key mồ côi)`
+  );
+  console.log(
+    `  Zero-Bloat: ${bloat.fields} trường, ${bloat.slots} slot đánh số, ` +
+    `${bloat.dead.length} dead key (chưa dùng trong templates/snippets/layouts/assets)`
   );
 }
 
