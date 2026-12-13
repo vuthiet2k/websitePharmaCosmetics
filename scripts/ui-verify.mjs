@@ -25,7 +25,7 @@ const OUT = path.join(ROOT, 'ui-loop', 'reports');
 const STAMP = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 const SHOTS = path.join(OUT, 'shots', STAMP);
 const BASELINE = path.join(ROOT, 'ui-loop', 'baseline.json');
-// Git Bash (MSYS) đổi đối số "/collections/all" thành "C:/Program Files/Git/collections/all" — đổi ngược lại
+// Git Bash (MSYS) đổi đối số "/collections/all" thành tiền tố thư mục cài Git — đổi ngược lại về đường dẫn tương đối
 const args = process.argv.slice(2).map((a) => a.replace(/^[A-Za-z]:[\\/](?:Program Files[\\/])?Git(?=[\\/])/i, '').replace(/\\/g, '/'));
 const has = (f) => args.includes(f);
 
