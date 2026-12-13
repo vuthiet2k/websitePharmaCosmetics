@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haness.dev/ohp/1/healing-incident.schema.json",
+  "title": "Normalized production healing incident and causal reproduction proof",
+  "type": "object",
+  "required": ["schema", "id", "source", "frames", "uses", "files_allowed", "risk", "phase"],
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^H-[a-f0-9]{16}$"
+    },
+    "createdAt": {
+      "$ref": "common.schema.json#/$defs/isoDate"
+    },
+    "source": {
+      "enum": ["sentry", "otel"]
+    },
+    "payloadHash": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "message": {
+      "type": "string",
+      "maxLength": 8192
+    },
+    "frames": {
+      "type": "array",
+      "maxItems": 512,
+      "items": {
+        "type": "object",
+        "required": ["file", "symbol", "line", "owners"],
+        "properties": {
+          "file": {
+            "$ref": "common.schema.json#/$defs/relPath"
+          },
+          "symbol": {
+            "type": "string",
+            "minLength": 1
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "owners": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "uses": {
+      "$ref": "common.schema.json#/$defs/relPaths"
+    },
+    "files_allowed": {
+      "$ref": "common.schema.json#/$defs/relPaths"
+    },
+    "risk": {
+      "const": "high"
+    },
+    "phase": {
+      "enum": [
+        "NEEDS_CONTEXT",
+        "INGESTED",
+        "REPRODUCING",
+        "RED_PROVEN",
+        "FIXING",
+        "GREEN_VERIFIED",
+        "GOLDEN_LOCKED",
+        "PR_OPEN",
+        "FAILED"
+      ]
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reproduction": {
+      "$ref": "#/$defs/reproduction"
+    }
+  },
+  "$defs": {
+    "command": {
+      "type": "object",
+      "required": ["exitCode", "outputHash"],
+      "properties": {
+        "exitCode": {
+          "type": "integer"
+        },
+        "outputHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "durationMs": {
+          "type": ["number", "null"],
+          "minimum": 0
+        }
+      }
+    },
+    "reproduction": {
+      "type": "object",
+      "required": ["baseCommit", "testFile", "testHash", "baseline", "red"],
+      "properties": {
+        "baseCommit": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{40,64}$"
+        },
+        "testFile": {
+          "$ref": "common.schema.json#/$defs/relPath"
+        },
+        "testHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "baseline": {
+          "$ref": "#/$defs/command"
+        },
+        "red": {
+          "$ref": "#/$defs/command"
+        },
+        "green": {
+          "$ref": "#/$defs/command"
+        },
+        "goldenLocked": {
+          "const": true
+        }
+      }
+    }
+  }
+}

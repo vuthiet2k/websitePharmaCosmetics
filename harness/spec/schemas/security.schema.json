@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haness.dev/ohp/1/security.schema.json",
+  "title": "OHP security gate policy",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "exclude": { "$ref": "common.schema.json#/$defs/relPaths" },
+    "maxFileBytes": { "type": "integer", "minimum": 1, "maximum": 16777216 },
+    "advisoryFile": { "anyOf": [{ "type": "null" }, { "$ref": "common.schema.json#/$defs/relPath" }] },
+    "advisoryHook": { "type": ["string", "null"], "minLength": 1, "maxLength": 4096 },
+    "waivers": {
+      "type": "array",
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["file", "rule", "digest", "reason"],
+        "properties": {
+          "file": { "$ref": "common.schema.json#/$defs/relPath" },
+          "rule": { "type": "string", "minLength": 1 },
+          "digest": { "type": "string", "pattern": "^sha256:[a-f0-9]{64}$" },
+          "reason": { "type": "string", "minLength": 20, "maxLength": 1024 }
+        }
+      }
+    }
+  }
+}

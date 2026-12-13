@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haness.dev/ohp/1/battle-report.schema.json",
+  "title": "Measured battle calibration report",
+  "type": "object",
+  "required": ["schemaVersion", "mode", "scope", "ok", "metrics", "warnings", "observations"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "mode": { "enum": ["replay", "live"] },
+    "scope": { "type": "string" },
+    "ok": { "type": "boolean" },
+    "warnings": { "type": "array", "items": { "type": "string" } },
+    "metrics": {
+      "type": "object",
+      "required": ["firstPassYield", "falsePositiveRate", "catchRate", "averageAttempts", "estimatedCostUsd"],
+      "additionalProperties": false,
+      "properties": {
+        "firstPassYield": { "$ref": "#/$defs/ratio" },
+        "falsePositiveRate": { "$ref": "#/$defs/ratio" },
+        "catchRate": { "$ref": "#/$defs/ratio" },
+        "averageAttempts": { "type": "number", "minimum": 1 },
+        "estimatedCostUsd": { "type": "number", "minimum": 0 }
+      }
+    },
+    "observations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "adapter", "expectedRule", "caught", "cleanPassed", "repairedPassed", "attempts",
+          "estimatedCostUsd", "gates", "violations", "warnings"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string" },
+          "adapter": { "type": "string" },
+          "expectedRule": { "type": "string" },
+          "caught": { "type": "boolean" },
+          "cleanPassed": { "type": "boolean" },
+          "repairedPassed": { "type": "boolean" },
+          "firstPass": { "type": "boolean" },
+          "attempts": { "type": "integer", "minimum": 1 },
+          "estimatedCostUsd": { "type": "number", "minimum": 0 },
+          "gates": {
+            "type": "object",
+            "required": ["content"],
+            "additionalProperties": false,
+            "properties": {
+              "architecture": { "$ref": "#/$defs/timing" },
+              "duplicate": { "$ref": "#/$defs/timing" },
+              "content": {
+                "type": "object",
+                "required": ["faultMs", "repairMs"],
+                "additionalProperties": false,
+                "properties": {
+                  "faultStatus": { "enum": ["PASS", "FAIL", "SKIP", "ENV"] },
+                  "repairStatus": { "enum": ["PASS", "FAIL", "SKIP", "ENV"] },
+                  "faultMs": { "type": "number", "minimum": 0 },
+                  "repairMs": { "type": "number", "minimum": 0 }
+                }
+              }
+            }
+          },
+          "violations": {
+            "type": "object",
+            "required": ["faulty", "repaired"],
+            "additionalProperties": false,
+            "properties": {
+              "faulty": { "type": "array", "items": { "type": "object" } },
+              "repaired": { "type": "array", "items": { "type": "object" } }
+            }
+          },
+          "warnings": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "timing": {
+      "type": "object", "required": ["faultMs", "repairMs"], "additionalProperties": false,
+      "properties": {
+        "faultStatus": { "enum": ["PASS", "FAIL", "SKIP", "ENV"] },
+        "repairStatus": { "enum": ["PASS", "FAIL", "SKIP", "ENV"] },
+        "faultMs": { "type": "number", "minimum": 0 },
+        "repairMs": { "type": "number", "minimum": 0 }
+      }
+    },
+    "ratio": { "type": "number", "minimum": 0, "maximum": 1 }
+  }
+}

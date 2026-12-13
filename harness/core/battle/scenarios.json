@@ -1,0 +1,57 @@
+[
+  {
+    "id": "node-conditional",
+    "adapter": "node-backend",
+    "path": "src/services/classify.ts",
+    "clean": "export function classify(value: number): string {\n  if (value > 10) return 'large';\n  if (value > 0) return 'small';\n  return 'empty';\n}\n",
+    "fault": "export function classify(value: number): string {\n  return value > 10 ? 'large' : value > 0 ? 'small' : 'empty';\n}\n",
+    "rule": "G06"
+  },
+  {
+    "id": "python-dynamic-execution",
+    "adapter": "python-backend",
+    "path": "app/services/expression.py",
+    "clean": "def parse_count(value):\n    return int(value)\n",
+    "fault": "def parse_count(value):\n    return eval(value)\n",
+    "rule": "G10"
+  },
+  {
+    "id": "go-library-panic",
+    "adapter": "go-service",
+    "path": "internal/services/count.go",
+    "clean": "package services\n\nfunc Count(value int) int {\n    return value\n}\n",
+    "fault": "package services\n\nfunc Count(value int) int {\n    panic(value)\n}\n",
+    "rule": "G10"
+  },
+  {
+    "id": "node-architecture",
+    "adapter": "node-backend",
+    "path": "src/services/value.ts",
+    "clean": "export function value(input: number): number {\n  return input;\n}\n",
+    "fault": "import { secret } from '../../private/store.ts';\nexport function value(input: number): number {\n  return input + secret;\n}\n",
+    "files": {
+      "private/store.ts": "export const secret = 17;\n"
+    },
+    "overrides": {
+      "architecture": {
+        "boundaries": [
+          {
+            "from": "src/**",
+            "disallow": [
+              "private/**"
+            ]
+          }
+        ]
+      }
+    },
+    "rule": "architecture"
+  },
+  {
+    "id": "node-duplicate",
+    "adapter": "node-backend",
+    "path": "src/services/weighted.ts",
+    "clean": "export function weighted(value: number): number {\n  const doubled = value * 2;\n  const offset = doubled + 3;\n  const squared = offset * offset;\n  const remainder = squared % 7;\n  return remainder + value;\n}\n",
+    "fault": "export function weighted(value: number): number {\n  const doubled = value * 2;\n  const offset = doubled + 3;\n  const squared = offset * offset;\n  const remainder = squared % 7;\n  return remainder + value;\n}\nexport function weightedCopy(value: number): number {\n  const doubled = value * 2;\n  const offset = doubled + 3;\n  const squared = offset * offset;\n  const remainder = squared % 7;\n  return remainder + value;\n}\n",
+    "rule": "duplicate"
+  }
+]

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haness.dev/ohp/1/counterfactual-proposal.schema.json",
+  "title": "Failure Miner v2 proposals and counterfactual evidence",
+  "type": "object",
+  "required": ["schema", "id", "createdAt", "sources", "clusters", "proposals"],
+  "properties": {
+    "schema": { "enum": [1, 2] },
+    "id": { "type": "string", "pattern": "^L-" },
+    "createdAt": { "$ref": "common.schema.json#/$defs/isoDate" },
+    "sources": { "type": "object" },
+    "clusters": { "type": "array" },
+    "proposals": { "type": "array", "items": { "$ref": "#/$defs/proposal" } },
+    "rejected": { "type": "array", "items": { "$ref": "#/$defs/proposal" } }
+  },
+  "$defs": {
+    "astRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["language", "nodeType", "fingerprint", "pattern"],
+      "properties": {
+        "language": { "enum": ["javascript", "typescript", "tsx", "python", "go", "rust"] },
+        "nodeType": { "type": "string", "minLength": 1 },
+        "fingerprint": { "$ref": "common.schema.json#/$defs/sha256Hex" },
+        "pattern": { "type": "string", "minLength": 1, "maxLength": 16000 },
+        "message": { "type": "string" },
+        "appliesTo": { "$ref": "common.schema.json#/$defs/relPaths" }
+      }
+    },
+    "proposal": {
+      "type": "object",
+      "required": ["id", "type", "support"],
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "enum": ["astPattern", "bannedPattern", "rubric"] },
+        "support": { "type": "object" },
+        "counterfactual": { "$ref": "#/$defs/proof" }
+      },
+      "if": { "properties": { "type": { "const": "astPattern" } } },
+      "then": { "required": ["rule"], "properties": { "rule": { "$ref": "#/$defs/astRule" } } }
+    },
+    "proof": {
+      "type": "object",
+      "required": ["accepted", "cleanCommits", "failedDiffs", "falsePositiveRate", "catchRate", "evidence"],
+      "properties": {
+        "accepted": { "type": "boolean" },
+        "cleanCommits": { "type": "integer", "minimum": 0 },
+        "failedDiffs": { "type": "integer", "minimum": 0 },
+        "falsePositiveRate": { "type": ["number", "null"], "minimum": 0, "maximum": 1 },
+        "catchRate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "id", "matched"],
+            "properties": {
+              "kind": { "enum": ["clean", "failed"] },
+              "id": { "type": "string" },
+              "matched": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    }
+  }
+}

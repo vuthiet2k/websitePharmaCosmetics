@@ -1,17 +1,22 @@
 {
   "$generated": {
-    "specVersion": "1.0.0",
+    "specVersion": "8.0.1",
     "adapter": "generic",
+    "packs": [
+      "startup-fast"
+    ],
     "sources": [
       "templates/harness.config.base.json",
+      "packs/startup-fast.json",
       "adapters/generic.json",
       "harness.overrides.json"
     ],
     "warning": "Không sửa tay"
   },
   "adapter": "generic",
+  "enforcement": "enforce",
   "runtime": {
-    "nodeMin": 22
+    "nodeMin": "22.13.0"
   },
   "sourceRoots": {
     "code": [
@@ -64,8 +69,10 @@
     "lineLimits": {
       ".vue": 250,
       ".ts": 200,
+      ".tsx": 200,
       ".js": 200,
       ".mjs": 200,
+      ".cjs": 200,
       "default": 300
     },
     "maxLineLength": 120,
@@ -81,22 +88,53 @@
     "noNestedTernary": true,
     "hardcodeLiteralThreshold": 4,
     "forbidAbsolutePaths": true,
-    "bannedPatterns": []
+    "bannedPatterns": [],
+    "blockOutsideRoot": true,
+    "astPatterns": []
+  },
+  "exemptions": {
+    "testFiles": [
+      "**/*.test.*",
+      "**/*.spec.*",
+      "tests/**",
+      "**/__tests__/**"
+    ],
+    "agentNotes": [
+      ".agent/progress.txt",
+      ".agent/decisions.md"
+    ],
+    "absolutePathAllow": [
+      "**/*.example.json",
+      "**/fixtures/**",
+      "docs/**",
+      ".claude/agents/**",
+      ".claude/commands/**",
+      ".clinerules/**",
+      "PLAN-REFACTOR-UI.md"
+    ],
+    "pragma": "harness-allow"
   },
   "protectedPaths": [
     "tests/protected/**",
     "harness/**",
     ".claude/**",
     "harness.config.json",
+    "harness.overrides.json",
+    "CLAUDE.md",
     ".agent/feature_list.json",
     ".agent/harness.lock.json",
     ".agent/project.json",
-    ".agent/prompts/**"
+    ".agent/prompts/**",
+    ".agent/state/**",
+    "CODEOWNERS",
+    ".github/CODEOWNERS",
+    "docs/CODEOWNERS"
   ],
   "riskPatterns": [
     "billing|payment|invoice|wallet|ledger|currency|money|price|refund",
     "auth|rbac|permission|acl|session|token|password|credential",
-    "state-?machine|workflow|transition"
+    "state-?machine|workflow|transition",
+    "thanh toán|hoá đơn|hóa đơn|ví điện tử|hoàn tiền|công nợ|phân quyền|mật khẩu|đăng nhập"
   ],
   "riskPaths": [],
   "checkPorts": [],
@@ -106,6 +144,8 @@
   ],
   "commands": {
     "lint": "npm run lint:guardrails",
+    "typecheck": null,
+    "test": "npm run test:skin-api",
     "build": "npm run build:pc",
     "testEnv": {
       "DATABASE_URL": "file:{{TMP_DB}}"
@@ -120,6 +160,7 @@
       "tamper",
       "scope",
       "content",
+      "architecture",
       "duplicate",
       "lint",
       "typecheck",
@@ -129,7 +170,7 @@
   },
   "budget": {
     "maxTasksPerRun": 2,
-    "maxAttemptsPerTask": 3,
+    "maxAttemptsPerTask": 4,
     "sameErrorHashLimit": 2,
     "builderTimeoutMin": 10,
     "maxWallClockMin": 45,
@@ -147,7 +188,10 @@
       "screenshots",
       "failed-diffs",
       "db-backups",
-      "spool-flushed"
+      "spool-flushed",
+      "evidence",
+      "telemetry",
+      "proposals"
     ]
   },
   "portability": {
@@ -159,5 +203,134 @@
   },
   "rubricExtra": [],
   "errorPatterns": [],
-  "bashAllow": ["git add", "git commit", "git pull --rebase", "git push origin hugopc_dev"]
+  "profiles": {
+    "selection": "auto",
+    "fast-lane": {
+      "maxFilesAllowed": 4,
+      "evaluator": false,
+      "arena": false,
+      "evidence": "lite"
+    },
+    "standard": {
+      "evaluator": true,
+      "arena": false,
+      "evidence": "full"
+    },
+    "high-assurance": {
+      "specTest": true,
+      "evaluator": true,
+      "arena": true,
+      "arenaCandidates": 3,
+      "evidence": "full",
+      "mutation": true
+    }
+  },
+  "orchestrator": {
+    "maxParallel": 5,
+    "worktreeDir": ".agent/worktrees",
+    "integrationBranch": "harness/integration",
+    "stateFiles": [
+      ".agent/feature_list.json",
+      ".agent/progress.txt",
+      ".agent/decisions.md"
+    ]
+  },
+  "architecture": {
+    "boundaries": [],
+    "forbidCycles": false
+  },
+  "providers": {
+    "builder": "claude-code",
+    "evaluator": "claude-code",
+    "specTest": "claude-code",
+    "arena": [],
+    "options": {}
+  },
+  "graph": {
+    "modules": [],
+    "hotspotWindow": 500,
+    "scipFile": null
+  },
+  "router": {
+    "enabled": true,
+    "candidates": [],
+    "minSamples": 2,
+    "costWeight": 0.4,
+    "escalateBelow": 0.5,
+    "maxCostUsdPerRun": null,
+    "pricing": {},
+    "taskTypes": []
+  },
+  "learn": {
+    "minClusterSize": 2,
+    "minPatternTasks": 2,
+    "maxExamples": 3,
+    "replayCommits": 50,
+    "maxFalsePositiveRate": 0,
+    "maxPatternCandidates": 32
+  },
+  "evidence": {
+    "algorithm": "sha256",
+    "requireSigning": false,
+    "publicKeys": {}
+  },
+  "governance": {
+    "minApprovals": 1,
+    "codeowners": null,
+    "requireSignatures": false,
+    "requireImmutableAudit": false,
+    "rules": [],
+    "reviewers": {}
+  },
+  "audit": {
+    "enabled": false,
+    "maxEntries": 10000
+  },
+  "sandbox": {
+    "enabled": false,
+    "driver": "docker",
+    "allowNativeFallback": false,
+    "image": "node:22-bookworm",
+    "memory": "512m",
+    "cpus": 1,
+    "pidsLimit": 128,
+    "timeoutMs": 600000,
+    "maxSnapshots": 128,
+    "egress": {
+      "enabled": false,
+      "allowDomains": [],
+      "maxRequests": 64,
+      "maxCostUsd": 1,
+      "requestCostUsd": 0.05,
+      "ttlMs": 900000,
+      "credentials": {}
+    }
+  },
+  "security": {
+    "exclude": [],
+    "maxFileBytes": 2097152,
+    "advisoryFile": null,
+    "advisoryHook": null,
+    "waivers": []
+  },
+  "forge": {
+    "driver": "github",
+    "owner": null,
+    "repo": null,
+    "apiBaseUrl": "https://api.github.com",
+    "base": "main",
+    "timeoutMs": 30000
+  },
+  "healing": {
+    "sourcePrefixes": [
+      "/workspace"
+    ],
+    "testExtension": "test.mjs",
+    "testTimeoutMs": 120000
+  },
+  "bashAllow": [
+    "git add",
+    "git commit",
+    "git pull --rebase"
+  ]
 }

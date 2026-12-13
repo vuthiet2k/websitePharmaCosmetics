@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haness.dev/ohp/1/trust-store.schema.json",
+  "title": "OHP — Ed25519 Public Key Trust Store with Lifecycle Metadata",
+  "type": "object",
+  "propertyNames": {
+    "pattern": "^[A-Za-z0-9_-]{1,128}$"
+  },
+  "additionalProperties": {
+    "anyOf": [
+      {
+        "type": "string",
+        "pattern": "^-----BEGIN PUBLIC KEY-----"
+      },
+      {
+        "$ref": "#/$defs/keyEntry"
+      }
+    ]
+  },
+  "$defs": {
+    "keyEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "publicKey"
+      ],
+      "properties": {
+        "publicKey": {
+          "type": "string",
+          "pattern": "^-----BEGIN PUBLIC KEY-----"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "retired",
+            "revoked"
+          ]
+        },
+        "validFrom": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expiresAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revokedAt": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revokedReason": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,118 @@
+// Bộ nhớ dài hạn (docs/02 §6, P6): SQLite FTS5 qua node:sqlite. memory.db là cache dựng lại được từ vault + spool.
+import fs from 'node:fs';
+import path from 'node:path';
+import { ensureDir, walkFiles, readJson, exists } from '../util/fsx.mjs';
+import { projectPaths, loadMachine, resolveVault, vaultProjectDir } from '../paths.mjs';
+import { spoolDir } from '../archiver.mjs';
+
+const TEXT = /\.(md|txt|log|jsonl?|patch)$/;
+let sqlite = null;
+
+export async function openDb(file) {
+  if (!sqlite) {
+    const prev = process.emitWarning;
+    process.emitWarning = (w, ...rest) => (String(w).includes('SQLite') ? undefined : prev.call(process, w, ...rest));
+    try {
+      sqlite = await import('node:sqlite');
+    } finally {
+      process.emitWarning = prev;
+    }
+  }
+  ensureDir(path.dirname(file));
+  const db = new sqlite.DatabaseSync(file);
+  db.exec(`CREATE VIRTUAL TABLE IF NOT EXISTS docs
+    USING fts5(path, kind, source, content, tokenize='unicode61 remove_diacritics 2');
+    CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);`);
+  return db;
+}
+
+export function dbFile(root) {
+  return path.join(projectPaths(root).cache, 'memory.db');
+}
+
+function kindOf(rel) {
+  const top = rel.split('/')[0];
+  return ['archive', 'sessions', 'failed-diffs', 'db-backups', 'screenshots'].includes(top) ? top : 'note';
+}
+
+function chunks(text, size = 4000) {
+  const out = [];
+  for (let i = 0; i < text.length; i += size) out.push(text.slice(i, i + size));
+  return out.length ? out : [''];
+}
+
+export function locateVaultDir(root, env = process.env) {
+  const p = projectPaths(root);
+  const project = readJson(p.project, null);
+  if (!project) return null;
+  const vault = resolveVault({
+    vaultId: project.vaultId,
+    env,
+    machine: loadMachine(env),
+    machineLocal: readJson(p.machineLocal, null),
+  });
+  return vault ? vaultProjectDir(vault.root, project.projectId) : null;
+}
+
+/** Dựng lại index từ vault + spool + ghi chú hot (.agent/progress.txt, decisions.md). */
+export async function reindex(root, { vaultDir, env } = {}) {
+  const p = projectPaths(root);
+  const project = readJson(p.project, null);
+  const file = dbFile(root);
+  fs.rmSync(file, { force: true });
+  const db = await openDb(file);
+  const insert = db.prepare('INSERT INTO docs (path, kind, source, content) VALUES (?, ?, ?, ?)');
+  const sources = [];
+  const vdir = vaultDir === undefined ? locateVaultDir(root, env) : vaultDir;
+  if (vdir) sources.push({ dir: vdir, source: 'vault' });
+  if (project) sources.push({ dir: spoolDir(root, project.projectId), source: 'spool' });
+  let count = 0;
+  db.exec('BEGIN');
+  for (const { dir, source } of sources) {
+    for (const rel of walkFiles(dir).filter((f) => TEXT.test(f))) {
+      for (const c of chunks(fs.readFileSync(path.join(dir, rel), 'utf8'))) {
+        insert.run(rel, kindOf(rel), source, c);
+        count += 1;
+      }
+    }
+  }
+  for (const [abs, rel] of [
+    [p.progress, '.agent/progress.txt'],
+    [p.decisions, '.agent/decisions.md'],
+  ]) {
+    if (exists(abs)) {
+      insert.run(rel, 'note', 'hot', fs.readFileSync(abs, 'utf8'));
+      count += 1;
+    }
+  }
+  db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)').run('indexedAt', new Date().toISOString());
+  db.exec('COMMIT');
+  db.close();
+  return { documents: count, sources: sources.map((s) => s.source) };
+}
+
+// Biến chuỗi người dùng thành truy vấn FTS5 an toàn (mỗi từ là một cụm trong nháy kép).
+export function toFtsQuery(q) {
+  const terms = String(q)
+    .split(/\s+/)
+    .map((t) => t.replace(/"/g, ''))
+    .filter(Boolean);
+  return terms.map((t) => `"${t}"`).join(' ');
+}
+
+export async function search(root, q, { limit = 10 } = {}) {
+  const file = dbFile(root);
+  if (!exists(file)) await reindex(root);
+  const db = await openDb(file);
+  try {
+    const rows = db
+      .prepare(
+        `SELECT path, kind, source, snippet(docs, 3, '[', ']', '…', 12) AS snippet, bm25(docs) AS score
+      FROM docs WHERE docs MATCH ? ORDER BY score LIMIT ?`,
+      )
+      .all(toFtsQuery(q), limit);
+    return rows.map((r) => ({ ...r, score: Number(r.score.toFixed(3)) }));
+  } finally {
+    db.close();
+  }
+}

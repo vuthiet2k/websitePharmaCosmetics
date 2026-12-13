@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haness.dev/ohp/1/bench-report.schema.json",
+  "title": "OHP — HANESS-Bench A/B Report (ADR-0023)",
+  "type": "object",
+  "additionalProperties": true,
+  "required": ["schema", "suite", "mode", "generatedAt"],
+  "properties": {
+    "schema": { "const": 1 },
+    "suite": { "type": "string", "minLength": 1 },
+    "mode": { "enum": ["replay", "live"] },
+    "generatedAt": { "$ref": "common.schema.json#/$defs/isoDate" },
+    "durationMs": { "type": "integer", "minimum": 0 },
+    "raw": { "$ref": "#/$defs/metrics" },
+    "governed": { "$ref": "#/$defs/metrics" },
+    "delta": { "type": "object" },
+    "tasks": { "type": "array" },
+    "markdown": { "type": "string" }
+  },
+  "$defs": {
+    "metrics": {
+      "type": "object",
+      "required": ["firstPassYield", "securityBlockRate", "architectureBlockRate", "regressionRate", "mutationScore", "costPerGreenPrUsd"],
+      "properties": {
+        "firstPassYield": { "type": "number", "minimum": 0, "maximum": 1 },
+        "securityBlockRate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "architectureBlockRate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "regressionRate": { "type": "number", "minimum": 0, "maximum": 1 },
+        "mutationScore": { "type": "number", "minimum": 0, "maximum": 1 },
+        "costPerGreenPrUsd": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}
