@@ -119,7 +119,14 @@
     for (var i = 0; i < RULES.length; i++) {
       if (RULES[i].test(ctx)) { caseId = RULES[i].case_id; break; }
     }
-    return { tier: CASE_TIERS[caseId], case_id: caseId, red_flag: '', safety_flags: flags, excluded_actives: excludedActives(flags), scores: scores, top_skin_type: top };
+    var res = { tier: CASE_TIERS[caseId], case_id: caseId, red_flag: '', safety_flags: flags, excluded_actives: excludedActives(flags), scores: scores, top_skin_type: top };
+    try {
+      if (typeof localStorage !== 'undefined') {
+        var skinMap = { dau: 'Da dầu', kho: 'Da khô', honhop: 'Da hỗn hợp', nhaycam: 'Da nhạy cảm', thuong: 'Da thường' };
+        localStorage.setItem('pc_skin_profile', JSON.stringify({ skinType: skinMap[top] || top || '', caseId: caseId, ts: Date.now() }));
+      }
+    } catch (e) {}
+    return res;
   }
 
   function activesInText(text) {

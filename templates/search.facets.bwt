@@ -1,0 +1,29 @@
+{%- layout none -%}
+{%- comment -%}
+  search.facets.bwt — Endpoint JSON nhẹ trả chỉ mục sản phẩm (id, vendor, type, tags, price)
+  cho bộ lọc chéo thời gian thực (cross-faceted filtering) trên trang danh mục / tìm kiếm.
+  Gọi: /search?view=facets&q=collections:<id>&page=1 (mỗi trang tối đa 100 SP).
+{%- endcomment -%}
+{%- paginate search.results by 100 -%}
+{
+  "total": {{ search.results_count | default: 0 }},
+  "pages": {{ paginate.pages | default: 1 }},
+  "page": {{ paginate.current_page | default: 1 }},
+  "items": [
+    {%- assign pc_f_first = true -%}
+    {%- for product in search.results -%}
+    {%- if product.object_type == 'product' or product.object_type == blank -%}
+    {%- unless pc_f_first -%},{%- endunless -%}
+    {%- assign pc_f_first = false -%}
+    {
+      "id": {{ product.id | json }},
+      "v": {{ product.vendor | json }},
+      "t": {{ product.product_type | json }},
+      "g": {{ product.tags | json }},
+      "p": {{ product.price_min | default: product.price | default: 0 }}
+    }
+    {%- endif -%}
+    {%- endfor -%}
+  ]
+}
+{%- endpaginate -%}

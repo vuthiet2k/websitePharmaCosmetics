@@ -7,11 +7,18 @@
 {%- endcomment -%}
 <div class="filter-content">
 	<div class="filter-container">
+		<div id="afw-skin-profile-wrap" class="mb-3 hidden">
+			<button type="button" id="afw-skin-profile-btn" class="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-xl border border-solid border-primary bg-brand-tint px-3 py-2 text-sm font-semibold text-brand-deep transition-colors hover:bg-primary hover:text-white">
+				{% include 'ui_icon', name: 'sparkles', size: 18 %}
+				<span>Lọc theo hồ sơ da của bạn</span>
+			</button>
+		</div>
 		<div class="aside-filter-groups flex w-full flex-col gap-[4px]">{%- comment -%} 20/11/2026: khoảng giữa nhóm 4px (CSS cũ gap 40px + padding 10px đã gỡ khỏi components.css) {%- endcomment -%}
 
 			{%- if settings.filter_type and collection.all_types.size > 0 -%}
 			<div class="filter-group border-0 border-b border-solid border-line-soft pb-2 last:border-b-0">
 				<h3 class="m-0"><button type="button" class="filter-group-toggle [&[aria-expanded=true]>svg]:rotate-180 [&>svg]:transition-transform flex min-h-[44px] min-[992px]:min-h-0 min-[992px]:py-2 w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent p-0 text-left text-sm font-bold uppercase tracking-wider text-brand-deep" aria-expanded="true"><span>{{ settings.filter_type_title | default: 'LOẠI SẢN PHẨM' }}</span>{% include 'ui_icon', name: 'chevron-down', size: 20 %}</button></h3>
+				<div class="filter-group-body">
 				<div class="filter-items-list flex flex-col [scrollbar-width:thin] [scrollbar-color:var(--pc-color-line)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-line">
 					{%- comment -%} 03/12/2026 (bộ lọc v2, tiêu chí 3): gộp loại chỉ khác hoa/thường (strip + downcase) thành 1 dòng — hiển thị cách viết đầu tiên, tick = OR mọi biến thể. Dùng tiền tố '§' + contains, không so sánh sau slice. {%- endcomment -%}
 					{%- assign afw_seen = '§' -%}
@@ -40,12 +47,14 @@
 					{%- endunless -%}{%- endif -%}
 					{%- endfor -%}
 				</div>
+				</div>
 			</div>
 			{%- endif -%}
 
 			{%- if settings.filter_tag1 and settings.filter_tag1_list != '' -%}
 			<div class="filter-group border-0 border-b border-solid border-line-soft pb-2 last:border-b-0">
 				<h3 class="m-0"><button type="button" class="filter-group-toggle [&[aria-expanded=true]>svg]:rotate-180 [&>svg]:transition-transform flex min-h-[44px] min-[992px]:min-h-0 min-[992px]:py-2 w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent p-0 text-left text-sm font-bold uppercase tracking-wider text-brand-deep" aria-expanded="true"><span>{{ settings.filter_tag1_title | default: 'BỘ LỌC' }}</span>{% include 'ui_icon', name: 'chevron-down', size: 20 %}</button></h3>
+				<div class="filter-group-body">
 				<div class="filter-items-list flex flex-col [scrollbar-width:thin] [scrollbar-color:var(--pc-color-line)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-line">
 					{%- assign tags1 = settings.filter_tag1_list | split: ';' -%}
 					{%- for t in tags1 -%}
@@ -58,6 +67,7 @@
 					{%- endif -%}
 					{%- endfor -%}
 				</div>
+				</div>
 			</div>
 			{%- endif -%}
 
@@ -65,6 +75,7 @@
 			<div class="filter-group border-0 border-b border-solid border-line-soft pb-2 last:border-b-0">
 				<h3 class="m-0"><button type="button" class="filter-group-toggle [&[aria-expanded=true]>svg]:rotate-180 [&>svg]:transition-transform flex min-h-[44px] min-[992px]:min-h-0 min-[992px]:py-2 w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent p-0 text-left text-sm font-bold uppercase tracking-wider text-brand-deep" aria-expanded="true"><span>{{ settings.filter_tag2_title | default: 'VẤN ĐỀ VỀ DA' }}</span>{% include 'ui_icon', name: 'chevron-down', size: 20 %}</button></h3>
 				{%- comment -%} 20/11/2026 (chủ dự án): đồng nhất — nhóm này cũng dùng checkbox như các nhóm khác (bỏ nút viên thuốc pill). {%- endcomment -%}
+				<div class="filter-group-body">
 				<div class="filter-items-list flex flex-col [scrollbar-width:thin] [scrollbar-color:var(--pc-color-line)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-line">
 					{%- assign tags2 = settings.filter_tag2_list | split: ';' -%}
 					{%- for t in tags2 -%}
@@ -77,12 +88,14 @@
 					{%- endif -%}
 					{%- endfor -%}
 				</div>
+				</div>
 			</div>
 			{%- endif -%}
 
 			{%- if settings.filter_tag3 and settings.filter_tag3_list != '' -%}
 			<div class="filter-group border-0 border-b border-solid border-line-soft pb-2 last:border-b-0">
 				<h3 class="m-0"><button type="button" class="filter-group-toggle [&[aria-expanded=true]>svg]:rotate-180 [&>svg]:transition-transform flex min-h-[44px] min-[992px]:min-h-0 min-[992px]:py-2 w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent p-0 text-left text-sm font-bold uppercase tracking-wider text-brand-deep" aria-expanded="true"><span>{{ settings.filter_tag3_title | default: 'BỘ LỌC' }}</span>{% include 'ui_icon', name: 'chevron-down', size: 20 %}</button></h3>
+				<div class="filter-group-body">
 				<div class="filter-items-list flex flex-col [scrollbar-width:thin] [scrollbar-color:var(--pc-color-line)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-line">
 					{%- assign tags3 = settings.filter_tag3_list | split: ';' -%}
 					{%- for t in tags3 -%}
@@ -95,12 +108,14 @@
 					{%- endif -%}
 					{%- endfor -%}
 				</div>
+				</div>
 			</div>
 			{%- endif -%}
 
 			{%- if settings.filter_vendor and collection.all_vendors.size > 0 -%}
 			<div class="filter-group border-0 border-b border-solid border-line-soft pb-2 last:border-b-0">
 				<h3 class="m-0"><button type="button" class="filter-group-toggle [&[aria-expanded=true]>svg]:rotate-180 [&>svg]:transition-transform flex min-h-[44px] min-[992px]:min-h-0 min-[992px]:py-2 w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent p-0 text-left text-sm font-bold uppercase tracking-wider text-brand-deep" aria-expanded="true"><span>{{ settings.filter_vendor_title | default: 'THƯƠNG HIỆU' }}</span>{% include 'ui_icon', name: 'chevron-down', size: 20 %}</button></h3>
+				<div class="filter-group-body">
 				<div class="filter-items-list flex flex-col [scrollbar-width:thin] [scrollbar-color:var(--pc-color-line)_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-button]:hidden [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-line">
 					{%- for vendor in collection.all_vendors -%}
 					{%- if vendor != '' -%}
@@ -111,12 +126,14 @@
 					{%- endif -%}
 					{%- endfor -%}
 				</div>
+				</div>
 			</div>
 			{%- endif -%}
 
 			{%- if settings.filter_price -%}
 			<div class="filter-group border-0 border-b border-solid border-line-soft pb-3 last:border-b-0">
 				<h3 class="m-0"><button type="button" class="filter-group-toggle [&[aria-expanded=true]>svg]:rotate-180 [&>svg]:transition-transform flex min-h-[44px] min-[992px]:min-h-0 min-[992px]:py-2 w-full cursor-pointer items-center justify-between gap-2 border-0 bg-transparent p-0 text-left text-sm font-bold uppercase tracking-wider text-brand-deep" aria-expanded="true"><span>{{ settings.filter_price_title | default: 'KHOẢNG GIÁ' }}</span>{% include 'ui_icon', name: 'chevron-down', size: 20 %}</button></h3>
+				<div class="filter-group-body">
 				<div class="filter-price-slider pt-1">
 					<div class="relative h-12" id="afw-price-ui">
 						<div class="absolute inset-x-3 top-1/2 -translate-y-1/2" id="afw-price-track">
@@ -132,6 +149,7 @@
 						<span id="afw-label-min">0đ</span>
 						<span id="afw-label-max">5.000.000đ+</span>
 					</div>
+				</div>
 				</div>
 			</div>
 			{%- endif -%}
@@ -245,6 +263,12 @@
 	   ════════════════════════════════════════════════ */
 	var FILTER_LIMIT = 8;
 
+	function _normVi(s) {
+		return String(s || '').toLowerCase()
+			.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+			.replace(/đ/g, 'd');
+	}
+
 	function isHidden(el) { return el.classList.contains('hidden'); }
 
 	/* 03/12/2026 (bộ lọc v2): mục có 0 sản phẩm bị ẩn bằng data-afw-zero — logic "Xem thêm"/tìm kiếm chỉ tính mục còn sống (getItems). */
@@ -309,7 +333,7 @@
 		var more = makeMoreButton(list, getItems, collapse);
 
 		searchWrap.querySelector('.filter-group-search').addEventListener('input', function () {
-			var q = this.value.trim().toLowerCase();
+			var q = _normVi(this.value.trim());
 			var matched = 0;
 			if (!q) {
 				collapse();
@@ -320,7 +344,7 @@
 			}
 			more.btn.classList.add('hidden');
 			getItems().forEach(function (item) {
-				var text = (item.querySelector('.sapo-filter-text') || item).textContent.trim().toLowerCase();
+				var text = _normVi((item.querySelector('.sapo-filter-text') || item).textContent.trim());
 				var show = text.indexOf(q) !== -1;
 				item.classList.toggle('hidden', !show);
 				if (show) matched++;
@@ -465,10 +489,211 @@
 		}).catch(function () { /* lỗi mạng ⇒ giữ 5.000.000 */ });
 	}
 
+	var _facetItems = null;
+
+	function _itemMatches(p, field, text, variants) {
+		var lv = String(text || '').trim().toLowerCase();
+		if (field === 'vendor') return String(p.v || '').trim().toLowerCase() === lv;
+		if (field === 'product_type.filter_key') {
+			var pt = String(p.t || '').trim().toLowerCase();
+			if (variants) {
+				return variants.split('§').some(function (v) { return v.trim().toLowerCase() === pt; });
+			}
+			return pt === lv;
+		}
+		if (field === 'tags') {
+			var tags = Array.isArray(p.g) ? p.g : [];
+			return tags.some(function (g) { return String(g || '').trim().toLowerCase() === lv; });
+		}
+		return false;
+	}
+
+	function _collectActiveGroups() {
+		var groups = {};
+		document.querySelectorAll('.aside-filter-groups .filter-checkbox-input:checked').forEach(function (inp) {
+			var g = inp.getAttribute('data-group') || inp.getAttribute('data-field');
+			if (!groups[g]) groups[g] = [];
+			groups[g].push({
+				field: inp.getAttribute('data-field'),
+				text: inp.getAttribute('data-text'),
+				variants: inp.getAttribute('data-variants') || ''
+			});
+		});
+		return groups;
+	}
+
+	function _matchesOtherGroups(p, activeGroups, excludeGroup, minP, maxP) {
+		if (p.p < minP || p.p > maxP) return false;
+		for (var g in activeGroups) {
+			if (g === excludeGroup) continue;
+			var arr = activeGroups[g];
+			var ok = arr.some(function (c) { return _itemMatches(p, c.field, c.text, c.variants); });
+			if (!ok) return false;
+		}
+		return true;
+	}
+
+	window.afwUpdateFacets = function (isInitial) {
+		if (!_facetItems) return;
+		var activeGroups = _collectActiveGroups();
+		var hasAnyFilter = Object.keys(activeGroups).length > 0;
+		var minP = elMin ? (parseInt(elMin.value, 10) || 0) : 0;
+		var maxP = (elMax && parseInt(elMax.value, 10) < PRICE_MAX) ? parseInt(elMax.value, 10) : Infinity;
+		if (minP > 0 || maxP < Infinity) hasAnyFilter = true;
+
+		document.querySelectorAll('.aside-filter-groups .filter-group').forEach(function (group) {
+			var list = group.querySelector('.filter-items-list');
+			if (!list) return;
+			var items = Array.prototype.slice.call(list.querySelectorAll('.sapo-filter-item'));
+			if (!items.length) return;
+
+			items.forEach(function (item, idx) {
+				if (!item.hasAttribute('data-afw-idx')) item.setAttribute('data-afw-idx', String(idx));
+				var inp = item.querySelector('input');
+				if (!inp) return;
+				var g = inp.getAttribute('data-group') || inp.getAttribute('data-field');
+				var field = inp.getAttribute('data-field');
+				var text = inp.getAttribute('data-text');
+				var variants = inp.getAttribute('data-variants') || '';
+
+				var n = 0;
+				for (var i = 0; i < _facetItems.length; i++) {
+					var p = _facetItems[i];
+					if (_matchesOtherGroups(p, activeGroups, g, minP, maxP) && _itemMatches(p, field, text, variants)) {
+						n++;
+					}
+				}
+				var badge = item.querySelector('[data-afw-count]');
+				if (badge) badge.textContent = ' (' + n.toLocaleString('vi-VN') + ')';
+
+				if (isInitial && !hasAnyFilter && field === 'tags' && n === 0 && !inp.checked) {
+					item.setAttribute('data-afw-zero', '1');
+					item.classList.add('hidden');
+				}
+				var isZero = (n === 0 && !inp.checked && !item.hasAttribute('data-afw-zero'));
+				inp.disabled = isZero;
+				item.classList.toggle('opacity-45', isZero);
+				item.classList.toggle('pointer-events-none', isZero);
+				item.setAttribute('data-afw-empty', isZero ? '1' : '0');
+			});
+
+			/* Đẩy mục (0) xuống cuối danh sách khi đang lọc; khôi phục thứ tự gốc khi có lại */
+			items.sort(function (a, b) {
+				var ea = a.getAttribute('data-afw-empty') === '1' ? 1 : 0;
+				var eb = b.getAttribute('data-afw-empty') === '1' ? 1 : 0;
+				if (ea !== eb) return ea - eb;
+				return parseInt(a.getAttribute('data-afw-idx'), 10) - parseInt(b.getAttribute('data-afw-idx'), 10);
+			});
+			items.forEach(function (item) { list.appendChild(item); });
+
+			if (isInitial) {
+				var live = items.filter(function (i) { return !i.hasAttribute('data-afw-zero'); });
+				if (typeof group._afwRefresh === 'function') group._afwRefresh();
+				group.classList.toggle('hidden', live.length === 0);
+			}
+		});
+
+		/* Cập nhật số SP thực tế trên nút áp dụng mobile */
+		var applyBtn = document.querySelector('[data-filter-apply]');
+		if (applyBtn) {
+			var totalMatch = 0;
+			for (var j = 0; j < _facetItems.length; j++) {
+				if (_matchesOtherGroups(_facetItems[j], activeGroups, null, minP, maxP)) totalMatch++;
+			}
+			applyBtn.textContent = 'Xem ' + totalMatch.toLocaleString('vi-VN') + ' sản phẩm';
+		}
+	};
+
+	function loadFacets(cid) {
+		var cacheKey = 'afw_facets_' + cid;
+		try {
+			var cached = sessionStorage.getItem(cacheKey);
+			if (cached) {
+				var parsed = JSON.parse(cached);
+				if (parsed && Array.isArray(parsed.items) && (Date.now() - parsed.ts < 300000)) {
+					_facetItems = parsed.items;
+					window.afwUpdateFacets(true);
+					return;
+				}
+			}
+		} catch (e) {}
+
+		fetch('/search?view=facets&q=' + encodeURIComponent('collections:' + cid) + '&page=1', {
+			credentials: 'same-origin',
+			headers: { 'X-Requested-With': 'XMLHttpRequest' }
+		}).then(function (r) {
+			if (!r.ok) throw new Error('http ' + r.status);
+			return r.json();
+		}).then(function (data) {
+			if (!data || !Array.isArray(data.items)) throw new Error('invalid facets');
+			var allItems = data.items.slice();
+			var pages = Math.min(data.pages || 1, 5);
+			if (pages <= 1) return allItems;
+			var reqs = [];
+			for (var p = 2; p <= pages; p++) {
+				reqs.push(fetch('/search?view=facets&q=' + encodeURIComponent('collections:' + cid) + '&page=' + p, {
+					credentials: 'same-origin',
+					headers: { 'X-Requested-With': 'XMLHttpRequest' }
+				}).then(function (r) { return r.json(); }));
+			}
+			return Promise.all(reqs).then(function (rest) {
+				rest.forEach(function (d) { if (d && Array.isArray(d.items)) allItems = allItems.concat(d.items); });
+				return allItems;
+			});
+		}).then(function (allItems) {
+			_facetItems = allItems;
+			try { sessionStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), items: allItems })); } catch (e) {}
+			window.afwUpdateFacets(true);
+		}).catch(function () {
+			applyCounts(cid);
+		});
+	}
+
+	function initSkinProfileFilter() {
+		var wrap = document.getElementById('afw-skin-profile-wrap');
+		var btn = document.getElementById('afw-skin-profile-btn');
+		if (!wrap || !btn) return;
+		var raw = null;
+		try { raw = localStorage.getItem('pc_skin_profile'); } catch (e) {}
+		if (!raw) return;
+		var profile = null;
+		try { profile = JSON.parse(raw); } catch (e) {}
+		if (!profile) return;
+
+		var keywords = [];
+		if (profile.skinType) keywords.push(_normVi(profile.skinType));
+		if (Array.isArray(profile.concerns)) profile.concerns.forEach(function (c) { keywords.push(_normVi(c)); });
+		if (Array.isArray(profile.ingredients)) profile.ingredients.forEach(function (i) { keywords.push(_normVi(i)); });
+		keywords = keywords.filter(Boolean);
+		if (!keywords.length) return;
+
+		var inputs = Array.prototype.slice.call(document.querySelectorAll('.aside-filter-groups .filter-checkbox-input'));
+		var matchedInputs = inputs.filter(function (inp) {
+			var t = _normVi(inp.getAttribute('data-text') || '');
+			return keywords.some(function (k) { return t === k || (k.length >= 3 && t.indexOf(k) !== -1); });
+		});
+		if (!matchedInputs.length) return;
+
+		wrap.classList.remove('hidden');
+		btn.addEventListener('click', function () {
+			matchedInputs.forEach(function (inp) {
+				if (!inp.checked) {
+					inp.checked = true;
+					var item = inp.closest('.sapo-filter-item');
+					if (item) item.classList.add('is-active');
+					if (window.filter) window.filter.addValue(inp.getAttribute('data-group'), inp.getAttribute('data-field'), inp.value, inp.getAttribute('data-operator') || 'OR');
+				}
+			});
+			if (typeof window.afwUpdateFacets === 'function') window.afwUpdateFacets(false);
+			if (typeof doSearch === 'function' && !window.matchMedia('(max-width: 991px)').matches) doSearch(1);
+			if (typeof countFilterItem === 'function') countFilterItem();
+		});
+	}
+
 	function startCounts() {
 		var cid = collectionId();
 		if (!cid || !window.fetch) return; /* trang /search không có danh mục ⇒ không đếm */
-		applyCounts(cid);
+		loadFacets(cid);
 		applyPriceMax(cid);
 	}
 
@@ -487,6 +712,7 @@
 				if (tg && tg.getAttribute('aria-expanded') === 'true') tg.click();
 			});
 			/* Đếm sau khi lưới SP đã hiện — không chặn trang */
+			initSkinProfileFilter();
 			if (document.readyState === 'complete') startCounts();
 			else window.addEventListener('load', function () { setTimeout(startCounts, 0); });
 		}, 0);

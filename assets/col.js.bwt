@@ -186,11 +186,44 @@ var CollectionFilter = (function () {
 		return newClauses.join(' AND ');
 	}
 
-	/* Navigate to URL with one filter removed */
+	/* Remove one filter via AJAX without full page reload */
 	function removeFilter(field, value) {
+		var removed = false;
+		if (field === 'price_min') {
+			var elMin = document.getElementById('afw-price-min');
+			var elMax = document.getElementById('afw-price-max');
+			if (elMin && elMax) {
+				elMin.value = 0; elMax.value = PRICE_CAP;
+				elMin.dispatchEvent(new Event('input')); elMax.dispatchEvent(new Event('input'));
+				removed = true;
+			}
+		} else {
+			var targetCanon = _canon(field, value);
+			$('.filter-checkbox-input:checked').each(function () {
+				var $cb = $(this);
+				if ($cb.data('field') === field && _canon(field, $cb.data('text')) === targetCanon) {
+					$cb.prop('checked', false);
+					$cb.closest('.sapo-filter-item').removeClass('is-active');
+					filter.deleteValue($cb.data('group'), field, $cb.val(), $cb.data('operator') || 'OR');
+					removed = true;
+				}
+			});
+			$('.filter-pill-btn.active').each(function () {
+				var $btn = $(this);
+				if ($btn.data('field') === field && _canon(field, $btn.data('text')) === targetCanon) {
+					$btn.removeClass('active');
+					filter.deleteValue($btn.data('group'), field, $btn.data('value'), $btn.data('operator') || 'OR');
+					removed = true;
+				}
+			});
+		}
+		if (removed) {
+			if (typeof window.afwUpdateFacets === 'function') window.afwUpdateFacets(false);
+			doSearch(1);
+			return;
+		}
 		var params = new URLSearchParams(window.location.search);
 		var newQ = _rebuildQ(params.get('q') || '', field, value);
-		/* Strip bare collections: constraint that may be left alone after removal */
 		var displayQ = newQ
 			.replace(/^collections:\d+\s*AND\s*/i, '')
 			.replace(/\s*AND\s*collections:\d+/gi, '')
@@ -320,13 +353,27 @@ function doSearch(page) {
 	});
 }
 
-/* ── clearAllFiltered — navigate to collection URL without any filter ── */
+/* ── clearAllFiltered — clear all active filters via AJAX ── */
 function clearAllFiltered() {
-	var params = new URLSearchParams(window.location.search);
-	params.delete('q');
-	params.delete('page');
-	var qs = params.toString();
-	window.location.href = window.location.pathname + (qs ? '?' + qs : '');
+	$('.filter-checkbox-input:checked').each(function () {
+		var $cb = $(this);
+		$cb.prop('checked', false);
+		$cb.closest('.sapo-filter-item').removeClass('is-active');
+		if (window.filter) filter.deleteValue($cb.data('group'), $cb.data('field'), $cb.val(), $cb.data('operator') || 'OR');
+	});
+	$('.filter-pill-btn.active').each(function () {
+		var $btn = $(this);
+		$btn.removeClass('active');
+		if (window.filter) filter.deleteValue($btn.data('group'), $btn.data('field'), $btn.data('value'), $btn.data('operator') || 'OR');
+	});
+	var elMin = document.getElementById('afw-price-min');
+	var elMax = document.getElementById('afw-price-max');
+	if (elMin && elMax) {
+		elMin.value = 0; elMax.value = PRICE_CAP;
+		elMin.dispatchEvent(new Event('input')); elMax.dispatchEvent(new Event('input'));
+	}
+	if (typeof window.afwUpdateFacets === 'function') window.afwUpdateFacets(false);
+	doSearch(1);
 }
 
 /* ── Main ── */
@@ -395,6 +442,7 @@ $(function () {
 		if ($item.length) $item.toggleClass('is-active', $cb.is(':checked'));
 		if ($cb.is(':checked')) filter.addValue(group, field, value, op);
 		else filter.deleteValue(group, field, value, op);
+		if (typeof window.afwUpdateFacets === 'function') window.afwUpdateFacets(false);
 		if (!deferSearch()) doSearch(1);
 	});
 
@@ -408,11 +456,13 @@ $(function () {
 		$btn.toggleClass('active');
 		if ($btn.hasClass('active')) filter.addValue(group, field, value, op);
 		else filter.deleteValue(group, field, value, op);
+		if (typeof window.afwUpdateFacets === 'function') window.afwUpdateFacets(false);
 		if (!deferSearch()) doSearch(1);
 	});
 
 	/* Price range — search on change event (fired by range slider on mouseup/touchend) */
 	$(document).on('change', '.filter-range-input', function () {
+		if (typeof window.afwUpdateFacets === 'function') window.afwUpdateFacets(false);
 		if (!deferSearch()) doSearch(1);
 	});
 
@@ -443,10 +493,11 @@ $(function () {
 		}
 	});
 
-	/* Filter group collapse/expand (B4) — M-24: ẩn/hiện phần thân nhóm bằng class Tailwind hidden, aria-expanded theo trạng thái */
+	/* Filter group collapse/expand (B4) — M-24: ẩn/hiện phần thân nhóm (.filter-group-body) bằng class Tailwind hidden */
 	$(document).on('click', '.filter-group-toggle', function () {
 		var $head = $(this).closest('h3');
-		var $body = $head.siblings();
+		var $body = $head.siblings('.filter-group-body');
+		if (!$body.length) $body = $head.siblings();
 		var open = $body.first().hasClass('hidden');
 		$body.toggleClass('hidden', !open);
 		/* 20/11/2026: mũi tên xoay theo aria-expanded bằng class Tailwind trên nút (aside-filter.bwt) — trước đây JS xoay ngược (đóng ⇒ mũi tên lên). */
