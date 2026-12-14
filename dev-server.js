@@ -675,9 +675,6 @@ function devCuratedGroups() {
       ['login',      'login (Đăng nhập)'],
       ['register',   'register (Đăng ký)'],
     ]},
-    { label: 'Skin Healthy', items: [
-      ['page.indexskinhealthy',           'SH · Trang chủ'],
-    ]},
     // 2026-10-13: mục có phần tử thứ 3 = URL thật (mở đúng blog/bài như Sapo chọn template theo dữ liệu), thay vì
     // /?tpl=<tên> — với blog.video/article.video, ?tpl= sẽ lấy nhầm blog mặc định tin-tuc.
     { label: 'Tin tức & Video', items: [
@@ -1027,7 +1024,6 @@ const PAGE_HANDLE_MAP = {
   'dat-lich-tu-van':             'page.dat_lich_tu_van',
   'loyalty':                     'page.loyalty',
   'seo-directory':               'page.seo-directory',
-  'skin-health-beauty':         'page.indexskinhealthy',
   'spa-services':                'page.spa-services',
   'tin-tuc':                     'page.tin-tuc', // 2026-10-13: trang tổng tin tức (mọi danh mục bài viết)
   'ui-kit':                      'page.ui-kit', // 14/11/2026: trang kiểm tra tuỳ chỉnh màu / nút / thẻ (100% class Tailwind)

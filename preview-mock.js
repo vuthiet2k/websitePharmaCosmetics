@@ -460,7 +460,6 @@ function getContext(templateName = 'index', routeParams = {}) {
   // Trang tĩnh (page.*) → inject page object (Sapo inject {{ page.name }}, {{ page.content }}, ...)
   const PAGE_NAMES = {
     'page':                          'Demo Page',
-    'page.indexskinhealthy':         'Skin Healthy',
     'page.tin-tuc':                  'Tin tức & Kiến thức',
   };
   // L34 (24/10/2026): template chỉ gắn với 1 trang nội dung THẬT trên Sapo ⇒ page.alias/url = handle Sapo (Sapo trả
