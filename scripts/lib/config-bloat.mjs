@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 // Baseline đo ngày 13/12/2026. Mỗi lô dọn xong phải HẠ các số này xuống bằng số thực tế mới.
-export const MAX_SCHEMA_FIELDS = 1142;
+export const MAX_SCHEMA_FIELDS = 1141;
 export const MAX_NUMBERED_SLOTS = 285;
 export const MAX_DEAD_KEYS = 0;
 export const MAX_SCHEMA_GROUPS = 7; // Lô D: 19 → 7 nhóm

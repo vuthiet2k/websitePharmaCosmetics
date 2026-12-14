@@ -57,90 +57,11 @@
 					<script src="{{ 'crm-intake.js' | asset_url }}" defer></script>
 					{%- include 'cart_skin_plan' -%}
 					{%- endif -%}
-					{%if settings.cart_suggest_product_enable%}
-					{% if collections[settings.cart_suggest_product_col].products_count > 0 %}
-					{% assign sudes_product_suggest = settings.cart_suggest_product_col %}
-					{% else %}
-					{% assign sudes_product_suggest = 'all' %}
-					{% endif %}
-					<div class="bg-shadow margin-bottom-20">
-						<div class="product-suggest product-swipers">
-							{%- include 'ui_section_head', title: settings.cart_suggest_product_title, url: '/collections/' | append: sudes_product_suggest, label: settings.cart_suggest_product_title, title_class: 'text-xl font-bold text-brand-deep' -%}
-							{% assign count = collections[sudes_product_suggest].products_count %}
-							{% if count > 0 %}
-							<div class="swiper_suggest swiper-container">
-								<div class="swiper-wrapper">
-									{% for product in collections[sudes_product_suggest].products limit: settings.cart_suggest_product_limit %}
-									<div class="swiper-slide">
-										<div class="item_product_main">
-											{%- include 'ui_product_card', product: product, tone: '', eager: false, wish: false -%}
-										</div>
-									</div>
-									{% endfor %}
-								</div>
-								<div class="swiper-button-prev flex items-center justify-center">
-									{% include 'ui_icon', name: 'chevron-left', size: 24 %}
-								</div>
-								<div class="swiper-button-next flex items-center justify-center">
-									{% include 'ui_icon', name: 'chevron-right', size: 24 %}
-								</div>
-							</div>
-							{%else%}
-							<div class="alert alert-warning alert-dismissible show margin-bottom-0" role="alert">
-								<span>Danh mục đang cập nhật sản phẩm.</span>
-							</div>
-							{%endif%}
-						</div>
+					{%- if settings.cart_suggest_product_enable -%}
+					<div class="bg-shadow margin-bottom-20 product-suggest">
+						{%- include 'section_featured_products', fp_col: settings.cart_suggest_product_col, fp_limit: settings.cart_suggest_product_limit, fp_id: 'cart', fp_bare: true, fp_narrow: true -%}
 					</div>
-					<script>
-						var swiper_suggest = null;
-						function initSwiperSuggest() {
-							swiper_suggest = new Swiper('.swiper_suggest', {
-								slidesPerView: 4,
-								spaceBetween: 20,
-								slidesPerGroup: 1,
-								navigation: {
-									nextEl: '.swiper_suggest .swiper-button-next',
-									prevEl: '.swiper_suggest .swiper-button-prev',
-								},
-								breakpoints: {
-									768: {
-										slidesPerView: 3,
-										spaceBetween: 20
-									},
-									992: {
-										slidesPerView: 3,
-										spaceBetween: 20
-									},
-									1024: {
-										slidesPerView: 2.5,
-										spaceBetween: 20
-									},
-									1200: {
-										slidesPerView: 3,
-										spaceBetween: 20
-									}
-								}
-							});
-						}
-						function destroySwiperSuggest() {
-							if (swiper_suggest) {
-								swiper_suggest.destroy(true, true);
-								swiper_suggest = null;
-							}
-						}
-						function toggleSwiperSuggest() {
-							if ($(window).width() <= 767 && swiper_suggest) {
-								destroySwiperSuggest();
-							} else if ($(window).width() > 767 && !swiper_suggest) {
-								initSwiperSuggest();
-							}
-						}
-						// L03a (30/10/2026): swiper.js nạp defer ⇒ khởi tạo sau khi DOM xong (lúc đó Swiper đã có).
-						document.addEventListener('DOMContentLoaded', toggleSwiperSuggest);
-						$(window).resize(toggleSwiperSuggest);
-					</script>
-					{%endif%}
+					{%- endif -%}
 				</div>
 				<div class="col-xl-4 col-lg-5 col-12 col-cart-right">
 					<div class="sticky">
@@ -280,79 +201,11 @@
 						</div>
 						{%- comment -%} 2026-10-16: bỏ include 'coupon_products' ở giỏ — trang giỏ không có JS mở popup/sao chép của khối đó (bấm không có tác dụng). Mã voucher hiện thành nút trong ô "Mã giảm giá" ở trên. {%- endcomment -%}
 					</div>
-					{%if settings.cart_suggest_product_enable%}
-					{% if collections[settings.cart_suggest_product_col].products_count > 0 %}
-					{% assign sudes_product_suggest = settings.cart_suggest_product_col %}
-					{% else %}
-					{% assign sudes_product_suggest = 'all' %}
-					{% endif %}
-					<div class="bg-shadow margin-bottom-20">
-						<div class="product-suggest-mob product-swipers">
-							{%- include 'ui_section_head', title: settings.cart_suggest_product_title, url: '/collections/' | append: sudes_product_suggest, label: settings.cart_suggest_product_title, title_class: 'text-xl font-bold text-brand-deep' -%}
-							{% assign count = collections[sudes_product_suggest].products_count %}
-							{% if count > 0 %}
-							<div class="swiper_suggest_mob swiper-container">
-								<div class="swiper-wrapper">
-									{% for product in collections[sudes_product_suggest].products limit: settings.cart_suggest_product_limit %}
-									<div class="swiper-slide">
-										<div class="item_product_main">
-											{%- include 'ui_product_card', product: product, tone: '', eager: false, wish: false -%}
-										</div>
-									</div>
-									{% endfor %}
-								</div>
-								<div class="swiper-button-prev flex items-center justify-center">
-									{% include 'ui_icon', name: 'chevron-left', size: 24 %}
-								</div>
-								<div class="swiper-button-next flex items-center justify-center">
-									{% include 'ui_icon', name: 'chevron-right', size: 24 %}
-								</div>
-							</div>
-							{%else%}
-							<div class="alert alert-warning alert-dismissible show margin-bottom-0" role="alert">
-								<span>Danh mục đang cập nhật sản phẩm.</span>
-							</div>
-							{%endif%}
-						</div>
+					{%- if settings.cart_suggest_product_enable -%}
+					<div class="bg-shadow margin-bottom-20 product-suggest-mob">
+						{%- include 'section_featured_products', fp_col: settings.cart_suggest_product_col, fp_limit: settings.cart_suggest_product_limit, fp_id: 'cartmob', fp_bare: true -%}
 					</div>
-					<script>
-						var swiper_suggest_mob = null;
-						var _mobSwiperTimer = null;
-						function initSwiperSuggestmob() {
-							if (swiper_suggest_mob) return;
-							swiper_suggest_mob = new Swiper('.swiper_suggest_mob', {
-								slidesPerView: 1.5,
-								spaceBetween: 12,
-								slidesPerGroup: 1,
-								navigation: {
-									nextEl: '.swiper_suggest_mob .swiper-button-next',
-									prevEl: '.swiper_suggest_mob .swiper-button-prev',
-								},
-								breakpoints: {
-									480: { slidesPerView: 2,   spaceBetween: 12 },
-									768: { slidesPerView: 3,   spaceBetween: 14 },
-									992: { slidesPerView: 2,   spaceBetween: 14 },
-									1200:{ slidesPerView: 1.5, spaceBetween: 12 }
-								}
-							});
-						}
-						function destroySwiperSuggestmob() {
-							if (swiper_suggest_mob) {
-								swiper_suggest_mob.destroy(true, true);
-								swiper_suggest_mob = null;
-							}
-						}
-						// L03a (30/10/2026): swiper.js nạp defer ⇒ khởi tạo sau khi DOM xong.
-						document.addEventListener('DOMContentLoaded', initSwiperSuggestmob);
-						$(window).on('resize.mobSuggest', function() {
-							clearTimeout(_mobSwiperTimer);
-							_mobSwiperTimer = setTimeout(function() {
-								destroySwiperSuggestmob();
-								initSwiperSuggestmob();
-							}, 200);
-						});
-					</script>
-					{%endif%}
+					{%- endif -%}
 				</div>
 			</div>
 		</div>

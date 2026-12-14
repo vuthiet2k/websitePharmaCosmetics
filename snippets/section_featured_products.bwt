@@ -1,10 +1,21 @@
 {%- comment -%}
-  section_featured_products.bwt — Sản phẩm bán chạy nổi bật.
-  100% Tailwind utility class trực tiếp trên thẻ ngữ nghĩa, không dùng class CSS tự sinh.
+  section_featured_products.bwt — Sản phẩm bán chạy nổi bật. 100% Tailwind utility class, không class CSS tự sinh.
+  13/12/2026 (chủ dự án: «dùng chung đi, lấy ở trang chủ làm chuẩn»): khối CHUẨN DUY NHẤT cho mọi hàng «sản phẩm bán chạy»
+  — trang chủ, tìm kiếm không có kết quả, giỏ hàng. Tiêu đề / nhãn nhỏ / mô tả luôn lấy từ cấu hình trang chủ
+  (home_featured_*) ⇒ mọi nơi cùng chữ, cùng thẻ, cùng Swiper.
+  Tham số (tuỳ chọn, trang chủ không truyền): fp_col (handle danh mục riêng), fp_limit, fp_id (hậu tố id, bắt buộc khác
+  nhau khi 1 trang gọi nhiều lần), fp_bare (true ⇒ bỏ nền/khoảng đệm/.container khi đã nằm trong khung của trang),
+  fp_narrow (true ⇒ cột hẹp, ít thẻ/khung). 14/12/2026: hàng thẻ = ui_product_row (hàng chung với trang sản phẩm) — bỏ
+  Swiper/nút riêng của khối này.
+  Danh mục rỗng ⇒ rơi về danh mục trang chủ, cuối cùng 'all' (khối không bao giờ trống vì cấu hình sai).
 {%- endcomment -%}
-{%- assign feat_col = settings.home_featured_collection | default: 'san-pham-ban-chay-noi-bat' -%}
-{%- assign feat_limit = settings.home_featured_limit | plus: 0 -%}
+{%- assign feat_home_col = settings.home_featured_collection | default: 'san-pham-ban-chay-noi-bat' -%}
+{%- assign feat_col = fp_col | default: feat_home_col -%}
+{%- if collections[feat_col].products_count < 1 -%}{%- assign feat_col = feat_home_col -%}{%- endif -%}
+{%- if collections[feat_col].products_count < 1 -%}{%- assign feat_col = 'all' -%}{%- endif -%}
+{%- assign feat_limit = fp_limit | default: settings.home_featured_limit | plus: 0 -%}
 {%- if feat_limit < 1 or feat_limit > 16 -%}{%- assign feat_limit = 12 -%}{%- endif -%}
+{%- assign feat_id = fp_id | default: '0' -%}
 {%- assign feat_count = collections[feat_col].products_count -%}
 {%- if feat_count > 0 -%}
 {%- assign feat_all_url = collections[feat_col].url | default: feat_col -%}
@@ -13,77 +24,21 @@
 {%- assign feat_eyebrow_t = settings.home_featured_eyebrow | escape -%}
 {%- assign feat_sub_t = settings.home_featured_subtitle | escape -%}
 {%- assign feat_viewall_t = 'Xem tất cả' | escape -%}
-<section class="bg-white py-10 lg:py-16 font-sans text-ink section_featured_products" aria-labelledby="section-featured-products-title">
+{%- assign feat_head_id = 'section-featured-products-title-' | append: feat_id -%}
+{%- capture feat_items -%}
+  {%- for product in collections[feat_col].products limit: feat_limit -%}
+  <li>{%- include 'ui_product_card', product: product, tone: '', eager: false, wish: false -%}</li>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if fp_bare -%}
+<section class="py-6 font-sans text-ink section_featured_products" aria-labelledby="{{ feat_head_id }}">
+  {%- include 'ui_product_row', title: feat_title_t, title_id: feat_head_id, eyebrow: feat_eyebrow_t, desc: feat_sub_t, url: feat_all_url, more_text: feat_viewall_t, items: feat_items, narrow: fp_narrow -%}
+</section>
+{%- else -%}
+<section class="bg-white py-10 lg:py-16 font-sans text-ink section_featured_products" aria-labelledby="{{ feat_head_id }}">
   <div class="container">
-    {%- include 'ui_section_head', title: feat_title_t, title_id: 'section-featured-products-title', eyebrow: feat_eyebrow_t, desc: feat_sub_t, url: feat_all_url, more_text: feat_viewall_t, label: feat_viewall_t, wrap_class: 'mb-6 lg:mb-8' -%}
-    <div class="relative group/feat">
-      <div class="swiper-container overflow-hidden featured-swiper" id="featured-swiper-0">
-        <div class="swiper-wrapper">
-          {%- for product in collections[feat_col].products limit: feat_limit -%}
-            <div class="swiper-slide !h-auto">
-              {%- include 'ui_product_card', product: product, tone: '', eager: false, wish: false -%}
-            </div>
-          {%- endfor -%}
-        </div>
-      </div>
-      <button type="button" class="featured-prev-0 max-md:hidden md:inline-flex absolute -left-4 top-1/2 -translate-y-1/2 z-10 w-11 h-11 min-h-[44px] min-w-[44px] rounded-full bg-white border border-solid border-line-soft items-center justify-center text-brand-deep hover:bg-primary hover:text-white hover:border-primary transition-all disabled:opacity-0 disabled:pointer-events-none cursor-pointer" aria-label="Sản phẩm trước">
-        {% include 'ui_icon', name: 'chevron-left', size: '18' %}
-      </button>
-      <button type="button" class="featured-next-0 max-md:hidden md:inline-flex absolute -right-4 top-1/2 -translate-y-1/2 z-10 w-11 h-11 min-h-[44px] min-w-[44px] rounded-full bg-white border border-solid border-line-soft items-center justify-center text-brand-deep hover:bg-primary hover:text-white hover:border-primary transition-all disabled:opacity-0 disabled:pointer-events-none cursor-pointer" aria-label="Sản phẩm tiếp theo">
-        {% include 'ui_icon', name: 'chevron-right', size: '18' %}
-      </button>
-      <div class="featured-pagination-0 flex justify-center items-center gap-1.5 mt-4 md:hidden"></div>
-    </div>
+    {%- include 'ui_product_row', title: feat_title_t, title_id: feat_head_id, eyebrow: feat_eyebrow_t, desc: feat_sub_t, url: feat_all_url, more_text: feat_viewall_t, items: feat_items, head_class: 'mb-6 lg:mb-8' -%}
   </div>
 </section>
-<script>
-(function () {
-  function initFeaturedSwipers() {
-    if (typeof Swiper !== 'function') {
-      window.addEventListener('load', initFeaturedSwipers);
-      return;
-    }
-    var containers = document.querySelectorAll('.featured-swiper');
-    Array.prototype.forEach.call(containers, function (el) {
-      if (el.swiper) return;
-      var id = el.id.replace('featured-swiper-', '');
-      new Swiper(el, {
-        slidesPerView: 2.2,
-        spaceBetween: 12,
-        watchOverflow: true,
-        observer: true,
-        observeParents: true,
-        navigation: {
-          prevEl: '.featured-prev-' + id,
-          nextEl: '.featured-next-' + id
-        },
-        pagination: {
-          el: '.featured-pagination-' + id,
-          clickable: true,
-          dynamicBullets: true
-        },
-        breakpoints: {
-          640: {
-            slidesPerView: 3,
-            spaceBetween: 16
-          },
-          768: {
-            slidesPerView: 4,
-            spaceBetween: 16
-          },
-          1024: {
-            slidesPerView: 5,
-            spaceBetween: 16
-          }
-        }
-      });
-    });
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initFeaturedSwipers);
-  } else {
-    initFeaturedSwipers();
-  }
-})();
-</script>
+{%- endif -%}
 {%- endif -%}

@@ -1,31 +1,15 @@
 {%- comment -%}
   snippets/search_empty_state.bwt — trạng thái tìm kiếm không có kết quả. M-31 (18/11/2026): gọn kiểu Shopee, 100% Tailwind (bỏ pc-search-empty*):
-  1 dòng thông báo (icon nhỏ + chữ, h1), 1 hàng chip từ khoá gợi ý trượt ngang (Swiper, lấy từ settings.footer_search_menu), rồi "Sản phẩm được chọn mua nhiều"
+  1 dòng thông báo (icon nhỏ + chữ, h1), 1 hàng chip từ khoá gợi ý trượt ngang (Swiper, lấy từ settings.footer_search_menu), rồi "Sản phẩm được chọn mua nhiều" (13/12/2026: khối chuẩn trang chủ section_featured_products)
   (ui_product_card) trong Swiper ngang; "Xem tất cả" theo M-11 (ui_section_head). Bỏ khối vấn đề da dạng lưới, ô nhập lại và khối CTA chuyên gia dài.
   Tham số: gọi kèm `assign empty_type = 'product'` hoặc 'article' trước khi include.
 {%- endcomment -%}
 {%- assign _es_type = empty_type | default: 'product' -%}
-{%- assign _es_col = collections['san-pham-ban-chay-noi-bat'] -%}
-{%- if _es_col.products.size == 0 -%}{%- assign _es_col = collections['all'] -%}{%- endif -%}
 <div class="font-sans text-ink">
 	{%- if _es_type != 'none' -%}
 	{%- assign _es_kind = 'sản phẩm' -%}{%- if _es_type == 'article' -%}{%- assign _es_kind = 'bài viết' -%}{%- endif -%}
 	{%- include 'ui_search_empty', ue_kind: _es_kind, ue_tag: 'h1', ue_popup: false -%}
 	{%- endif -%}
 
-	{%- if _es_col.products.size > 0 -%}
-	<section class="pb-4" aria-labelledby="search-empty-popular">
-		{%- include 'ui_section_head', title: 'Sản phẩm được chọn mua nhiều', title_id: 'search-empty-popular', url: '/collections/all', label: 'Xem tất cả sản phẩm', title_class: 'text-base font-bold text-brand-deep', wrap_class: 'mb-2' -%}
-		<div class="swiper-container overflow-hidden" data-pc-slider data-gap="12">
-			<div class="swiper-wrapper">
-				{%- for product in _es_col.products limit: 8 -%}
-				<div class="swiper-slide !h-auto !w-44">
-					{%- include 'ui_product_card', product: product, tone: '', eager: false, wish: false -%}
-				</div>
-				{%- endfor -%}
-			</div>
-		</div>
-	</section>
-	{%- endif -%}
+	{%- include 'section_featured_products', fp_id: 'search', fp_bare: true -%}
 </div>
-{%- include 'pc_swiper_boot' -%}
