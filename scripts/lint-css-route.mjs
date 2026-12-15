@@ -9,6 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import postcss from 'postcss';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASELINE = path.join(ROOT, 'scripts', 'css-route-baseline.json');
@@ -23,15 +24,38 @@ function classesInCss(css) {
   return out;
 }
 
-function loadBundles() {
-  const bundles = {};
-  for (const f of fs.readdirSync(path.join(ROOT, 'assets'))) {
-    if (/^pc-page-[a-z-]+\.css$/.test(f)) bundles[f] = classesInCss(read(`assets/${f}`));
-  }
-  return { bundles, base: classesInCss(read('assets/pc-ui.css')) };
+// Gom danh sách tổ hợp class theo từng selector để tránh báo giả rule gắn ancestor trang khác (vd .main-cart-page .x).
+function selectorsInCss(css) {
+  const map = new Map();
+  const root = postcss.parse(css);
+  root.walkRules((rule) => {
+    for (const sel of rule.selector.split(',')) {
+      const cls = [...sel.matchAll(/\.([A-Za-z][\w-]*)/g)].map((m) => m[1]);
+      if (cls.length === 0) continue;
+      const set = new Set(cls);
+      for (const c of set) {
+        if (!map.has(c)) map.set(c, []);
+        map.get(c).push(set);
+      }
+    }
+  });
+  return map;
 }
 
-// Mỗi luật: danh sách vế "or". Vế alias (collection.alias / page.alias) coi như có thể nạp cho template cùng loại.
+function loadBundles() {
+  const bundles = {};
+  const bundleSets = {};
+  for (const f of fs.readdirSync(path.join(ROOT, 'assets'))) {
+    if (!/^pc-page-[a-z-]+\.css$/.test(f)) continue;
+    const css = read(`assets/${f}`);
+    bundles[f] = selectorsInCss(css);
+    bundleSets[f] = classesInCss(css);
+  }
+  return { bundles, bundleSets, base: classesInCss(read('assets/pc-ui.css')) };
+}
+
+// Mỗi luật: danh sách vế "or". Vế alias chỉ khớp template gốc (vd page / collection),
+// KHÔNG khớp mọi page.* / collection.*.
 function loadRules() {
   const theme = read('layouts/theme.bwt').replace(LIQ_COMMENT, '');
   return [...theme.matchAll(RULE_RE)].map((m) => ({ css: m[2], parts: m[1].split(/\s+or\s+/) }));
@@ -43,7 +67,7 @@ function partMatches(part, tpl) {
   m = part.match(/template == '([^']+)'/);
   if (m) return tpl === m[1];
   m = part.match(/^(collection|page|blog|article)\.alias/);
-  if (m) return tpl === m[1] || tpl.startsWith(`${m[1]}.`);
+  if (m) return tpl === m[1];
   return false;
 }
 
@@ -53,7 +77,7 @@ function bundlesFor(tpl, rules) {
 
 function expandIncludes(src, seen) {
   let out = src;
-  for (const m of src.matchAll(/include '([a-z0-9_-]+)'/g)) {
+  for (const m of src.matchAll(/include\s+['"]([a-zA-Z0-9_-]+)['"]/g)) {
     if (seen.has(m[1])) continue;
     seen.add(m[1]);
     const rel = `snippets/${m[1]}.bwt`;
@@ -64,9 +88,9 @@ function expandIncludes(src, seen) {
 
 function classesInMarkup(src) {
   const out = new Set();
-  for (const m of src.matchAll(/class="([^"]*)"/g)) {
+  for (const m of src.matchAll(/class\s*=\s*["']([^"']*)["']/g)) {
     for (const tok of m[1].replace(/\{[{%][\s\S]*?[}%]\}/g, ' ').split(/\s+/)) {
-      if (/^[a-z][a-z0-9_-]+$/.test(tok)) out.add(tok);
+      if (/^[a-zA-Z][a-zA-Z0-9_-]+$/.test(tok)) out.add(tok);
     }
   }
   return out;
@@ -85,19 +109,26 @@ function templateName(rel) {
   return rel.replace(/^templates\//, '').replace(/\.bwt$/, '').replace('/', '.');
 }
 
+function bundleMatchesClass(selMap, cls, used) {
+  const groups = selMap.get(cls);
+  if (!groups) return false;
+  return groups.some((set) => [...set].every((k) => used.has(k)));
+}
+
 function audit() {
-  const { bundles, base } = loadBundles();
+  const { bundles, bundleSets, base } = loadBundles();
   const rules = loadRules();
   const findings = {};
   for (const rel of listTemplates('templates')) {
     const tpl = templateName(rel);
     const src = expandIncludes(read(rel).replace(LIQ_COMMENT, ''), new Set());
+    const used = classesInMarkup(src);
     const have = new Set(base);
-    for (const b of bundlesFor(tpl, rules)) for (const c of bundles[b]) have.add(c);
+    for (const b of bundlesFor(tpl, rules)) for (const c of bundleSets[b]) have.add(c);
     const miss = [];
-    for (const c of classesInMarkup(src)) {
+    for (const c of used) {
       if (have.has(c)) continue;
-      const owners = Object.keys(bundles).filter((b) => bundles[b].has(c));
+      const owners = Object.keys(bundles).filter((b) => bundleMatchesClass(bundles[b], c, used));
       if (owners.length) miss.push(`${c} (${owners.join(', ')})`);
     }
     if (miss.length) findings[tpl] = miss.sort();
