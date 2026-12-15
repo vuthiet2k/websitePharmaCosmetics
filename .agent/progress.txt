@@ -2,20 +2,10 @@
 S-0004 | F-014 | 2026-12-13 | READY_FOR_EVAL | Loại bỏ đường dẫn tuyệt đối vi phạm G12 trong comment dòng 28 của scripts/ui-verify.mjs, giữ nguyên logic MSYS.
 S-0001 | HARNESS | 2026-12-06 | INIT | Lập hồ sơ quản lý dự án theo chuẩn haness spec 1.0.0 (feature_list, progress, decisions) trước khi kích hoạt đầy đủ.
 S-0002 | HARNESS | 2026-12-06 | VERIFIED | Prompt 01–03: init generic (projectId pharma-cosmetics-preview-b8ce3a, vault qua machine.json), sinh 13 module harness/ (config, paths, proc-utils, preflight, error-classifier, content-rules, guard-edit, guard-bash, discover, verify, risk-gate, memory-auditor, memory) + 4 hook .claude/hooks; vitest 75/75 PASS, preflight READY, verify --mode full PASS (rules+lint+build).
+S-0003 | HARNESS | 2026-12-13 | UPGRADE 1.0.0→8.0.1 | Nâng harness 1.0.0 → 8.0.1
+S-0004 | ZERO-BLOAT | 2026-12-13 | CHỜ NGHIỆM THU | Tái cấu trúc Theme Settings Zero-Bloat. GĐ1: ma trận giữ 3/cấm 4 vào AGENTS.md + .clinerules/01; lint:config-health thêm MAX_SCHEMA_FIELDS/MAX_NUMBERED_SLOTS/MAX_DEAD_KEYS/MAX_SCHEMA_GROUPS (scripts/lib/config-bloat.mjs, nhận diện key ghép động). GĐ2: báo cáo docs/ZERO-BLOAT-SETTINGS-AUDIT.md. Lô A: 0 key chết thật. Lô B: 199 micro-copy → chữ cố định. Lô C1: snippet coupon_slot + blog_item, ~170 slot đọc blog/page trước, fallback setting. Lô D: 19 → 7 nhóm. Schema 1.442 → 1.243 trường; build:sapo PASS.
 
 # RECENT (giữ 5 entry toàn văn — archiver đẩy entry cũ sang HDD)
-## S-0003 | HARNESS | 2026-12-13T04:41:09Z | UPGRADE 1.0.0→8.0.1
-Summary: Nâng harness 1.0.0 → 8.0.1
-Files: .agent/harness.lock.json
-Gotchas: (không)
-Next:
-
-## S-0004 | ZERO-BLOAT | 2026-12-13T12:00:00Z | CHỜ NGHIỆM THU
-Summary: Tái cấu trúc Theme Settings Zero-Bloat. GĐ1: ma trận giữ 3/cấm 4 vào AGENTS.md + .clinerules/01; lint:config-health thêm MAX_SCHEMA_FIELDS/MAX_NUMBERED_SLOTS/MAX_DEAD_KEYS/MAX_SCHEMA_GROUPS (scripts/lib/config-bloat.mjs, nhận diện key ghép động). GĐ2: báo cáo docs/ZERO-BLOAT-SETTINGS-AUDIT.md. Lô A: 0 key chết thật. Lô B: 199 micro-copy → chữ cố định. Lô C1: snippet coupon_slot + blog_item, ~170 slot đọc blog/page trước, fallback setting. Lô D: 19 → 7 nhóm. Schema 1.442 → 1.243 trường; build:sapo PASS.
-Files: AGENTS.md, .clinerules/01-quy-chuan-theme-sapo.md, scripts/lint-config-health.mjs, scripts/lib/config-bloat.mjs, configs/settings_schema.json, configs/settings_data.json, docs/ZERO-BLOAT-SETTINGS-AUDIT.md, snippets/coupon_slot.bwt, snippets/blog_item.bwt, ~62 file .bwt (snippets/templates/layouts)
-Gotchas: Không có task trong feature_list ⇒ stop-gate báo scope/tamper (HEAD 04dd920 ≠ baseCommit 0aa4c5d). Bộ dò dead key bản đầu sai (295) do key ghép {{ i }}/append — đã sửa. Ghi file bằng node làm đổi EOL ⇒ đã đưa về đúng EOL của HEAD. Blog chuyên gia có sẵn bài ⇒ trang Giới thiệu đổi ngay. Chưa xem render trên store thật.
-Next: Admin tạo các blog trong bảng Lô C1 của báo cáo → Lô C2 xoá slot + hạ baseline; quyết định landing Skin Healthy (64 slot).
-
 ## S-0005 | ZERO-BLOAT | 2026-12-13T13:00:00Z | CHỜ NGHIỆM THU
 Summary: Bỏ landing Skin Healthy theo chốt của chủ dự án: xoá page.indexskinhealthy + shb_sections_a/b, 101 trường skinhealthy_*, nhánh is_skinhealthy_content / skinhealthy_announce / hero_lead_*. Schema 1.243 → 1.142 trường, slot 285. build:sapo PASS.
 Files: templates/page.indexskinhealthy.bwt (xoá), snippets/shb_sections_a.bwt (xoá), snippets/shb_sections_b.bwt (xoá), layouts/theme.bwt, snippets/header.bwt, snippets/site_topbar.bwt, snippets/section_hero.bwt, configs/settings_schema.json, configs/settings_data.json, scripts/lib/config-bloat.mjs, scripts/lint-config-health.mjs, docs/ZERO-BLOAT-SETTINGS-AUDIT.md
@@ -30,6 +20,18 @@ Next: Chủ dự án quyết: nới files_allowed sang snippets/ui_pagination.bw
 
 ## S-0007 | F-013 | 2026-12-15T16:39:08.226Z | DONE
 Summary: nhập 79270d83 vào harness/integration
+Files: 
+Gotchas: (không)
+Next: 
+
+## S-0008 | F-007 | 2026-12-15T16:43:18Z | READY_FOR_EVAL
+Summary: Nút «Đặt lịch» thẻ liệu trình (lieu_trinh_card.bwt) bỏ `lt-btn--primary` + `!bg-primary`/`!text-white` (không sinh class `bg-primary` thật), nay là `lt-btn bg-primary hover:bg-btn-hover text-white font-semibold transition-colors`; bỏ `shadow-sm`. Nút «Liên hệ tư vấn» (lt-btn--light) giữ nguyên. verify --mode fast PASS, lint:guardrails PASS.
+Files: snippets/lieu_trinh_card.bwt
+Gotchas: (1) Chưa thêm test tự động: mọi file test nằm ngoài files_allowed. (2) Chưa kiểm 1440/390 và bàn phím: hook chặn lệnh tải mạng nên không khởi động được preview để đo. (3) `hover:bg-brand-hover` chưa có trong assets/pc-ui.css ⇒ dùng `hover:bg-btn-hover` (đã sinh sẵn, cùng màu #075B40 mặc định); cần build:pc để sinh class mới. (4) harness discover/verify ghi .agent/state/capabilities.json (không phải do Builder sửa).
+Next: Nới files_allowed để thêm test tự động; chạy preview đo 1440/390 + Tab/Escape; Evaluator chấm.
+
+## S-0009 | F-007 | 2026-12-15T16:44:35.286Z | DONE
+Summary: nhập 6d2799aa vào harness/integration
 Files: 
 Gotchas: (không)
 Next: 
