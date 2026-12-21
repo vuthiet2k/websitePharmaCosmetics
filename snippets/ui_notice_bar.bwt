@@ -9,21 +9,19 @@
   · Script chạy NGAY sau thẻ (đồng bộ, trước khi vẽ) ⇒ khách đã tắt không thấy dải nháy lên rồi biến mất (không CLS). Không JS ⇒ dải luôn hiện.
   Cấu hình: Admin › Header & Điều hướng › "Thanh cảnh báo lừa đảo giao hàng" (delivery_alert_*). Hotline lấy từ store_phone.
 {%- endcomment -%}
-{%- unless settings.delivery_alert_enable == false or settings.delivery_alert_enable == 'false' -%}
 {%- assign pc_nb_title = settings.delivery_alert_title | default: 'Cảnh giác lừa đảo giao hàng:' -%}
 {%- assign pc_nb_text = settings.delivery_alert_text | default: 'Chỉ thanh toán khi nhận hàng tận tay, không chuyển khoản trước.' -%}
 {%- assign pc_nb_more = 'Xem thêm' -%}
-{%- assign pc_nb_link = settings.delivery_alert_link -%}
 {%- assign pc_nb_days = settings.delivery_alert_hide_days | default: '0' | plus: 0 -%}
 {%- assign pc_nb_key = settings.delivery_alert_version | default: '1' | handleize -%}
-{%- assign pc_nb_phone = settings.store_phone | default: store.phone_number -%}
+{%- assign pc_nb_page = settings.delivery_alert_page_url | default: '/canh-bao-lua-dao' -%}
 {%- if notice_variant == 'cart' -%}
+{%- unless settings.delivery_alert_cart_enable == false or settings.delivery_alert_cart_enable == 'false' -%}
 {%- comment -%} 09/12/2026 (chủ dự án: «tương tự UNIQLO, thêm khung cảnh báo vào trang giỏ hàng»): khung cảnh báo cố định đầu trang
   giỏ hàng — viền đỏ, icon tam giác, tiêu đề + câu cảnh báo + nút «Xem thêm» tới trang đầy đủ. Không có nút ✕ (luôn hiện như UNIQLO).
-  Dùng lại settings delivery_alert_* (tắt chung bằng delivery_alert_enable), không thêm trường cấu hình mới. {%- endcomment -%}
-{%- assign pc_nb_page = settings.delivery_alert_page_url | default: '/canh-bao-lua-dao' -%}
+  15/12/2026: tách công tắc độc lập delivery_alert_cart_enable để bật/tắt riêng với Hero trang chủ. {%- endcomment -%}
 {%- assign pc_nb_head = pc_nb_title | remove: ':' | strip -%}
-<aside class="container mb-4 mt-3" aria-label="{{ settings.delivery_alert_aria | default: 'Cảnh báo an toàn khi nhận hàng' | escape }}">
+<aside class="container mb-4 mt-3" aria-label="{{ 'Cảnh báo an toàn khi nhận hàng' | escape }}">
   <a class="group flex items-center gap-3 rounded-2xl border-2 border-solid border-sale bg-white p-4 no-underline lg:gap-6 lg:px-8"
     href="{{ pc_nb_page | escape }}">
     <span class="inline-flex shrink-0 text-[44px] leading-none text-sale lg:text-[64px]" aria-hidden="true">
@@ -37,13 +35,13 @@
     </span>
   </a>
 </aside>
+{%- endunless -%}
 {%- elsif notice_variant == 'hero' -%}
+{%- unless settings.delivery_alert_enable == false or settings.delivery_alert_enable == 'false' -%}
 {%- comment -%} 12/11/2026 (chủ dự án: "tạo 1 page.xxx và trang chủ cho position ngay hero", ảnh UNIQLO): TRANG CHỦ — thẻ trắng bo góc nổi ở góc
-  trên-trái Hero (section_hero), cuộn đi cùng Hero (không dính màn, D.17). Bấm câu / «Xem thêm» ⇒ trang đầy đủ delivery_alert_page_url
-  (Trang nội dung alias canh-bao-lua-dao, giao diện mặc định — 14/11/2026 bỏ page.canh-bao-lua-dao). ✕ dùng chung khoá nhớ với dải vàng các trang khác (tắt 1 nơi ⇒ ẩn cả 2). {%- endcomment -%}
-{%- assign pc_nb_page = settings.delivery_alert_page_url | default: '/canh-bao-lua-dao' -%}
+  trên-trái Hero (section_hero), cuộn đi cùng Hero (không dính màn, D.17). Bấm câu / «Xem thêm» ⇒ trang đầy đủ delivery_alert_page_url. {%- endcomment -%}
 <div class="max-lg:contents lg:pointer-events-none lg:absolute lg:inset-x-0 lg:top-32 lg:z-10"><div class="container max-lg:contents">
-<aside class="max-lg:absolute left-4 top-1/2 z-10 box-border flex w-1/2 -translate-y-1/2 items-start lg:pointer-events-auto lg:relative lg:-ml-1 lg:left-auto lg:top-auto lg:z-auto lg:translate-y-0 gap-1 rounded-2xl py-1 pl-4 pr-0 font-sans text-white opacity-0 transition-opacity duration-300 motion-reduce:transition-none" id="pc-notice-hero" aria-label="{{ settings.delivery_alert_aria | default: 'Cảnh báo an toàn khi nhận hàng' | escape }}" data-days="{{ pc_nb_days }}" data-key="delivery-{{ pc_nb_key }}">
+<aside class="max-lg:absolute left-4 top-1/2 z-10 box-border flex w-1/2 -translate-y-1/2 items-start lg:pointer-events-auto lg:relative lg:-ml-1 lg:left-auto lg:top-auto lg:z-auto lg:translate-y-0 gap-1 rounded-2xl py-1 pl-4 pr-0 font-sans text-white opacity-0 transition-opacity duration-300 motion-reduce:transition-none" id="pc-notice-hero" aria-label="{{ 'Cảnh báo an toàn khi nhận hàng' | escape }}" data-days="{{ pc_nb_days }}" data-key="delivery-{{ pc_nb_key }}">
   <span class="pointer-events-none absolute inset-0 rounded-2xl bg-sale opacity-80" aria-hidden="true"></span>
   <a class="relative block min-h-[44px] flex-1 py-2 text-xs leading-relaxed text-white no-underline transition-colors hover:text-sale-tint md:text-sm" href="{{ pc_nb_page | escape }}"><span class="max-md:line-clamp-2 md:block"><strong class="font-bold">{{ pc_nb_title | escape }}</strong> {{ pc_nb_text | escape }}</span><span class="block font-semibold underline underline-offset-2">{{ pc_nb_more | escape }}</span></a>
   <button type="button" class="relative m-0 inline-flex min-h-[44px] min-w-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-white hover:opacity-80" data-pc-notice-close aria-label="{{ 'Đóng cảnh báo' | escape }}">{% include 'ui_icon', name: 'x', size: 20, label: '' %}</button>
@@ -55,97 +53,15 @@
   var days = Number(el.getAttribute('data-days')) || 0, key = 'pc_notice_' + el.getAttribute('data-key'), store = null;
   try { store = days > 0 ? window.localStorage : window.sessionStorage; } catch (e) {}
   try { var at = store && Number(store.getItem(key)); if (at && (days <= 0 || Date.now() - at < days * 864e5)) { el.hidden = true; el.classList.add('!hidden'); } } catch (e) {}
-  /* 18/11/2026 (PO): vị trí bằng class Tailwind, không style inline do JS đặt (M-28). Mobile (dưới lg): aside w-1/2, góc trái left-4, căn giữa DỌC (top-1/2 -translate-y-1/2); 2 div bọc dùng max-lg:contents ⇒ không sinh hộp, mobile không đổi. Từ lg: div bọc absolute inset-x-0 top-32 (dưới chân header ~10px) + .container ⇒ lề trái thẳng hàng với logo/nội dung trang, aside static w-1/2 của container (KHÔNG căn giữa ngang/dọc). 3 hàng: 2 hàng chữ (line-clamp-2) + hàng 3 "Xem thêm" luôn hiện, gạch chân; cả thanh là link tới trang đầy đủ. Nền đỏ mờ là lớp phụ bg-sale opacity-80 (bg-sale/85 không sinh được với màu var()). */
   function show() { el.classList.remove('opacity-0'); }
   if (document.readyState === 'complete') show(); else { window.addEventListener('load', show); setTimeout(show, 800); }
   var btn = el.querySelector('[data-pc-notice-close]');
   if (btn) btn.addEventListener('click', function () {
     el.hidden = true; el.classList.add('!hidden');
     try { if (store) store.setItem(key, String(Date.now())); } catch (e) {}
-    var h = el.parentNode && el.parentNode.querySelector('a[href], button'); if (h && h.focus) h.focus(); /* focus không rơi về <body> */
+    var h = el.parentNode && el.parentNode.querySelector('a[href], button'); if (h && h.focus) h.focus();
   });
 })();
 </script>
-{%- else -%}
-<aside class="pc-notice" id="pc-notice-delivery" aria-label="{{ settings.delivery_alert_aria | default: 'Cảnh báo an toàn khi nhận hàng' | escape }}" data-days="{{ pc_nb_days }}" data-key="delivery-{{ pc_nb_key }}">
-  <div class="pc-notice__inner">
-    <span class="pc-notice__icon">{% include 'ui_icon', name: 'triangle-alert', size: 20, label: '' %}</span>
-    {%- capture pc_nb_body -%}<span class="pc-notice__body"><strong class="pc-notice__title">{{ pc_nb_title | escape }}</strong> {{ pc_nb_text | escape }} <span class="pc-notice__more">{{ pc_nb_more | escape }}</span></span>{%- endcapture -%}
-    {%- if pc_nb_link != blank -%}
-    <a class="pc-notice__msg" href="{{ pc_nb_link }}">{{ pc_nb_body }}</a>
-    {%- else -%}
-    <button type="button" class="pc-notice__msg" aria-haspopup="dialog" aria-controls="pc-notice-delivery-modal" data-pc-modal-open="pc-notice-delivery-modal">{{ pc_nb_body }}</button>
-    {%- endif -%}
-    <button type="button" class="pc-notice__close" data-pc-notice-close aria-label="{{ 'Đóng cảnh báo' | escape }}">{% include 'ui_icon', name: 'x', size: 20, label: '' %}</button>
-  </div>
-</aside>
-<script>
-(function () {
-  var el = document.getElementById('pc-notice-delivery'); if (!el) return;
-  var days = Number(el.getAttribute('data-days')) || 0, key = 'pc_notice_' + el.getAttribute('data-key'), store = null;
-  try { store = days > 0 ? window.localStorage : window.sessionStorage; } catch (e) {}
-  try { var at = store && Number(store.getItem(key)); if (at && (days <= 0 || Date.now() - at < days * 864e5)) el.hidden = true; } catch (e) {}
-  var btn = el.querySelector('[data-pc-notice-close]');
-  if (btn) btn.addEventListener('click', function () {
-    el.hidden = true;
-    try { if (store) store.setItem(key, String(Date.now())); } catch (e) {}
-    try { window.dispatchEvent(new Event('resize')); } catch (e) {} /* header.bwt đo lại --pc-topbar-h */
-    var f = document.querySelectorAll('header.header :is(.card, .main-header) a[href], header.header :is(.card, .main-header) button');
-    for (var i = 0; i < f.length; i++) { if (f[i].offsetWidth && f[i].offsetHeight) { f[i].focus(); break; } } /* focus không rơi về <body> */
-  });
-})();
-</script>
-{%- if pc_nb_link == blank -%}
-{%- assign pc_nb_items = settings.delivery_alert_detail | default: 'Nhân viên giao hàng chính thức **chỉ thu tiền (COD)** khi trao kiện hàng tận tay quý khách.;!!Không chuyển khoản trước!! theo yêu cầu qua điện thoại, Zalo, SMS của người tự xưng nhân viên giao hàng (vd "phí giữ đơn", "đơn gặp sự cố"). Chỉ thanh toán theo hướng dẫn trên trang thanh toán của website.;**Không bấm đường link lạ**, không đọc mã OTP hay mật khẩu ngân hàng cho bất kỳ ai.;**Nghi ngờ lừa đảo:** từ chối nhận hàng và gọi ngay hotline để được xác minh đơn.' | split: ';' -%}
-{%- comment -%} 12/11/2026 — giao diện theo Figma «Main - SecurityAlertModal» (node 757:5, chủ dự án gửi). Lưu ý hỗ trợ đánh dấu:
-  **cụm** ⇒ in đậm, !!cụm!! ⇒ in đậm màu đỏ cảnh báo (token sale). Trước đó (chủ dự án: "làm giao diện tốt lên … có button liên hệ zalo"): popup dạng thẻ — khung nhắc vàng, mỗi lưu ý
-  1 hàng có icon (delivery_alert_detail_icons, theo thứ tự), cuối là 2 nút Gọi hotline (store_phone) + Chat Zalo (contact_zalo). {%- endcomment -%}
-{%- assign pc_nb_icons = settings.delivery_alert_detail_icons | default: 'truck,banknote,lock,shield-check' | split: ',' -%}
-{%- assign pc_nb_intro = settings.delivery_alert_detail_intro | default: 'Kẻ gian thường giả danh nhân viên giao hàng để yêu cầu chuyển khoản trước. Quý khách lưu ý:' -%}
-{%- assign pc_nb_tel = pc_nb_phone | remove: ' ' | remove: '.' | remove: '-' -%}
-{%- assign pc_nb_zalo = settings.contact_zalo | remove: ' ' | remove: '.' | remove: '-' | strip -%}
-{%- capture pc_nb_content -%}
-<div class="pc-notice-dlg">
-{%- if pc_nb_intro != blank -%}<p class="pc-notice-dlg__lead"><span class="pc-notice-dlg__lead-ico">{% include 'ui_icon', name: 'triangle-alert', size: 20, label: '' %}</span><span>{{ pc_nb_intro | escape }}</span></p>{%- endif -%}
-<ol class="pc-notice-dlg__list">
-  {%- assign pc_nb_n = 0 -%}
-  {%- for pc_nb_item in pc_nb_items -%}{%- assign pc_nb_line = pc_nb_item | strip -%}{%- if pc_nb_line != blank -%}
-  {%- assign pc_nb_ico = 'shield-check' -%}{%- for pc_nb_i in pc_nb_icons -%}{%- if forloop.index0 == pc_nb_n -%}{%- assign pc_nb_i2 = pc_nb_i | strip -%}{%- if pc_nb_i2 != blank -%}{%- assign pc_nb_ico = pc_nb_i2 -%}{%- endif -%}{%- endif -%}{%- endfor -%}{%- comment -%} DotLiquid: không lấy mảng theo chỉ số biến (A.6) {%- endcomment -%}{%- assign pc_nb_n = pc_nb_n | plus: 1 -%}
-  <li class="pc-notice-dlg__item"><span class="pc-notice-dlg__ico">{% include 'ui_icon', name: pc_nb_ico, size: 20, label: '' %}</span><span class="pc-notice-dlg__txt">{%- include 'rich_line', line: pc_nb_line -%}</span></li>
-  {%- endif -%}{%- endfor -%}
-</ol>
-{%- assign pc_nb_page = settings.delivery_alert_page_url | default: '/canh-bao-lua-dao' -%}
-{%- comment -%} 12/11/2026 (chủ dự án: "thêm 1 trang nội dung cảnh báo lừa đảo như UNIQLO"): link xuống Trang nội dung canh-bao-lua-dao (14/11/2026: nội dung soạn trên Sapo, không còn giao diện riêng) {%- endcomment -%}
-<p class="pc-notice-dlg__page"><a href="{{ pc_nb_page | escape }}">{{ 'Xem đầy đủ hướng dẫn phòng tránh lừa đảo' | escape }}{% include 'ui_icon', name: 'arrow-right', size: 20, label: '' %}</a></p>
-{%- if settings.delivery_alert_bank != blank -%}<p class="pc-notice-dlg__bank">{% include 'ui_icon', name: 'banknote', size: 20, label: '' %}<span>{{ settings.delivery_alert_bank | escape }}</span></p>{%- endif -%}
-{%- if pc_nb_tel != blank or pc_nb_zalo != blank -%}
-<div class="pc-notice-dlg__foot">
-<p class="pc-notice-dlg__ask">{{ settings.delivery_alert_contact_title | default: 'Xác minh đơn qua kênh chính thức:' | escape }}{% if pc_nb_phone != blank %} <strong class="pc-notice-dlg__num">{{ pc_nb_phone | escape }}</strong>{% endif %}</p>
-<div class="pc-notice-dlg__actions">
-  {%- if pc_nb_tel != blank -%}<a class="pc-btn pc-btn--primary pc-notice-dlg__btn" href="tel:{{ pc_nb_tel }}" aria-label="{{ 'Gọi hotline' | escape }} {{ pc_nb_phone | escape }}">{% include 'ui_icon', name: 'phone', size: 20, label: '' %}<span>{{ 'Gọi hotline' | escape }}</span></a>{%- endif -%}
-  {%- if pc_nb_zalo != blank -%}<a class="pc-btn pc-btn--secondary pc-notice-dlg__btn" href="https://zalo.me/{{ pc_nb_zalo }}" target="_blank" rel="noopener" aria-label="{{ 'Chat Zalo' | escape }} (mở tab mới)">{% include 'ui_icon', name: 'message-circle', size: 20, label: '' %}<span>{{ 'Chat Zalo' | escape }}</span></a>{%- endif -%}
-</div>
-</div>
-{%- endif -%}
-</div>
-{%- endcapture -%}
-{%- assign pc_nb_mtitle = settings.delivery_alert_detail_title | default: 'Nhận hàng an toàn, tránh lừa đảo' -%}
-{%- capture pc_nb_mtitle -%}<span class="pc-notice-dlg__badge">{% include 'ui_icon', name: 'shield-check', size: 20, label: '' %}</span><span>{{ pc_nb_mtitle | escape }}</span>{%- endcapture -%}
-<div class="pc-overlay" data-pc-modal-overlay="pc-notice-delivery-modal" hidden></div>
-<div class="pc-modal" id="pc-notice-delivery-modal" data-pc-modal role="dialog" aria-modal="true" aria-labelledby="pc-notice-delivery-modal-title" tabindex="-1" hidden>
-  <h2 class="pc-modal__title" id="pc-notice-delivery-modal-title">{{ pc_nb_mtitle }}</h2>
-  <button type="button" class="pc-modal__close" data-pc-modal-close="pc-notice-delivery-modal" aria-label="Đóng">{% include 'ui_icon', name: 'x', size: 24, label: '' %}</button>
-  <div class="mt-4">{{ pc_nb_content }}</div>
-</div>
-{%- comment -%} Dải nằm trong header.header (ngữ cảnh xếp lớp riêng khi popup mở — components.css N10) ⇒ popup + lớp phủ để trong header thì
-  topbar / menu desktop (z 10010 / 10020) vẽ đè lớp phủ. Chuyển ra <body> như mọi popup thư viện khác. {%- endcomment -%}
-<script>
-(function () {
-  var b = document.body; if (!b) return;
-  var o = document.querySelector('[data-pc-modal-overlay="pc-notice-delivery-modal"]'), m = document.getElementById('pc-notice-delivery-modal');
-  if (o) b.appendChild(o); if (m) b.appendChild(m);
-})();
-</script>
-{%- endif -%}
-{%- endif -%}
 {%- endunless -%}
+{%- endif -%}

@@ -17,7 +17,8 @@
   {%- assign lt_icon = 'fa-spa' -%}
   {%- for lt_t in lt_a.tags -%}{%- if lt_t contains ':' -%}{%- assign lt_tr = lt_t | split: ':' | first -%}{%- assign lt_tk = lt_tr | strip | downcase -%}{%- if lt_tk == 'icon' -%}{%- assign lt_icon = lt_t | remove_first: lt_tr | remove_first: ':' | downcase | strip -%}{%- endif -%}{%- endif -%}{%- endfor -%}
   {%- assign lt_has_body = false -%}{%- if lt_a.content.size > 0 -%}{%- assign lt_has_body = true -%}{%- endif -%}
-  {%- if lt_has_body -%}<a class="lt-card lt-concern lt-card--link" href="{{ lt_a.url }}">{%- else -%}<article class="lt-card lt-concern">{%- endif -%}
+  <li class="swiper-slide !h-auto">
+  {%- if lt_has_body -%}<a class="lt-card lt-concern lt-card--link h-full" href="{{ lt_a.url }}">{%- else -%}<article class="lt-card lt-concern h-full">{%- endif -%}
     {%- if lt_a.image.src != blank -%}{%- assign lt_cimg = true -%}
     <div class="lt-media lt-media--4x3"><img src="{{ lt_a.image.src | img_url: 'large' }}" alt="{{ lt_a.image.alt | default: lt_a.title | escape }}" width="1200" height="900" loading="lazy" decoding="async"></div>
     {%- else -%}
@@ -36,6 +37,7 @@
       {%- if lt_has_body -%}<span class="lt-more">{{ 'Tìm hiểu thêm' | escape }} <i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'arrow-right', size: 'em' %}</i></span>{%- endif -%}
     </div>
   {%- if lt_has_body -%}</a>{%- else -%}</article>{%- endif -%}
+  </li>
   {%- endif -%}{%- endfor -%}
 {%- endfor -%}
 {%- endcapture -%}
@@ -44,11 +46,24 @@
   <div class="container">
     <header class="lt-head">
       {%- if settings.lt_concerns_eyebrow != blank -%}<p class="lt-eyebrow">{{ settings.lt_concerns_eyebrow | replace: '[ten]', lt_short | escape }}</p>{%- endif -%}
-      <h2 class="lt-title">{{ settings.lt_concerns_title | replace: '[ten]', lt_short | escape }}</h2>
+      <h2 class="lt-title">{{ 'Một làn da có thể gặp nhiều vấn đề cùng lúc' | replace: '[ten]', lt_short | escape }}</h2>
       {%- assign lt_paras = settings.lt_concerns_text | replace: '[ten]', lt_short | newline_to_br | split: '<br />' -%}
       {%- for lt_p in lt_paras -%}{%- assign lt_p = lt_p | strip -%}{%- if lt_p != blank -%}<p class="lt-lead">{{ lt_p | escape }}</p>{%- endif -%}{%- endfor -%}
     </header>
-    <div class="lt-concerns">{{ lt_cards }}</div>
+    {%- comment -%} 15/12/2026 (chủ dự án): chuyển lưới vấn đề da sang Swiper 1 hàng gọn gàng qua pc_swiper_boot. {%- endcomment -%}
+    {%- capture lt_row_btn -%}absolute top-1/2 z-10 -translate-y-1/2 h-11 w-11 items-center justify-center rounded-full
+      border border-solid border-line-soft bg-white text-primary transition-all hover:border-primary hover:bg-primary
+      hover:text-white [&.is-off]:pointer-events-none [&.is-off]:opacity-0 max-lg:hidden lg:inline-flex cursor-pointer{%- endcapture -%}
+    <div class="relative">
+      <button type="button" data-row-prev aria-label="Trước" class="{{ lt_row_btn }} -left-4">
+        {%- include 'ui_icon', name: 'chevron-left', size: 20 -%}</button>
+      <button type="button" data-row-next aria-label="Sau" class="{{ lt_row_btn }} -right-4">
+        {%- include 'ui_icon', name: 'chevron-right', size: 20 -%}</button>
+      <div class="swiper-container overflow-hidden" data-pc-slider data-gap="14">
+        <ul class="swiper-wrapper m-0 list-none p-0 [&>li]:!h-auto [&>li]:min-w-0 [&>li]:shrink-0 [&>li]:!w-[72%] sm:[&>li]:!w-[44%] md:[&>li]:!w-[30%] lg:[&>li]:!w-[calc(20%-11.2px)]" data-pc-row aria-label="Vấn đề da">{{ lt_cards }}</ul>
+      </div>
+    </div>
+    {%- include 'pc_swiper_boot' -%}
     {%- if lt_cimg and settings.lt_concerns_note != blank -%}<p class="lt-note"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'info', size: 'em' %}</i>{{ settings.lt_concerns_note | escape }}</p>{%- endif -%}
   </div>
 </section>

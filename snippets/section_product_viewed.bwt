@@ -11,48 +11,80 @@
 $(document).ready(function() {
   if (!localStorage.last_viewed_products) return;
 
-  var last_viewd_pro_array = JSON.parse(localStorage.last_viewed_products);
+  var last_viewd_pro_array = [];
+  try {
+    var parsed = JSON.parse(localStorage.last_viewed_products);
+    if (Array.isArray(parsed)) last_viewd_pro_array = parsed;
+  } catch (e) {
+    return;
+  }
   var size_pro_review = Math.min(last_viewd_pro_array.length, 12);
   if (size_pro_review < 1) return;
 
-  var recentview_promises = [];
-  var requested_aliases = [];
-  for (var i = 0; i < size_pro_review; i++) {
-    var alias_product = last_viewd_pro_array[i];
-    if (alias_product && alias_product.alias) {
-      (function(alias) {
-        var promise = new Promise(function(resolve) {
-          $.ajax({
-            url: '/' + alias + '?view=viewed',
-            success: function(html) { resolve(html); },
-            error:   function()     { resolve(''); }
-          });
-        });
-        recentview_promises.push(promise);
-        requested_aliases.push(alias);
-      })(alias_product.alias);
-    }
+  // 15/12/2026: chặn bơm nguyên trang HTML (header/topbar/hero) vào danh sách SP đã xem khi Sapo redirect/404
+  // hoặc alias rác trong localStorage. Chỉ chấp nhận đúng thẻ <li> chứa sản phẩm, đồng thời tự dọn alias hỏng.
+  var FULL_PAGE_RE = /<!doctype|<html\b|<head\b|<body\b|<header\b|<footer\b/i;
+  function cleanAlias(raw) {
+    var s = String(raw || '').trim().replace(/^https?:\/\/[^/]+/i, '').split(/[?#]/)[0];
+    s = s.replace(/^\/+|\/+$/g, '').replace(/^products\//i, '');
+    return /^[a-z0-9][a-z0-9._-]*$/i.test(s) ? s : '';
+  }
+  function extractCardLi(html) {
+    var txt = $.trim(String(html || ''));
+    if (!txt || FULL_PAGE_RE.test(txt)) return null;
+    var doc = new DOMParser().parseFromString('<ul>' + txt + '</ul>', 'text/html');
+    var li = doc.querySelector('ul > li[data-pc-viewed-card]') || doc.querySelector('ul > li');
+    if (!li) return null;
+    if (li.querySelector('header, footer, main, nav.pc-header-nav, .pc-topbar-v3')) return null;
+    if (!li.querySelector('article, .item_product_main, a[href]')) return null;
+    return li;
   }
 
-  Promise.all(recentview_promises).then(function(values) {
+  var recentview_promises = [];
+  var requested_aliases = [];
+  var seen_aliases = {};
+  for (var i = 0; i < size_pro_review; i++) {
+    var alias_product = last_viewd_pro_array[i];
+    var safe_alias = cleanAlias(alias_product && alias_product.alias);
+    if (!safe_alias || seen_aliases[safe_alias]) continue;
+    seen_aliases[safe_alias] = true;
+    (function(alias, rawAlias) {
+      var promise = new Promise(function(resolve) {
+        $.ajax({
+          url: '/products/' + encodeURIComponent(alias) + '?view=viewed',
+          dataType: 'html',
+          success: function(html) { resolve(extractCardLi(html)); },
+          error:   function()     { resolve(null); }
+        });
+      });
+      recentview_promises.push(promise);
+      requested_aliases.push(rawAlias);
+    })(safe_alias, alias_product.alias);
+  }
+  if (!recentview_promises.length) return;
+
+  Promise.all(recentview_promises).then(function(cards) {
     var appended_count = 0;
-    var $list = $('.js-viewed-list');
-    values.forEach(function(v) {
-      if ($.trim(v) !== '') {
-        $list.append(v);
+    var listEl = document.querySelector('.js-viewed-list');
+    if (!listEl) return;
+    cards.forEach(function(li) {
+      if (li) {
+        listEl.appendChild(document.importNode(li, true));
         appended_count++;
       }
     });
 
-    var failed_aliases = requested_aliases.filter(function(alias, i) {
-      return values[i] === '';
+    var failed_aliases = requested_aliases.filter(function(rawAlias, idx) {
+      return !cards[idx];
     });
     if (failed_aliases.length) {
-      var latest_viewed = JSON.parse(localStorage.getItem('last_viewed_products')) || [];
-      latest_viewed = latest_viewed.filter(function(item) {
-        return failed_aliases.indexOf(item.alias) === -1;
-      });
-      localStorage.setItem('last_viewed_products', JSON.stringify(latest_viewed));
+      try {
+        var latest_viewed = JSON.parse(localStorage.getItem('last_viewed_products')) || [];
+        latest_viewed = latest_viewed.filter(function(item) {
+          return item && cleanAlias(item.alias) && failed_aliases.indexOf(item.alias) === -1;
+        });
+        localStorage.setItem('last_viewed_products', JSON.stringify(latest_viewed));
+      } catch (e) {}
     }
 
     if (!appended_count) return;

@@ -12,22 +12,32 @@ const DATA_PATH = path.join(ROOT, 'configs', 'settings_data.json');
 
 const NEED_DEFAULT = new Set(['text', 'textarea', 'checkbox', 'color', 'select', 'radio']);
 const FORBID_DEFAULT = new Set(['image', 'collection', 'blog', 'page', 'link_list', 'snippet', 'font']);
-const COLOR_GROUP = 'Thương hiệu, Màu sắc & Header';
+const COLOR_GROUP = 'Thương hiệu & Màu sắc';
 
-// Quy ước tiền tố theo 7 nhóm Zero-Bloat (Lô D, 13/12/2026; ảnh đuôi file Sapo như favicon.png được miễn).
+// Quy ước tiền tố theo 15 nhóm gọn theo trang & tần suất dùng (15/12/2026;
+// ảnh đuôi file Sapo như favicon.png được miễn).
 const GROUP_PREFIXES = {
-  'Thương hiệu, Màu sắc & Header': ['color_', 'header_topbar_', 'theme_', 'delivery_alert_', 'header_', 'mobile_'],
-  'Trang chủ & Khuyến mãi': ['home_', 'portal_', 'promo_coupon_home_', 'promo_'],
-  'Danh mục, Sản phẩm & Giỏ hàng': [
-    'card_', 'collection_', 'filter_', 'product_recent_', 'product_upsell_',
-    'product_', 'return_policy_', 'shipping_policy_', 'lt_', 'cart_',
+  'Thương hiệu & Màu sắc': [
+    'color_', 'header_topbar_', 'header_logo_', 'theme_', 'collection_hero_usp_',
   ],
-  'Blog & Trang nội dung': [
-    'blog_', 'feed_', 'news_', 'video_', 'about_',
-    'clinical_', 'expert_', 'ingredient_', 'loyalty_', 'testimonial_', 'spa_',
+  'Cảnh báo lừa đảo': ['delivery_alert_'],
+  'Khuyến mãi & Voucher': [
+    'header_banner_', 'header_promo_btn_', 'header_live_', 'home_flashsale_',
+    'promo_coupon_home_', 'promo_',
   ],
-  'Chân trang, Liên hệ & Đặt lịch': ['footer_', 'booking_', 'contact_', 'store_'],
+  'Trang chủ — Hero Banner': ['home_hero_'],
+  'Đầu trang & Điều hướng': ['header_', 'mobile_'],
+  'Trang chủ — Nội dung': ['home_', 'portal_'],
+  'Trang Danh mục': ['card_', 'collection_', 'filter_'],
+  'Trang Sản phẩm': ['product_recent_', 'product_upsell_', 'product_', 'return_policy_', 'shipping_policy_'],
+  'Trang Liệu trình & Dịch vụ': ['lt_', 'spa_'],
+  'Trang Giỏ hàng': ['cart_'],
+  'Trang Blog, Video & Trước–Sau': ['blog_', 'clinical_', 'feed_', 'news_', 'video_'],
+  'Trang Giới thiệu & Chuyên khoa': [
+    'about_', 'clinical_', 'expert_', 'ingredient_', 'loyalty_', 'testimonial_',
+  ],
   'Trợ lý AI, Soi da & CRM': ['ai_chat_', 'crm_', 'ai_skin_scan_', 'quiz_', 'skin_'],
+  'Chân trang & Liên hệ': ['footer_', 'booking_', 'contact_', 'store_'],
   'Tài khoản, SEO & Hệ thống': ['account_', 'auth_', 'business_', 'geo_', 'seo_', 'system_'],
 };
 

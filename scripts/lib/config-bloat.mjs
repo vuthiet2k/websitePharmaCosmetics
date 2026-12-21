@@ -5,11 +5,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-// Baseline đo ngày 13/12/2026. Mỗi lô dọn xong phải HẠ các số này xuống bằng số thực tế mới.
-export const MAX_SCHEMA_FIELDS = 1141;
-export const MAX_NUMBERED_SLOTS = 285;
+// Baseline đo ngày 15/12/2026 (đợt dọn config: tách công tắc cảnh báo giỏ hàng, xoá 32 trường chết/trùng).
+export const MAX_SCHEMA_FIELDS = 836;
+export const MAX_NUMBERED_SLOTS = 266;
 export const MAX_DEAD_KEYS = 0;
-export const MAX_SCHEMA_GROUPS = 7; // Lô D: 19 → 7 nhóm
+export const MAX_SCHEMA_GROUPS = 15; // 15 nhóm gọn theo trang & tần suất dùng (tách riêng Cảnh báo lừa đảo)
+export const MAX_FIELDS_PER_GROUP = 120; // Chặn gom nồi quá dài như đợt 7 nhóm (từng lên tới 258 trường/nhóm)
 
 export const SLOT_PATTERN = /_\d+(_|$)/;
 const SOURCE_DIRS = ['templates', 'snippets', 'layouts', 'assets'];
@@ -80,6 +81,12 @@ export function checkBloat(schema, root, errors) {
 
   if (schema.length > MAX_SCHEMA_GROUPS) {
     errors.push(`Schema có ${schema.length} nhóm, vượt MAX_SCHEMA_GROUPS=${MAX_SCHEMA_GROUPS} (Zero-Bloat)`);
+  }
+  for (const group of schema) {
+    const count = (group.settings || []).filter((f) => f.id).length;
+    if (count > MAX_FIELDS_PER_GROUP) {
+      errors.push(`[${group.name}] có ${count} trường, vượt MAX_FIELDS_PER_GROUP=${MAX_FIELDS_PER_GROUP}`);
+    }
   }
   if (fields.length > MAX_SCHEMA_FIELDS) {
     errors.push(`Schema có ${fields.length} trường, vượt MAX_SCHEMA_FIELDS=${MAX_SCHEMA_FIELDS} (Zero-Bloat)`);
