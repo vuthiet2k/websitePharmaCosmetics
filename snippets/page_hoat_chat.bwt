@@ -15,10 +15,16 @@
 {%- if pc_ing_ll == blank or pc_ing_ll.links.size == 0 -%}
   {%- assign pc_ing_ll = linklists['hoat-chat-trang-chu'] -%}
 {%- endif -%}
+{%- assign pc_ing_drugs = '|minoxidil|clindamycin|dapsone|clascoterone|tazarotene|trifarotene|' -%}
+{%- assign pc_ing_total = 0 -%}
+{%- for link in pc_ing_ll.links -%}
+  {%- assign pc_ing_key = link.title | strip | downcase | prepend: '|' | append: '|' -%}
+  {%- unless pc_ing_drugs contains pc_ing_key -%}{%- assign pc_ing_total = pc_ing_total | plus: 1 -%}{%- endunless -%}
+{%- endfor -%}
 
 {%- assign pc_ing_eyebrow = 'KHOA HỌC HOẠT CHẤT' -%}
 {%- assign pc_ing_title = page.title | default: settings.clinical_ing_title | default: 'Thư viện Hoạt chất' -%}
-{%- assign pc_ing_desc = 'Tra cứu danh mục toàn bộ các hoạt chất vàng trong điều trị và chăm sóc da chuyên sâu tại Pharma Cosmetics.' -%}
+{%- assign pc_ing_desc = 'Tra cứu danh mục toàn bộ các hoạt chất vàng trong chăm sóc da chuyên sâu tại Pharma Cosmetics.' -%}
 {%- assign pc_ing_search_ph = 'Tìm kiếm tên hoạt chất (Retinol, BHA, Niacinamide...)...' -%}
 {%- assign pc_ing_empty = 'Không tìm thấy hoạt chất phù hợp.' -%}
 
@@ -39,8 +45,8 @@
           </div>
           <div class="mt-2.5 flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <h1 class="m-0 font-heading text-2xl font-bold text-brand-deep lg:text-3xl" id="all-ingredients-heading">{{ pc_ing_title | escape }}</h1>
-            {%- if pc_ing_ll.links.size > 0 -%}
-            <span class="text-sm font-semibold text-ink-muted" data-ing-total>({{ pc_ing_ll.links.size }} hoạt chất)</span>
+            {%- if pc_ing_total > 0 -%}
+            <span class="text-sm font-semibold text-ink-muted" data-ing-total>({{ pc_ing_total }} hoạt chất)</span>
             {%- endif -%}
           </div>
           {%- if pc_ing_desc != blank -%}
@@ -83,7 +89,7 @@
 
     {%- comment -%} 3. Khu vực chính: Cột trái Banner Khoa học Làn da + Cột phải Lưới 2 hàng x 4 cột có phân trang {%- endcomment -%}
     {%- if pc_ing_ll.links.size > 0 -%}
-    <section class="rounded-2xl border border-solid border-line-soft bg-white p-4 lg:p-6 shadow-sm" aria-label="Danh sách hoạt chất điều trị chuyên sâu">
+    <section class="rounded-2xl border border-solid border-line-soft bg-white p-4 lg:p-6 shadow-sm" aria-label="Danh sách hoạt chất chăm sóc da chuyên sâu">
       
       {%- comment -%} Thanh tiêu đề khối Mall {%- endcomment -%}
       <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-0 border-b border-solid border-line-soft pb-3">
@@ -114,9 +120,11 @@
             {%- comment -%} Lưới hoạt chất hiển thị 8 thẻ / trang (2 hàng x 4 cột desktop, 2 hàng x 2 cột mobile) {%- endcomment -%}
             <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4 h-full" data-ing-grid>
               {%- for link in pc_ing_ll.links -%}
+                {%- assign i_title = link.title | strip -%}
+                {%- assign i_key = i_title | downcase | prepend: '|' | append: '|' -%}
+                {%- unless pc_ing_drugs contains i_key -%}
                 {%- assign i_col = link.object -%}
                 {%- assign i_img = i_col.image.src | default: i_col.featured_image.src -%}
-                {%- assign i_title = link.title | strip -%}
                 {%- assign i_first = i_title | upcase | slice: 0, 1 -%}
                 {%- assign i_count = i_col.products_count | plus: 0 -%}
                 
@@ -170,6 +178,7 @@
                     {%- endif -%}
                   </div>
                 </a>
+                {%- endunless -%}
               {%- endfor -%}
             </div>
 

@@ -1298,11 +1298,9 @@ function detectLayout(tpl) {
 // — chỉ router pretty-URL (resolvePrettyPath) hoặc route /search truyền vào.
 async function renderFullPage(tpl = 'index', queryParams = null, routeParams = {}) {
   const finalRouteParams = { ...routeParams };
-  // L03b17 (01/11/2026): `?guest=1` ⇒ xem trang customer-gated (vd /patient-portal) ở trạng thái KHÁCH chưa
-  // đăng nhập (customer = null như Sapo thật) — để kiểm nhánh `{% else %}` mà mock customer mặc định che mất.
+  // L03b17 (01/11/2026): `?guest=1` ⇒ xem trang customer-gated (vd /patient-portal) ở trạng thái KHÁCH.
   if (queryParams && queryParams.get('guest') === '1') finalRouteParams.guest = true;
-  // L03b19 (01/11/2026): `?svc=none|noimg|free` ⇒ dựng 3 nhánh của page.skinhealthy-service-detail mà SP demo mặc định
-  // che mất (không có product / SP không ảnh / giá 0 ⇒ nút tư vấn) — xử lý trong preview-mock.js getContext.
+  // L03b19 (01/11/2026): `?svc=none|noimg|free` ⇒ dựng 3 nhánh service-detail (preview-mock.js).
   const svcState = queryParams && queryParams.get('svc');
   if (svcState && /^(none|noimg|free)$/.test(svcState)) finalRouteParams.svcState = svcState;
   // L03b35 (04/11/2026): `?tiers=demo` ⇒ bật hạng thành viên (/loyalty) / gói đại lý (/dai-ly-b2b) MẪU (preview-mock.js
@@ -1320,7 +1318,9 @@ async function renderFullPage(tpl = 'index', queryParams = null, routeParams = {
     finalRouteParams.searchSort = queryParams.get('sortby') || '';
   }
   const ctx = mockModule.getContext(tpl, finalRouteParams);
-  // 18/11/2026: số trang hiện tại cho tag paginate (?page=N)
+  // T-08: Sapo escape sẵn search.terms, mock trả thô ⇒ escape đúng 1 lần. Trang: ?page=N
+  const escTerm = (c) => `&#${c.charCodeAt(0)};`;
+  if (ctx.search && ctx.search.terms) ctx.search.terms = String(ctx.search.terms).replace(/[&<>"']/g, escTerm);
   ctx.__page = (queryParams && parseInt(queryParams.get('page'), 10)) || 1;
   // Alternate template `?view=<tên>` như Sapo thật: /<alias>?view=viewed → product.viewed.bwt.
   // Trước đây bị bỏ qua nên section "Sản phẩm đã xem" (snippets/section_product_viewed.bwt) nhận

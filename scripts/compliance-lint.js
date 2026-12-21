@@ -38,6 +38,10 @@ const BANNED_PATTERNS = [
   { re: /cơ\s*quan\s*y\s*tế/gi, label: 'Nhắc tới "cơ quan y tế"' },
 ];
 
+// Nhóm 3 (21/12/2026) — 6 hoạt chất thuốc cấm quảng bá như mỹ phẩm trong theme.
+const BANNED_DRUG_RE = /\b(MINOXIDIL|CLINDAMYCIN|DAPSONE|CLASCOTERONE|TAZAROTENE|TRIFAROTENE)\b/gi;
+const DRUG_FILTER_LINE_RE = /assign\s+(?:pc_)?(?:ing|hc)_drugs\s*=|{%-?\s*comment|\/\/|^\s*\*/i;
+
 // RULE-P0-02 — danh xưng CẢNH BÁO (cần rà soát thủ công, không tự throw).
 const WARN_PATTERNS = [
   { re: /\bBS\.\s?CK[I]{1,2}\b/g, label: 'Danh xưng "BS. CKI/CKII" — cân nhắc chuẩn hoá "Chuyên gia"' },
@@ -62,6 +66,20 @@ function scanFile(file, violations, warnings) {
     lines.forEach((line, i) => {
       if (re.test(line)) violations.push({ file: rel, line: i + 1, label, text: line.trim().slice(0, 120) });
       re.lastIndex = 0;
+    });
+  }
+  if (!rel.startsWith(`data${path.sep}`)) {
+    lines.forEach((line, i) => {
+      if (DRUG_FILTER_LINE_RE.test(line)) return;
+      if (BANNED_DRUG_RE.test(line)) {
+        violations.push({
+          file: rel,
+          line: i + 1,
+          label: 'Hoạt chất thuốc cấm quảng bá như mỹ phẩm (Nhóm 3 — 21/12/2026)',
+          text: line.trim().slice(0, 120),
+        });
+      }
+      BANNED_DRUG_RE.lastIndex = 0;
     });
   }
   for (const { re, label } of WARN_PATTERNS) {
