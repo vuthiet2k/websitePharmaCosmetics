@@ -1,30 +1,10 @@
 # DIGEST (tối đa 60 dòng — mỗi dòng 1 entry đã archive: S-id | task | ngày | trạng thái | tóm tắt)
+S-0004 | F-014 | 2026-12-13 | READY_FOR_EVAL | Loại bỏ đường dẫn tuyệt đối vi phạm G12 trong comment dòng 28 của scripts/ui-verify.mjs, giữ nguyên logic MSYS.
+S-0001 | HARNESS | 2026-12-06 | INIT | Lập hồ sơ quản lý dự án theo chuẩn haness spec 1.0.0 (feature_list, progress, decisions) trước khi kích hoạt đầy đủ.
+S-0002 | HARNESS | 2026-12-06 | VERIFIED | Prompt 01–03: init generic (projectId pharma-cosmetics-preview-b8ce3a, vault qua machine.json), sinh 13 module harness/ (config, paths, proc-utils, preflight, error-classifier, content-rules, guard-edit, guard-bash, discover, verify, risk-gate, memory-auditor, memory) + 4 hook .claude/hooks; vitest 75/75 PASS, preflight READY, verify --mode full PASS (rules+lint+build).
+S-0003 | HARNESS | 2026-12-13 | UPGRADE 1.0.0→8.0.1 | Nâng harness 1.0.0 → 8.0.1
 
 # RECENT (giữ 5 entry toàn văn — archiver đẩy entry cũ sang HDD)
-## S-0004 | F-014 | 2026-12-13T04:43:30Z | READY_FOR_EVAL
-Summary: Loại bỏ đường dẫn tuyệt đối vi phạm G12 trong comment dòng 28 của scripts/ui-verify.mjs, giữ nguyên logic MSYS.
-Files: scripts/ui-verify.mjs
-Gotchas: (không)
-Next: Chạy verify --mode full, task finish F-014 và commit.
-
-## S-0001 | HARNESS | 2026-12-06T00:00:00Z | INIT
-Summary: Lập hồ sơ quản lý dự án theo chuẩn haness spec 1.0.0 (feature_list, progress, decisions) trước khi kích hoạt đầy đủ.
-Files: .agent/feature_list.json, .agent/progress.txt, .agent/decisions.md
-Gotchas: Nhánh đang checkout là hugopc_dev (nhánh của người khác — GIT-1): KHÔNG commit hồ sơ này lên đó. Adapter dự kiến node-backend (theme Sapo .bwt, không Vue) — cần xác nhận. Chưa có .agent/project.json (để prompt 01 sinh, kèm vaultId).
-Next: hoàn tất SETUP-LOCAL ở brain (vault HDD) → chạy prompt 01 → 02 → 03 trong dự án.
-
-## S-0002 | HARNESS | 2026-12-06T04:40:00Z | VERIFIED
-Summary: Prompt 01–03: init generic (projectId pharma-cosmetics-preview-b8ce3a, vault qua machine.json), sinh 13 module harness/ (config, paths, proc-utils, preflight, error-classifier, content-rules, guard-edit, guard-bash, discover, verify, risk-gate, memory-auditor, memory) + 4 hook .claude/hooks; vitest 75/75 PASS, preflight READY, verify --mode full PASS (rules+lint+build).
-Files: harness/**, .claude/hooks/**, .claude/settings.json, harness.config.json, harness.overrides.json, .agent/harness.lock.json, package.json (devDeps vitest/jscpd/minimatch + scripts harness:*), CLAUDE.md, AGENTS.md, .gitignore, .gitattributes
-Gotchas: Hook pre-bash-guard chặn git commit/push, npm install, redirect `>` vào file *.json|*.mjs… (kể cả ngoài repo) — người làm chạy tay hoặc thêm `bashAllow` trong harness.overrides.json. G01 chặn agent sửa harness/** và .claude/** (đặt HARNESS_ROLE=human khi người sửa). Luật G03–G06/G10/G11 chỉ áp .js/.mjs/.ts; .bwt chỉ bị G12. G08/G09 chỉ chạy khi có .agent/state/run-state.json. Matcher hook chỉ "Bash" — tool PowerShell chưa được guard. memory-auditor: F-006 thiếu files_allowed. machine.json hanessHome thiếu dấu \ (paths.mjs tự vá). core.autocrlf CHƯA đổi (528 file LF/CRLF). build:pc làm assets/pc-ui.css lệch 1 dòng so với HEAD.
-Next: prompt 07 — người chọn nhóm nguồn nhập bộ nhớ (A–E) rồi chạy Bước 2–5.
-
-## S-0003 | HARNESS | 2026-12-13T04:41:09Z | UPGRADE 1.0.0→8.0.1
-Summary: Nâng harness 1.0.0 → 8.0.1
-Files: .agent/harness.lock.json
-Gotchas: (không)
-Next:
-
 ## S-0004 | ZERO-BLOAT | 2026-12-13T12:00:00Z | CHỜ NGHIỆM THU
 Summary: Tái cấu trúc Theme Settings Zero-Bloat. GĐ1: ma trận giữ 3/cấm 4 vào AGENTS.md + .clinerules/01; lint:config-health thêm MAX_SCHEMA_FIELDS/MAX_NUMBERED_SLOTS/MAX_DEAD_KEYS/MAX_SCHEMA_GROUPS (scripts/lib/config-bloat.mjs, nhận diện key ghép động). GĐ2: báo cáo docs/ZERO-BLOAT-SETTINGS-AUDIT.md. Lô A: 0 key chết thật. Lô B: 199 micro-copy → chữ cố định. Lô C1: snippet coupon_slot + blog_item, ~170 slot đọc blog/page trước, fallback setting. Lô D: 19 → 7 nhóm. Schema 1.442 → 1.243 trường; build:sapo PASS.
 Files: AGENTS.md, .clinerules/01-quy-chuan-theme-sapo.md, scripts/lint-config-health.mjs, scripts/lib/config-bloat.mjs, configs/settings_schema.json, configs/settings_data.json, docs/ZERO-BLOAT-SETTINGS-AUDIT.md, snippets/coupon_slot.bwt, snippets/blog_item.bwt, ~62 file .bwt (snippets/templates/layouts)
@@ -40,5 +20,17 @@ Next: Admin nhập các blog Lô C1 → Lô C2.
 ## S-0006 | HARNESS | 2026-12-21T07:44:19Z | RELOCATED
 Summary: RELOCATED websitePharmaCosmetics → websitePharmaCosmetics
 Files: .agent/state/machine-local.json
+Gotchas: (không)
+Next: 
+
+## S-0007 | F-008 | 2026-12-21T11:10:00Z | READY_FOR_EVAL
+Summary: Kéo robot vào vùng × (≥44px, Pointer Events, touch-action none) đã có sẵn, không còn nút × nhỏ; bổ sung prefers-reduced-motion tắt transition cho vùng thả.
+Files: snippets/support.bwt
+Gotchas: File dùng CRLF; giữ nguyên khi sửa.
+Next: Chạy verify full.
+
+## S-0008 | F-008 | 2026-12-21T11:00:54.581Z | DONE
+Summary: nhập bbf12e82 vào harness/integration
+Files: 
 Gotchas: (không)
 Next: 
