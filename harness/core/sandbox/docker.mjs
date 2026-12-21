@@ -119,9 +119,12 @@ export async function createDockerSandbox(config) {
       if (config.proxy) env.HANESS_PROXY_TOKEN = config.proxy.token;
       const argv = dockerArgs(root, command, args, { ...config, ...options, env, name, bridge: channel?.relative });
       const execOptions = {
+        signal: options.signal,
         cwd: config.controlRoot ?? metadata.controlRoot,
         env: clientEnv(),
         input: options.input,
+        onStdout: options.onStdout,
+        onStderr: options.onStderr,
         pidFile: path.join(config.controlRoot ?? metadata.controlRoot, '.agent/state/sandbox-active-pids.json'),
         timeoutMs: options.timeoutMs ?? config.timeoutMs ?? 600000,
       };
@@ -131,7 +134,14 @@ export async function createDockerSandbox(config) {
         return { ...result, sandbox: { driver: 'docker', liveDocker: status.liveDocker, container: name } };
       } finally {
         try {
-          await exec('docker', ['rm', '--force', name], { ...execOptions, input: undefined, timeoutMs: 10000 });
+          await exec('docker', ['rm', '--force', name], {
+            ...execOptions,
+            signal: undefined,
+            input: undefined,
+            onStdout: undefined,
+            onStderr: undefined,
+            timeoutMs: 10000,
+          });
         } finally {
           await channel?.close();
           guard();

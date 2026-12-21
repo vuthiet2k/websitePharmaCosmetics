@@ -1,14 +1,19 @@
-// Lệnh cấp dự án: init, preflight, relocate, upgrade, doctor.
+// Lệnh cấp dự án (Thin Kernel): init, preflight, relocate, upgrade, doctor, onboard, pack.
 import path from 'node:path';
-import { EXIT } from '../util/cli.mjs';
-import { initProject } from '../init.mjs';
+import { fileURLToPath } from 'node:url';
+import { EXIT, HarnessError } from '../util/cli.mjs';
+import { readJson, exists } from '../util/fsx.mjs';
+import { initProject, brainVersion } from '../init.mjs';
 import { runPreflight } from '../preflight.mjs';
 import { relocate } from '../relocate.mjs';
 import { upgradeProject } from '../upgrade.mjs';
 import { doctor } from '../doctor.mjs';
-import { findProjectRoot } from '../paths.mjs';
-import { loadPacks } from '../packs-loader.mjs';
+import { findProjectRoot, projectPaths } from '../paths.mjs';
+import { listPacks, loadPacks, checkPacks } from '../packs-loader.mjs';
 import { onboardProject } from '../onboard.mjs';
+import { cliBrainRoot } from './context.mjs';
+
+const OWN_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 export const projectCommands = {
   async init(ctx) {
@@ -76,5 +81,20 @@ export const projectCommands = {
       env: ctx.env,
     });
     return { result: r, exit: EXIT.OK };
+  },
+  async pack(ctx) {
+    const [sub = 'list'] = ctx.args._;
+    const brainRoot = cliBrainRoot(ctx.env) ?? OWN_ROOT;
+    if (sub === 'list') return { result: { packs: listPacks(brainRoot) }, exit: EXIT.OK };
+    if (sub === 'check') {
+      const root = ctx.args.pack ? null : ctx.projectRoot();
+      const packs = loadPacks(brainRoot, ctx.args.pack, root);
+      const config = root ? ctx.config() : undefined;
+      const adapter = ctx.args.adapter ?? (root ? readJson(projectPaths(root).project, {}).adapter : undefined);
+      const specVersion = exists(path.join(brainRoot, 'VERSION')) ? brainVersion(brainRoot) : undefined;
+      const r = checkPacks({ packs, adapter, specVersion, config });
+      return { result: { packs: packs.map((p) => p.name), ...r }, exit: r.ok ? EXIT.OK : EXIT.FAIL };
+    }
+    throw new HarnessError('USAGE', 'haness pack list | check [--pack a,b] [--adapter x]');
   },
 };

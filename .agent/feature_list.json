@@ -464,6 +464,204 @@
         "evaluator": "SKIP",
         "risk": "COMMITTABLE"
       }
+    },
+    {
+      "status": "NEW",
+      "attempts": 0,
+      "history": [],
+      "risk": "normal",
+      "depends_on": [],
+      "uses": [
+        "scripts/compliance-lint.js",
+        "scripts/lib/claims-lexicon.json",
+        "configs/settings_data.json"
+      ],
+      "id": "F-015",
+      "title": "Sửa nội dung /about-us & lọc 6 hoạt chất thuốc trong snippets/page_about.bwt và page_hoat_chat.bwt",
+      "spec": "Thực hiện Nhóm 1, 2 và 3 (báo cáo lỗi nội dung 21/12/2026) trên template trang Về chúng tôi và Thư viện Hoạt chất:\n1. Trong snippets/page_about.bwt (đoạn SEO cuối trang L574–L591):\n   - Câu 1: đổi 'là hệ thống phân phối dược mỹ phẩm chính hãng đặt tại Quận Hoàng Mai, Hà Nội, chuyên các dòng sản phẩm đặc trị được chuyên gia da liễu lựa chọn theo từng tình trạng da' -> 'là nền tảng bán lẻ dược mỹ phẩm chính hãng đặt tại Quận Hoàng Mai, Hà Nội, tuyển chọn các dòng sản phẩm chuyên biệt theo từng tình trạng da'.\n   - Câu 3: đổi 'các liệu trình điều trị chuyên sâu, hoặc đặt lịch tư vấn trực tiếp với chuyên gia da liễu' -> 'các liệu trình chăm sóc da chuyên sâu, hoặc đặt lịch tư vấn trực tiếp với chuyên gia chăm sóc da'.\n2. Trong snippets/page_about.bwt mục Hoạt chất (#about-ing, L328–L356):\n   - Lọc bỏ 6 hoạt chất thuốc (MINOXIDIL, CLINDAMYCIN, DAPSONE, CLASCOTERONE, TAZAROTENE, TRIFAROTENE) khỏi cả 2 hàng dải chạy ngang (bao gồm cả bản lặp lại duplicate và khối fallback motion-reduce). Tạm giữ Adapalene chờ quyết định của chủ doanh nghiệp.\n   - Đổi dòng phụ '{{ ing_count }}+ hoạt chất kiểm chứng lâm sàng' -> 'Hoạt chất nổi bật' (hoặc hiển thị số lượng sau khi lọc, không dùng 'kiểm chứng lâm sàng').\n   - Cập nhật default about_hero_desc (L38) bỏ con số '400+' chưa khớp trang Thương hiệu (224).\n3. Trong snippets/page_hoat_chat.bwt:\n   - Lọc bỏ 6 hoạt chất thuốc nêu trên khỏi lưới hiển thị và bộ đếm tổng.\n   - Đổi L21 ('điều trị và chăm sóc da chuyên sâu') và L86 ('hoạt chất điều trị chuyên sâu') sang 'chăm sóc da chuyên sâu'.",
+      "acceptance": [
+        "snippets/page_about.bwt không còn chữ 'da liễu', 'đặc trị', 'liệu trình điều trị', 'kiểm chứng lâm sàng'",
+        "Cả 2 hàng marquee (kể cả bản lặp duplicate) và fallback motion-reduce trong snippets/page_about.bwt và lưới trong snippets/page_hoat_chat.bwt đều lọc loại bỏ 6 hoạt chất: MINOXIDIL, CLINDAMYCIN, DAPSONE, CLASCOTERONE, TAZAROTENE, TRIFAROTENE (tạm giữ Adapalene)",
+        "snippets/page_hoat_chat.bwt không còn từ 'điều trị'",
+        "npm run build:pc PASS và npm run lint:guardrails không phát sinh vi phạm mới",
+        "node scripts/compliance-lint.js --strict PASS"
+      ],
+      "new_code_justification": null,
+      "files_allowed": [
+        "snippets/page_about.bwt",
+        "snippets/page_hoat_chat.bwt"
+      ],
+      "max_files": 3,
+      "acceptance_check": {
+        "adapter": "none"
+      }
+    },
+    {
+      "status": "NEW",
+      "attempts": 0,
+      "history": [],
+      "risk": "normal",
+      "depends_on": [],
+      "uses": [
+        "configs/settings_data.json",
+        "configs/settings_schema.json",
+        "scripts/lint-config-health.mjs"
+      ],
+      "id": "F-016",
+      "title": "Sửa toàn bộ cấu hình nội dung /about-us trong settings_data.json & settings_schema.json",
+      "spec": "Cập nhật các trường cấu hình about_* (cả block current, presets trong configs/settings_data.json và giá trị default trong configs/settings_schema.json) theo đúng cột Đề xuất trong báo cáo lỗi nội dung 21/12/2026:\n- about_story_blockquote: đổi 'liệu trình điều trị chuyên sâu' -> 'liệu trình chăm sóc da chuyên sâu'.\n- about_story_body_2: đổi 'liệu trình điều trị cá nhân hóa' -> 'liệu trình chăm sóc da cá nhân hóa'.\n- about_mission_card1_desc & about_step_1_body: đổi 'mục tiêu điều trị' -> 'mục tiêu chăm sóc da'.\n- about_mission_card2_desc: đổi 'Liệu trình điều trị da cá nhân hóa 1:1' -> 'Liệu trình chăm sóc da cá nhân hóa 1:1'.\n- about_pillar_2_body: đổi 'Điều trị tại phòng trị liệu SKIN HEALTH BEAUTY...' -> 'Chăm sóc chuyên sâu tại phòng trị liệu SKIN HEALTH BEAUTY...'.\n- about_method_title: đổi 'Từ Mua sắm đến Điều trị' -> 'Từ Mua sắm đến Chăm sóc chuyên sâu'; about_step_2_title: đổi 'Điều trị tại phòng trị liệu' -> 'Chăm sóc tại phòng trị liệu'.\n- about_team_subtitle: đổi 'tư vấn và điều trị cá nhân hóa 1:1' -> 'tư vấn và chăm sóc cá nhân hóa 1:1'.\n- about_expert_1_desc: đổi thành 'Hơn 10 năm kinh nghiệm tư vấn và chăm sóc da, chuyên sâu về liệu trình chăm sóc da nám và da lão hóa.'.\n- about_expert_2_role: đổi 'Chuyên gia Điều trị Da' -> 'Chuyên viên Trị liệu Da'; about_expert_2_desc: đổi 'liệu trình điều trị mụn và sẹo' -> 'liệu trình chăm sóc da mụn và da có sẹo'.\n- about_expert_4_role: đổi 'Chuyên gia Thẩm mỹ Lâm sàng' -> 'Chuyên viên Kỹ thuật Chăm sóc Da'; about_expert_4_desc: đổi 'công nghệ điều trị hiện đại' -> 'công nghệ chăm sóc da hiện đại'.\n- about_lab_body: đổi 'xây dựng phác đồ điều trị phù hợp nhất' -> 'xây dựng phác đồ chăm sóc phù hợp nhất'.\n- about_ing_title: đổi 'Hoạt chất kiểm chứng lâm sàng — Nguồn gốc chính ngạch' -> 'Hoạt chất nổi bật trong dược mỹ phẩm'.\n- about_ing_eyebrow (và các vị trí '400+ thương hiệu' trong about_*): bỏ hoặc cập nhật khớp số thực tế trên trang Thương hiệu (224).\n- skin_plan_stage_3_desc: đổi 'hoạt chất đặc trị' -> 'hoạt chất chuyên biệt'.",
+      "acceptance": [
+        "configs/settings_data.json và configs/settings_schema.json parse JSON hợp lệ, npm run lint:config PASS",
+        "Các trường about_* không còn chữ 'da liễu', 'Chuyên gia Điều trị Da', 'Thẩm mỹ Lâm sàng', 'kiểm chứng lâm sàng', 'Từ Mua sắm đến Điều trị', 'mục tiêu điều trị', 'phác đồ điều trị'",
+        "about_ing_eyebrow không còn ghi '400+ thương hiệu toàn cầu' sai lệch so với trang Thương hiệu (224)",
+        "node scripts/compliance-lint.js --strict PASS và npm run build:pc PASS"
+      ],
+      "new_code_justification": null,
+      "files_allowed": [
+        "configs/settings_data.json",
+        "configs/settings_schema.json"
+      ],
+      "max_files": 3,
+      "acceptance_check": {
+        "adapter": "none"
+      }
+    },
+    {
+      "status": "NEW",
+      "attempts": 0,
+      "history": [],
+      "risk": "normal",
+      "depends_on": [],
+      "uses": [
+        "scripts/compliance-lint.js",
+        "scripts/lib/claims-lexicon.json"
+      ],
+      "id": "F-017",
+      "title": "Gỡ toàn bộ chữ 'da liễu' và cụm y khoa kèm theo trên các template & snippet toàn site",
+      "spec": "Thực hiện yêu cầu Nhóm 1 (Toàn website: không được có bất kỳ chữ 'bác sĩ', 'da liễu', 'chuyên gia da liễu'; thay bằng 'chuyên gia chăm sóc da' hoặc gỡ bỏ) trên các file theme còn tồn đọng:\n1. templates/page.chuyen-gia.bwt (L8–L9): đổi 'Đội Ngũ Chuyên Gia Da Liễu' -> 'Đội Ngũ Chuyên Gia Chăm Sóc Da' và bỏ 'da liễu' trong mô tả.\n2. templates/page.spa-services.bwt (L15, L79): đổi 'Hội đồng Chuyên gia Da liễu' / 'Chuyên gia Da liễu' -> 'Đội ngũ Chuyên gia Chăm sóc Da' / 'Chuyên gia Chăm sóc Da'.\n3. templates/page.chinh-sach-bao-mat.bwt (L53 và các dòng chứa 'điều trị'): đổi 'chuyên gia da liễu' -> 'chuyên gia chăm sóc da', 'điều trị' -> 'chăm sóc da'.\n4. templates/page.ai-skin-quiz-results.bwt (L363, L1412 và các chỗ 'đặc trị'/'điều trị'): đổi 'Cẩm nang kiến thức y khoa' -> 'Cẩm nang kiến thức chăm sóc da'; đổi 'hướng dẫn lâm sàng chi tiết từ đội ngũ chuyên gia da liễu' -> 'hướng dẫn chi tiết từ đội ngũ chuyên gia chăm sóc da'; thay 'đặc trị'/'điều trị' theo bảng quy đổi.\n5. snippets/section_expert_team.bwt (L12): đổi 'Đội ngũ chuyên gia da liễu' -> 'Đội ngũ chuyên gia chăm sóc da'.\n6. snippets/section_portal_newsletter.bwt (L6): đổi 'Nhận bản tin da liễu mỗi tuần' -> 'Nhận bản tin chăm sóc da mỗi tuần'.",
+      "acceptance": [
+        "Tìm kiếm không phân biệt hoa thường từ 'da liễu' trong toàn bộ thư mục templates/ và snippets/ cho 0 kết quả",
+        "6 file trong files_allowed không còn 'chuyên gia da liễu', 'kiến thức y khoa', 'hướng dẫn lâm sàng'",
+        "npm run build:pc PASS và npm run lint:guardrails không phát sinh vi phạm mới",
+        "node scripts/compliance-lint.js --strict PASS"
+      ],
+      "new_code_justification": null,
+      "files_allowed": [
+        "templates/page.chuyen-gia.bwt",
+        "templates/page.spa-services.bwt",
+        "templates/page.chinh-sach-bao-mat.bwt",
+        "templates/page.ai-skin-quiz-results.bwt",
+        "snippets/section_expert_team.bwt",
+        "snippets/section_portal_newsletter.bwt"
+      ],
+      "max_files": 6,
+      "acceptance_check": {
+        "adapter": "none"
+      }
+    },
+    {
+      "status": "NEW",
+      "attempts": 0,
+      "history": [],
+      "risk": "normal",
+      "depends_on": [],
+      "uses": [
+        "scripts/compliance-lint.js",
+        "scripts/lib/claims-lexicon.json",
+        "scripts/compliance-baseline.json"
+      ],
+      "id": "F-018",
+      "title": "Thay từ ngữ 'y khoa / lâm sàng / điều trị' trên PDP, trang chuyên gia và soi da AI",
+      "spec": "Thực hiện Nhóm 2 (bỏ từ ngữ y khoa, lâm sàng, điều trị trong tiêu đề và mô tả hiển thị cho người dùng, giữ nguyên các câu cảnh báo phủ định dạng 'không phải chẩn đoán y khoa'):\n1. templates/product.bwt (L1218): đổi 'Thành Phần Hoạt Chất & Cơ Chế Tác Động Y Khoa' -> 'Thành Phần Hoạt Chất & Cơ Chế Chăm Sóc Da'.\n2. templates/page.chuyen-gia-detail.bwt (L86): đổi 'Hiệu quả lâm sàng' -> 'Hiệu quả chăm sóc'.\n3. snippets/tab_product.bwt (L344): đổi 'Mô tả lâm sàng chi tiết' -> 'Mô tả thành phần chi tiết'.\n4. snippets/skin_scan_camera.bwt & assets/skin-camera.js.bwt: rà soát toàn bộ text hiển thị UI và đổi 'chỉ số lâm sàng', 'kết quả lâm sàng', 'chuẩn y khoa' -> 'chỉ số làn da', 'kết quả phân tích da', 'theo khoa học' (giữ nguyên câu disclaimer phủ định 'không phải chẩn đoán y khoa').\n5. snippets/lieu_trinh_cases.bwt: thay các từ 'điều trị' hiển thị cho khách bằng 'chăm sóc' theo bảng quy đổi chuẩn.",
+      "acceptance": [
+        "Không còn tiêu đề/nhãn khẳng định chứa 'Y Khoa', 'chuẩn y khoa', 'Hiệu quả lâm sàng', 'Mô tả lâm sàng', 'chỉ số lâm sàng' trong 6 file được sửa",
+        "Giữ nguyên các câu disclaimer phủ định hợp pháp ('không phải chẩn đoán y khoa') và không làm vỡ logic JS của skin-camera",
+        "npm run build:pc PASS, npm run lint:guardrails PASS và npm run test:skin-api PASS",
+        "node scripts/compliance-lint.js --strict PASS"
+      ],
+      "new_code_justification": null,
+      "files_allowed": [
+        "templates/product.bwt",
+        "templates/page.chuyen-gia-detail.bwt",
+        "snippets/tab_product.bwt",
+        "snippets/skin_scan_camera.bwt",
+        "assets/skin-camera.js.bwt",
+        "snippets/lieu_trinh_cases.bwt"
+      ],
+      "max_files": 6,
+      "acceptance_check": {
+        "adapter": "none"
+      }
+    },
+    {
+      "status": "NEW",
+      "attempts": 0,
+      "history": [],
+      "risk": "normal",
+      "depends_on": [
+        "F-015",
+        "F-016",
+        "F-017",
+        "F-018"
+      ],
+      "uses": [
+        "scripts/compliance-lint.js",
+        "scripts/lib/claims-check.js",
+        "scripts/lib/claims-lexicon.json",
+        "scripts/compliance-baseline.json"
+      ],
+      "id": "F-019",
+      "title": "Nâng cấp compliance-lint & claims-lexicon.json chặn từ cấm theo báo cáo 21/12/2026",
+      "spec": "Cập nhật công cụ kiểm tra tự động để ngăn tái diễn cả 3 nhóm lỗi nội dung trong theme và configs:\n1. Mở rộng scripts/lib/claims-lexicon.json bổ sung đủ từ khóa theo Nguyên tắc chung và Bảng thay từ 21/12/2026:\n   - level 'ban': 'da-lieu' (da liễu, chuyên gia da liễu), 'chuan-y-khoa' (đã có), 'dao-thai-doc-to' (đào thải độc tố, độc tố), 'tuan-hoan-mao-mach' (kích hoạt tuần hoàn mao mạch), 'tai-sinh-collagen' (tái sinh collagen trung bì sâu), 'cang-bong-tuc-thi' (căng bóng tức thì).\n   - level 'warn' (chặn phát sinh mới qua baseline): 'lam-sang' (lâm sàng, thẩm mỹ lâm sàng), 'tri-mun' (trị mụn, diệt mụn), 'tai-sinh' (tái sinh), giữ 'dieu-tri', 'dac-tri', 'chua-benh', 'ket-qua-tuyet-doi', 'so-sanh-nhat'.\n2. Cập nhật scripts/compliance-lint.js để kiểm tra thêm danh sách 6 hoạt chất thuốc cấm quảng bá như mỹ phẩm (MINOXIDIL, CLINDAMYCIN, DAPSONE, CLASCOTERONE, TAZAROTENE, TRIFAROTENE) trong theme/menu.\n3. Cập nhật scripts/compliance-baseline.json khớp trạng thái đã làm sạch sau F-015..F-018 (không tăng số warn cho bất kỳ file nào).\n4. Viết unit test tests/compliance-claims.test.mjs kiểm thử phát hiện đúng các từ cấm mới và không báo lỗi giả với disclaimer phủ định.",
+      "acceptance": [
+        "node scripts/compliance-lint.js --strict thoát mã 0 với 0 từ bị cấm trên toàn bộ theme + configs",
+        "node --test tests/compliance-claims.test.mjs PASS (kiểm thử đủ từ cấm Nhóm 1, 2, 3 và không false-positive với câu phủ định)",
+        "scripts/compliance-baseline.json phản ánh số warn giảm xuống sau F-015..F-018",
+        "npm run lint:guardrails PASS"
+      ],
+      "new_code_justification": null,
+      "files_allowed": [
+        "scripts/lib/claims-lexicon.json",
+        "scripts/compliance-lint.js",
+        "scripts/compliance-baseline.json",
+        "tests/compliance-claims.test.mjs"
+      ],
+      "max_files": 4,
+      "acceptance_check": {
+        "adapter": "none"
+      }
+    },
+    {
+      "status": "NEW",
+      "attempts": 0,
+      "history": [],
+      "risk": "normal",
+      "depends_on": [
+        "F-019"
+      ],
+      "uses": [
+        "scripts/compliance-lint.js",
+        "scripts/lib/claims-check.js",
+        "scripts/lib/claims-lexicon.json",
+        "scripts/data-profile-products.mjs"
+      ],
+      "id": "F-020",
+      "title": "Viết script rà soát và lập checklist sửa dữ liệu Sapo Admin (/dich-vu, /adapalene, menu thuốc, blog & SP)",
+      "spec": "Do tên/mô tả sản phẩm, trang dịch vụ DMK/WiQo, bộ sưu tập /adapalene (16 chỗ), menu hoạt chất Sapo và bài viết blog lưu trên Sapo Admin (chụp về thư mục data/*.json), xây dựng công cụ và tài liệu bàn giao vận hành Sapo Admin:\n1. Tạo scripts/audit-sapo-content-fixes.mjs quét data/products-data.json, data/collections-data.json, data/articles-data.json, data/sapo-menus.json, data/pages-data.json theo bộ từ cấm 21/12/2026 và xuất thống kê + danh sách từng bản ghi cần sửa.\n2. Tạo docs/sapo-content-fix-checklist-2026-12-21.md ghi rõ từng hạng mục sửa tay/import trên Sapo Admin:\n   - /dich-vu: DMK Enzyme Therapy ('Đào thải độc tố – Kích hoạt tuần hoàn mao mạch Plasmatic Effect' -> 'Làm sạch sâu – Da tươi sáng, hồng hào hơn'); WiQo PRX-T33 ('Tái sinh collagen trung bì sâu – Căng bóng tức thì không bong tróc' -> 'Hỗ trợ da săn chắc, mịn màng – Da căng bóng, ít bong tróc'); thay ảnh minh hoạ WiQo PRX-T33 có ống tiêm sát mặt thành ảnh thoa bằng tay/cọ không có kim/ống tiêm.\n   - /adapalene: 4 tên sản phẩm mẫu (DIFFERIN CREAM 0.1%, Differin Adapalene Gel 0.1%, ADAFERIN Adapalene Gel 0.1%, ACNEDAP PLUS GEL), đoạn giới thiệu trang ('Adapalene là hoạt chất được dùng phổ biến cho da mụn'), và toàn bộ 16 chỗ trên trang + các trang hoạt chất khác.\n   - Sapo Navigation Menu (mua-sam-theo-thanh-phan): xoá 6 hoạt chất thuốc MINOXIDIL, CLINDAMYCIN, DAPSONE, CLASCOTERONE, TAZAROTENE, TRIFAROTENE; ghi chú tạm giữ Adapalene chờ quyết định Chủ doanh nghiệp.\n   - Toàn bộ sản phẩm, bộ sưu tập và bài viết blog tìm được từ script (kèm nhắc duyệt pháp chế về Luật Quảng cáo mỹ phẩm & Luật Dược trước khi đăng).",
+      "acceptance": [
+        "node scripts/audit-sapo-content-fixes.mjs chạy thoát mã 0 và in thống kê rõ ràng theo từng file data/*.json (sản phẩm, bộ sưu tập, menu, bài viết, trang)",
+        "docs/sapo-content-fix-checklist-2026-12-21.md chứa đủ mục /dich-vu (DMK, WiQo text + yêu cầu đổi ảnh không ống tiêm), /adapalene (đủ 4 SP mẫu + đoạn giới thiệu + tổng hợp 16 chỗ), 6 mục menu thuốc, lưu ý Adapalene và bước duyệt pháp chế",
+        "npm run lint:guardrails PASS"
+      ],
+      "new_code_justification": null,
+      "files_allowed": [
+        "scripts/audit-sapo-content-fixes.mjs",
+        "docs/sapo-content-fix-checklist-2026-12-21.md"
+      ],
+      "max_files": 2,
+      "acceptance_check": {
+        "adapter": "none"
+      }
     }
   ]
 }

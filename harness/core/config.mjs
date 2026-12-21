@@ -54,6 +54,19 @@ export function stripMeta(obj) {
   return Object.fromEntries(Object.entries(obj).filter(([k]) => !k.startsWith('$')));
 }
 
+// Preserve unsupported historical fields as notes; shell permissions are never inferred from them.
+export function normalizeConfigLayer(layer) {
+  const out = { ...layer };
+  const notes = [];
+  for (const key of ['$why', 'bashAllow']) {
+    if (!Object.hasOwn(out, key)) continue;
+    notes.push(`${key} (inactive): ${JSON.stringify(out[key])}`);
+    delete out[key];
+  }
+  if (notes.length) out.$comment = [out.$comment, ...notes].filter(Boolean).join('\n');
+  return out;
+}
+
 export function locateBaseConfig() {
   const candidates = [path.resolve(HERE, '../templates/harness.config.base.json')];
   const found = candidates.find((c) => fs.existsSync(c));
@@ -71,7 +84,7 @@ export function loadConfig(projectRoot) {
   const base = loadBaseConfig();
   const file = path.join(projectRoot, CONFIG_FILE);
   if (!exists(file)) return { ...base, $source: 'default' };
-  const generated = readJson(file);
+  const generated = normalizeConfigLayer(readJson(file));
   return { ...mergeLayers(base, generated), $source: CONFIG_FILE };
 }
 
@@ -115,7 +128,7 @@ export function renderConfig({ brainRoot, adapter, overrides = {}, packs = [], s
   }
   merged = mergeLayers(merged, readJson(adapterFile));
   sources.push(`adapters/${adapter}.json`);
-  merged = mergeLayers(merged, overrides);
+  merged = mergeLayers(merged, normalizeConfigLayer(overrides));
   sources.push(OVERRIDES_FILE);
   merged.adapter = adapter;
   if (packs.length && enforce) {

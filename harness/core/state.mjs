@@ -1,14 +1,18 @@
 // Máy trạng thái task (docs/03 §3, ADR-0008). Chỉ harness ghi status; mỗi chuyển ghi transitions.log.
 import path from 'node:path';
-import { readJson, writeJson, appendLine, exists, nowIso, hashFile } from './util/fsx.mjs';
+import { readJson, writeJson, appendLine, exists, nowIso, hashFile, walkFiles } from './util/fsx.mjs';
 import { withLock } from './util/mutex.mjs';
 import { HarnessError } from './util/cli.mjs';
 import { projectPaths } from './paths.mjs';
 import { autoRaiseRisk } from './risk-gate.mjs';
+import { matchGlob } from './util/glob.mjs';
 
 export const MAIN_STATES = [
   'NEW',
+  'SPECIFYING',
+  'WAITING_INPUT',
   'PLANNED',
+  'RECONCILING',
   'BUILDING',
   'STATIC_GATE',
   'TESTING',
@@ -20,6 +24,7 @@ export const MAIN_STATES = [
 ];
 export const SIDE_STATES = ['BLOCKED', 'ENVIRONMENT_BLOCKED', 'CANCELLED'];
 export const LEGACY_ALIASES = { DISCOVERED: 'PLANNED' };
+const PLAN_SOURCES = ['NEW', 'SPECIFYING', 'WAITING_INPUT'];
 
 const EDGES = readJson(new URL('./state-transitions.json', import.meta.url));
 
@@ -44,6 +49,29 @@ export function featureListHashFile(root) {
   return path.join(projectPaths(root).state, 'feature_list.sha256');
 }
 
+// Nén task DONE đã có commit để tránh phình feature_list.json và tiết kiệm token ngữ cảnh.
+export function compactDoneTask(task) {
+  if (!task || normalizeStatus(task.status) !== 'DONE' || !task.commit) return task;
+  return { id: task.id, title: task.title, status: 'DONE', commit: task.commit };
+}
+
+export function compactDoneTasks(root, taskIds = null) {
+  const p = projectPaths(root);
+  const filter = taskIds ? new Set(taskIds) : null;
+  return withLock(`${p.featureList}.lock`, () => {
+    const data = loadFeatureList(root);
+    let compacted = 0;
+    data.tasks = data.tasks.map((t) => {
+      if (filter && !filter.has(t.id)) return t;
+      const next = compactDoneTask(t);
+      if (next !== t) compacted += 1;
+      return next;
+    });
+    if (compacted) saveFeatureList(root, data);
+    return { compacted, tasks: data.tasks };
+  });
+}
+
 // Ghi kèm hash để tamper-check phát hiện sửa tay ngoài state.mjs.
 export function saveFeatureList(root, data) {
   const p = projectPaths(root);
@@ -66,9 +94,15 @@ export function validateForPlanning(task, { root, tasks, config }) {
   if (!['normal', 'high'].includes(task.risk)) errors.push('risk phải là normal | high');
   const uses = task.uses ?? [];
   if (!uses.length && !task.new_code_justification) errors.push('uses rỗng cần new_code_justification');
-  for (const u of uses) if (!exists(path.join(root, u))) errors.push(`uses không tồn tại: ${u}`);
+  const projectFiles = uses.some((u) => /[*?{[]/.test(u)) ? walkFiles(root) : [];
+  for (const u of uses) {
+    const present = exists(path.join(root, u)) || projectFiles.some((file) => matchGlob(file, u));
+    if (!present) errors.push(`uses không tồn tại: ${u}`);
+  }
   for (const f of [...uses, ...(task.files_allowed ?? [])]) {
-    if (path.isAbsolute(f) || f.includes('\\') || f.split('/').includes('..'))
+    if (typeof f !== 'string' || !f.trim() || /[\s`"'<>|]/.test(f))
+      errors.push(`đường dẫn không hợp lệ (chứa khoảng trắng/ký tự lạ): ${f}`);
+    else if (path.isAbsolute(f) || f.includes('\\') || f.split('/').includes('..'))
       errors.push(`đường dẫn phải tương đối '/': ${f}`);
   }
   for (const dep of task.depends_on ?? []) {
@@ -83,7 +117,7 @@ export function validateForPlanning(task, { root, tasks, config }) {
 }
 
 function guard(task, to, ctx) {
-  if (to === 'PLANNED' && task.status === 'NEW') {
+  if (to === 'PLANNED' && PLAN_SOURCES.includes(task.status)) {
     const errors = validateForPlanning(task, ctx);
     if (errors.length) throw new HarnessError('PLAN_INVALID', `${task.id}: ${errors.join('; ')}`, { details: errors });
     const raised = autoRaiseRisk(task, ctx.config ?? {});
@@ -117,11 +151,13 @@ export function mutateTask(root, taskId, operation, { actor = 'harness', config 
     const from = task.status;
     if (to !== undefined && !canTransition(from, to))
       throw new HarnessError('TRANSITION_INVALID', `${taskId}: ${from} → ${to} không hợp lệ`);
-    if (to) guard(task, to, { root, tasks: data.tasks, config });
-    if (to === 'BUILDING') task.attempts = (task.attempts ?? 0) + 1;
+    const candidate = { ...task, ...patch, status: from };
+    if (to) guard(candidate, to, { root, tasks: data.tasks, config });
+    if (to === 'BUILDING' && evidence?.reconciled !== true) task.attempts = (task.attempts ?? 0) + 1;
     if (patch && Object.hasOwn(patch, 'id') && patch.id !== taskId)
       throw new HarnessError('TASK_ID_IMMUTABLE', 'Task identity cannot change');
     if (patch) Object.assign(task, patch);
+    if (to) task.risk = candidate.risk;
     task.status = to ?? from;
     const at = nowIso();
     if (to) task.history = [...(task.history ?? []), { from, to, at, actor, ...(evidence ? { evidence } : {}) }];

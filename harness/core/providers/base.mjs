@@ -4,7 +4,7 @@
 import path from 'node:path';
 import { writeText, ensureDir } from '../util/fsx.mjs';
 
-export const ROLES = ['planner', 'spec-test', 'builder', 'evaluator'];
+export const ROLES = ['planner', 'spec-test', 'builder', 'evaluator', 'manager'];
 
 // Quyền công cụ hẹp theo vai (docs/04 "Mapping sang công cụ cụ thể").
 export const ROLE_TOOLS = {
@@ -12,6 +12,7 @@ export const ROLE_TOOLS = {
   'spec-test': ['Read', 'Glob', 'Grep', 'Write', 'Edit'],
   builder: ['Read', 'Glob', 'Grep', 'Write', 'Edit', 'MultiEdit', 'Bash'],
   evaluator: ['Read', 'Glob', 'Grep'],
+  manager: ['Read', 'Glob', 'Grep'],
 };
 
 export function emptyUsage() {
@@ -35,7 +36,12 @@ export function estimateCost(model = '', usage = emptyUsage()) {
     .filter((k) => model.includes(k))
     .sort((a, b) => b.length - a.length)[0];
   const price = PRICE_TABLE[key] ?? { in: 3, out: 15 };
-  return Number(((usage.inputTokens * price.in + usage.outputTokens * price.out) / 1e6).toFixed(6));
+  const input = Math.max(0, Number(usage.inputTokens ?? 0));
+  const output = Math.max(0, Number(usage.outputTokens ?? 0));
+  const cached = Math.min(input, Math.max(0, Number(usage.cachedTokens ?? 0)));
+  const uncached = Math.max(0, input - cached);
+  const cost = (uncached * price.in + cached * price.in * 0.1 + output * price.out) / 1e6;
+  return Number(cost.toFixed(6));
 }
 
 // Trích verdict JSON của Evaluator từ văn bản (khối ```json hoặc object đầu tiên có "verdict").

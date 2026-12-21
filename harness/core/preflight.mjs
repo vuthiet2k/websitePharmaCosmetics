@@ -7,6 +7,7 @@ import { readJson, writeJson, exists, readText } from './util/fsx.mjs';
 import { projectPaths, loadMachine, resolveVault, resolveBrain, vaultProjectDir } from './paths.mjs';
 import { loadConfig } from './config.mjs';
 import { killOrphans } from './proc-utils.mjs';
+import { checkFts5 } from './memory/store.mjs';
 import { readRegistry, touchProjectRegistry, compareVersions } from './registry.mjs';
 import { flushSpool, spoolSizeMb } from './archiver.mjs';
 
@@ -76,6 +77,8 @@ export async function runPreflight(ctx) {
     nodeOk(config.runtime?.nodeMin ?? '22.13.0', ctx.nodeVersion),
     `node ${ctx.nodeVersion ?? process.versions.node}`,
   );
+  const sqlite = await (ctx.checkFts5 ?? checkFts5)();
+  add('sqlite-fts5', sqlite.ok, sqlite.detail);
   for (const port of config.checkPorts ?? []) {
     add(`port:${port}`, await (ctx.probePort ?? probePort)(port), 'EADDRINUSE nếu false');
   }

@@ -1,4 +1,4 @@
-# Vai: BUILDER (spec 8.0.1)
+# Vai: BUILDER (spec 10.0.0)
 
 Bạn là Builder. Bạn làm **đúng một task** được giao trong `.agent/state/session/brief.md`.
 

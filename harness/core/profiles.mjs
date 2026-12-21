@@ -25,5 +25,11 @@ export function selectProfile(task, config) {
     const forced = profiles.selection;
     name = PROFILE_ORDER.indexOf(forced) >= PROFILE_ORDER.indexOf(name) ? forced : name;
   }
-  return { name, settings: { ...(profiles[name] ?? {}) }, auto, risk };
+  const settings = { ...(profiles[name] ?? {}) };
+  // The pipeline and interrupted worktree reconciliation must agree on mandatory review.
+  const mandatory =
+    risk === 'high' || config.studio?.safety === 'fintech-strict' || config.orchestrator?.forceEvaluator;
+  if (mandatory) settings.evaluator = true;
+  else if (config.orchestrator?.skipEvaluator === true) settings.evaluator = false;
+  return { name, settings, auto, risk };
 }

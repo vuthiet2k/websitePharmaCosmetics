@@ -55,5 +55,5 @@ export async function runHook(name) {
     result = { code: 2, stderr: `[HARNESS-INTERNAL] ${name}: ${err.code ?? ''} ${err.message}` };
   }
   if (result.stderr) process.stderr.write(`${result.stderr}\n`);
-  process.exit(result.code);
+  process.exitCode = result.code;
 }

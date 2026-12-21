@@ -1,6 +1,7 @@
 // Phiên làm việc: task đang chạy, discovery.ok, reads.log (G09, ADR-0008).
 import path from 'node:path';
-import { readJson, readText, exists, toPosix } from '../util/fsx.mjs';
+import { readJson, readText, exists, toPosix, walkFiles } from '../util/fsx.mjs';
+import { matchGlob } from '../util/glob.mjs';
 import { projectPaths } from '../paths.mjs';
 import { loadFeatureList } from '../state.mjs';
 
@@ -51,7 +52,18 @@ export function checkG09(root, task) {
     ];
   }
   const reads = readLog(root);
-  const unread = (task.uses ?? []).filter((u) => !reads.has(toPosix(u)));
+  const unread = (task.uses ?? []).flatMap((u) => unreadUses(root, toPosix(u), reads));
   if (unread.length) return [{ code: 'G09', message: `Chưa đọc tài sản bắt buộc trong uses: ${unread.join(', ')}` }];
   return [];
+}
+
+// A glob entry is satisfied once every project file it matches has been read; a glob matching nothing stays unread.
+function unreadUses(root, use, reads) {
+  if (!/[*?[{]/.test(use)) return reads.has(use) ? [] : [use];
+  const prefix = use.slice(0, use.search(/[*?[{]/)).replace(/[^/]*$/, '');
+  if (!exists(path.join(root, prefix))) return [use];
+  const matched = walkFiles(path.join(root, prefix), { root }).filter((file) => matchGlob(file, use));
+  if (!matched.length) return [use];
+  const missing = matched.filter((file) => !reads.has(file));
+  return missing.length > 5 ? [...missing.slice(0, 5), `… (+${missing.length - 5} file của ${use})`] : missing;
 }

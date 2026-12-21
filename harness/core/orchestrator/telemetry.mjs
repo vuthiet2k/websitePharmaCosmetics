@@ -27,7 +27,9 @@ export function telemetryRow(oc, taskId, result, events) {
   );
   const codes = new Set();
   for (const e of mine) {
-    if (e.type === 'finish') for (const g of e.gates ?? []) codes.add(`gate:${g.name}`);
+    // emitFinish gửi cả cổng PASS để Studio hiển thị; telemetry chỉ ghi cổng hỏng (sự kiện cũ không có status).
+    const failedGates = (e.gates ?? []).filter((g) => !['PASS', 'SKIP'].includes(g.status));
+    if (e.type === 'finish') for (const g of failedGates) codes.add(`gate:${g.name}`);
     if (e.type === 'finish' && e.status === 'REJECTED') codes.add('verdict:REJECT');
     if (e.type === 'finalize' && e.status !== 'DONE') codes.add(`finalize:${String(e.detail).split(/[ :]/)[0]}`);
     if (e.type === 'provider' && e.failure) codes.add(`provider:${e.failure.code}`);

@@ -1,5 +1,5 @@
 // Committer (docs/04): tiến trình Node, không phải LLM. Từ chối khi thiếu bất kỳ PASS nào.
-import { readText, writeText, newRunId } from './util/fsx.mjs';
+import { readText, writeText, newRunId, exists } from './util/fsx.mjs';
 import { HarnessError, EXIT } from './util/cli.mjs';
 import { projectPaths } from './paths.mjs';
 import { getTask, transition, loadFeatureList, saveFeatureList } from './state.mjs';
@@ -8,6 +8,9 @@ import { withLock } from './util/mutex.mjs';
 import { enforceQuorum } from './governance/revalidate.mjs';
 import { loadConfig } from './config.mjs';
 import { attestCommit } from './evidence/commit.mjs';
+import { parseProgress } from './progress-format.mjs';
+import { archiveContext, compact } from './archiver.mjs';
+import { locateVaultDir } from './memory/store.mjs';
 
 export const REQUIRED_CHECKS = ['tamper', 'scope', 'content', 'lint', 'typecheck', 'test', 'evaluator', 'risk'];
 const OK = new Set(['PASS', 'SKIP', 'COMMITTABLE', 'APPROVED']);
@@ -31,8 +34,15 @@ export function checksFromVerify(report) {
 
 export function missingChecks(task, required = REQUIRED_CHECKS, config = {}) {
   const checks = task.checks ?? {};
-  const configured = (config.gates?.enabled ?? []).filter((name) => !(config.gates?.disabled ?? []).includes(name));
-  const missing = [...new Set([...required, ...configured])].filter((c) => !OK.has(checks[c]));
+  const disabled = new Set(config?.gates?.disabled ?? []);
+  const base = required.filter((g) => g === 'tamper' || !disabled.has(g));
+  const configured = (config?.gates?.enabled ?? []).filter((name) => name === 'tamper' || !disabled.has(name));
+  const softScope =
+    config?.discipline?.bootstrapInWorktree === true || config?.verify?.softScopeOutsideAllowed === true;
+  const missing = [...new Set([...base, ...configured])].filter((c) => {
+    if (c === 'scope' && checks[c] === 'WARN' && softScope) return false;
+    return !OK.has(checks[c]);
+  });
   if (task.risk === 'high' || checks.risk === 'AWAITING_HUMAN_APPROVAL') {
     if (!task.approval || task.approval.decision !== 'approve') missing.push('approval');
   }
@@ -53,6 +63,18 @@ export function identityArgs(root) {
   if (!name) args.push('-c', 'user.name=HANESS Committer');
   if (!email) args.push('-c', 'user.email=committer@haness.local');
   return args;
+}
+
+function maybeCompactProgress(stateRoot, config, env) {
+  try {
+    const p = projectPaths(stateRoot);
+    if (!exists(p.progress) || !exists(p.project)) return;
+    const keep = config?.orchestrator?.progressKeep ?? 5;
+    if (parseProgress(readText(p.progress, '')).entries.length <= keep) return;
+    compact(archiveContext(stateRoot, { vaultDir: locateVaultDir(stateRoot, env), config }));
+  } catch {
+    /* non-fatal: compaction failure must not leave task stuck in DONE without a git commit */
+  }
 }
 
 /**
@@ -76,6 +98,7 @@ export function commitTask(root, taskId, opts = {}) {
     throw new HarnessError('CHECKS_MISSING', `${taskId} thiếu PASS: ${missing.join(', ')}`, { details: missing });
   const runId = opts.runId ?? newRunId();
   const evidence = attestCommit({ root, stateRoot, task, config, env, runId });
+  maybeCompactProgress(stateRoot, config, env);
   const featureFile = projectPaths(stateRoot).featureList;
   const snapshot = readText(featureFile);
   const updated = transition(stateRoot, taskId, 'DONE', { evidence: { runId } });

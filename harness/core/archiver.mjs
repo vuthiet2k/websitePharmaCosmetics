@@ -82,7 +82,8 @@ export function compact(ctx) {
   const p = projectPaths(ctx.root);
   const result = { progressArchived: 0, decisionsArchived: false };
   if (exists(p.progress)) {
-    const { text, archived, overflowDigest } = compactProgress(readText(p.progress));
+    const keep = ctx.config?.orchestrator?.progressKeep ?? 5;
+    const { text, archived, overflowDigest } = compactProgress(readText(p.progress), { keep });
     for (const a of archived) writeArtifact(ctx, `archive/progress/${a.month}.md`, `${a.text}\n\n`);
     if (overflowDigest.length)
       writeArtifact(ctx, 'archive/progress/digest-overflow.md', `${overflowDigest.join('\n')}\n`);

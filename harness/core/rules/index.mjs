@@ -23,7 +23,7 @@ export async function checkFile(input, ctx) {
   const before = input.before ?? '';
   const after = input.after ?? '';
   const added = addedLines(before, after);
-  const violations = [
+  const raw = [
     ...checkG01G02(relPath, isNew, config),
     ...checkG07(relPath, role, config),
     ...(ctx.task ? checkG08(relPath, ctx.task, config) : []),
@@ -35,9 +35,15 @@ export async function checkFile(input, ctx) {
     ...checkG12(relPath, added, config),
   ];
   const ast = await checkAstRules(relPath, before, after, config, ctx.env);
-  violations.push(...ast.violations);
-  violations.push(...(await checkLearnedPatterns(relPath, before, after, config, ctx.env)));
-  return { violations: violations.filter((v) => !skip.has(v.code)), warnings: ast.warnings, relPath };
+  raw.push(...ast.violations);
+  raw.push(...(await checkLearnedPatterns(relPath, before, after, config, ctx.env, input.root)));
+  const active = raw.filter((v) => !skip.has(v.code));
+  const warnings = [
+    ...ast.warnings,
+    ...active.filter((v) => v.severity === 'warn').map((v) => `[${v.code}] ${v.message}`),
+  ];
+  const violations = active.filter((v) => v.severity !== 'warn');
+  return { violations, warnings, relPath };
 }
 
 export function formatViolations(violations) {

@@ -20,10 +20,30 @@ export async function openDb(file) {
   }
   ensureDir(path.dirname(file));
   const db = new sqlite.DatabaseSync(file);
-  db.exec(`CREATE VIRTUAL TABLE IF NOT EXISTS docs
-    USING fts5(path, kind, source, content, tokenize='unicode61 remove_diacritics 2');
-    CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);`);
-  return db;
+  try {
+    db.exec(`CREATE VIRTUAL TABLE IF NOT EXISTS docs
+      USING fts5(path, kind, source, content, tokenize='unicode61 remove_diacritics 2');
+      CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);`);
+    return db;
+  } catch (error) {
+    db.close();
+    throw error;
+  }
+}
+
+export async function checkFts5() {
+  try {
+    const db = await openDb(':memory:');
+    try {
+      db.exec("INSERT INTO docs VALUES ('a','b','c','xin chao')");
+      return { ok: true, detail: 'node:sqlite + FTS5' };
+    } finally {
+      db.close();
+    }
+  } catch (error) {
+    const detail = `Node ${process.version}: ${error.message}. Chọn bản Node có SQLite FTS5 rồi chạy haness doctor.`;
+    return { ok: false, detail };
+  }
 }
 
 export function dbFile(root) {

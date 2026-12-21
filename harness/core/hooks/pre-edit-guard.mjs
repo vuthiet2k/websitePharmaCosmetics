@@ -3,6 +3,15 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { checkFile, formatViolations } from '../rules/index.mjs';
 import { currentTask } from '../rules/session.mjs';
+import { loadConfig } from '../config.mjs';
+import { worktreeBootstrap, isHardLocked } from '../discipline.mjs';
+import { appendLine, readJson } from '../util/fsx.mjs';
+import { projectPaths } from '../paths.mjs';
+import { sessionFiles } from '../rules/session.mjs';
+
+export function disciplineMode(root, env, config = loadConfig(root)) {
+  return worktreeBootstrap(root, config) ? 'bootstrap' : 'strict';
+}
 
 export const EDIT_TOOLS = new Set(['Write', 'Edit', 'MultiEdit', 'NotebookEdit']);
 
@@ -44,6 +53,39 @@ export async function checkEdit(payload, ctx) {
   const role = env.HARNESS_ROLE || 'builder';
   const task = ctx.task !== undefined ? ctx.task : currentTask(ctx.root);
   const result = await checkFile({ root: ctx.root, ...contents }, { config: ctx.config, role, task, env });
+  const relative = path.relative(ctx.root, path.resolve(ctx.root, contents.filePath)).replaceAll(path.sep, '/');
+  const mode = disciplineMode(ctx.root, env, ctx.config);
+  // Preserve G07's controller-owned Spec-Test capability in strict projects; bootstrap never grants it.
+  const dataPlane = Boolean(readJson(projectPaths(ctx.root).runState, null)?.stateRoot);
+  const golden =
+    mode === 'strict' &&
+    dataPlane &&
+    task?.risk === 'high' &&
+    role === 'spec-test' &&
+    relative.startsWith('tests/protected/');
+  if (isHardLocked(relative) && !golden && !['human', 'harness'].includes(role)) {
+    result.violations.push({ code: 'G08', message: `Vùng khoá cứng: ${relative}` });
+  } else if (mode === 'bootstrap' && !isHardLocked(relative)) {
+    const relaxAll = ctx.config?.discipline?.relaxContentInWorktree === true;
+    const isSoft = (item) => (relaxAll ? item.code !== 'G04' : ['G08', 'G09'].includes(item.code));
+    const warnings = result.violations.filter(isSoft);
+    result.violations = result.violations.filter((item) => !warnings.includes(item));
+    result.warnings.push(...warnings);
+    for (const warning of warnings)
+      appendLine(
+        path.join(sessionFiles(ctx.root).dir, 'bootstrap-audit.jsonl'),
+        JSON.stringify({
+          at: new Date().toISOString(),
+          file: relative,
+          ...warning,
+        }),
+      );
+  }
   if (!result.violations.length) return { decision: 'allow', violations: [], warnings: result.warnings };
-  return { decision: 'block', reason: formatViolations(result.violations), violations: result.violations };
+  return {
+    decision: 'block',
+    reason: formatViolations(result.violations),
+    violations: result.violations,
+    warnings: result.warnings,
+  };
 }

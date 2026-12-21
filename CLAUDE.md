@@ -1,6 +1,6 @@
 # pharma-cosmetics-preview — Hiến pháp agent (L0)
 
-<!-- harness:begin id=core-rules spec=8.0.1 -->
+<!-- harness:begin id=core-rules spec=10.0.0 -->
 <!-- Vùng này do harness quản lý. Không sửa tay — sẽ bị ghi đè khi nâng cấp. -->
 ## Quy trình bắt buộc
 1. Mỗi phiên làm đúng 1 task trong `.agent/feature_list.json`. Không tự chọn task khác.

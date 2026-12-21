@@ -30,6 +30,11 @@ Bối cảnh: Brain có phiên bản mới.
 Quyết định: Áp migrations 1.0.0 → 8.0.1 (xem CHANGELOG của brain).
 Hệ quả: Render lại file managed/sections/generated.
 
+### D-009 | 2026-12-21 | Nâng harness tại chỗ 8.0.1 → 10.0.0 và gắn vault máy HOANGTHIET2K
+Bối cảnh: Brain lên spec 10.0.0 (Thin Kernel + Enterprise Studio); nhánh hugo_dev còn thay đổi đang làm dở nên nâng tại chỗ không tạo nhánh/commit, đồng thời chuyển vaultId sang hdd-main-c53146 của máy hiện tại.
+Quyết định: Áp migrations 8.0.1 → 10.0.0 (render Thin Kernel + cập nhật lock/sections/config) và chạy relocate gắn vault E:.
+Hệ quả: Giữ nguyên toàn bộ code đang sửa, overrides và .agent/*; dự án xuất hiện trong Fleet/Studio máy hiện tại.
+
 ## Proposed
 ### D-006 | 2026-12-06 | Adapter harness cho theme Sapo
 Bối cảnh: Thuật toán detect cho ra node-backend (có package.json, không vue/react), nhưng dự án là theme Liquid .bwt.

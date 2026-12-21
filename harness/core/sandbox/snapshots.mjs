@@ -16,18 +16,19 @@ export function captureSnapshot(root, { env = process.env, maxSnapshots = 128, r
   const index = path.join(directory, `${id}.index`);
   const target = path.join(directory, `${id}.bundle`);
   const ref = `refs/haness/sandbox/${id}`;
+  const baseEnv = sandboxEnv(env);
   const gitEnv = {
-    ...sandboxEnv(env),
+    ...baseEnv,
     GIT_INDEX_FILE: index,
     GIT_AUTHOR_NAME: 'HANESS Sandbox',
     GIT_AUTHOR_EMAIL: 'sandbox@haness.local',
     GIT_COMMITTER_NAME: 'HANESS Sandbox',
     GIT_COMMITTER_EMAIL: 'sandbox@haness.local',
   };
-  const git = (args, input) => {
-    const result = spawnSync('git', args, {
+  const runGit = (args, { input, runEnv = gitEnv } = {}) => {
+    const result = spawnSync('git', ['-c', 'core.fsmonitor=false', '-c', 'gc.auto=0', ...args], {
       cwd: root,
-      env: gitEnv,
+      env: runEnv,
       input,
       encoding: 'utf8',
       windowsHide: true,
@@ -37,22 +38,24 @@ export function captureSnapshot(root, { env = process.env, maxSnapshots = 128, r
     if (result.error || result.status !== 0) throw sandboxError('SNAPSHOT_GIT', result.stderr || result.error?.message);
     return result.stdout.trim();
   };
+  // git < 2.48 từ chối `add` khi pathspec loại trừ trỏ vào thư mục đã bị .gitignore; thư mục đó vốn không được add.
+  const isIgnored = (dir) =>
+    spawnSync('git', ['check-ignore', '-q', dir], { cwd: root, env: baseEnv, windowsHide: true, timeout: 30000 })
+      .status === 0;
+  const excluded = ['.agent/state', '.agent/cache', '.agent/spool'].filter((dir) => !isIgnored(dir));
+  const pathspec = ['--', '.', ...excluded.map((dir) => `:(exclude)${dir}/**`)];
   try {
-    const parent = git(['rev-parse', 'HEAD']);
-    git(['read-tree', parent]);
-    git([
-      'add',
-      '-A',
-      '--',
-      '.',
-      ':(exclude).agent/state/**',
-      ':(exclude).agent/cache/**',
-      ':(exclude).agent/spool/**',
-    ]);
-    const tree = git(['write-tree']);
-    const commit = git(['commit-tree', tree, '-p', parent], `HANESS sandbox snapshot ${id}\n`);
-    git(['update-ref', ref, commit]);
-    git(['bundle', 'create', target, ref]);
+    const parent = runGit(['rev-parse', 'HEAD']);
+    const dirty = runGit(['status', '--porcelain', ...pathspec], { runEnv: { ...baseEnv, GIT_OPTIONAL_LOCKS: '0' } });
+    let commit = parent;
+    if (dirty) {
+      runGit(['read-tree', parent]);
+      runGit(['add', '-A', ...pathspec]);
+      const tree = runGit(['write-tree']);
+      commit = runGit(['commit-tree', tree, '-p', parent], { input: `HANESS sandbox snapshot ${id}\n` });
+    }
+    runGit(['update-ref', ref, commit]);
+    runGit(['bundle', 'create', target, ref]);
     const digest = crypto.createHash('sha256').update(fs.readFileSync(target)).digest('hex');
     return { id, ref, commit, bundle: path.relative(root, target).split(path.sep).join('/'), sha256: digest };
   } finally {

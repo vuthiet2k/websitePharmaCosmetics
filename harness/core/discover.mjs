@@ -8,6 +8,7 @@ import { parsePolyglot, isPolyglotFile } from './ast/polyglot.mjs';
 import { moduleInfo } from './ast/module-info.mjs';
 import { loadFeatureList } from './state.mjs';
 import { sessionFiles, currentTask } from './rules/session.mjs';
+import { matchGlob } from './util/glob.mjs';
 
 function rootsOf(config) {
   const sr = config.sourceRoots ?? {};
@@ -85,14 +86,34 @@ export async function discoverTask(root, config, taskId, env) {
   if (!task) throw new HarnessError('TASK_UNKNOWN', `Không có task ${taskId}`);
   const caps = await discoverAll(root, config, env);
   const known = Object.keys(caps.files);
-  const missing = (task.uses ?? []).filter((u) => !exists(path.join(root, u)));
+  const expanded = expandUses(task.uses ?? [], known, root);
+  const missing = expanded.missing;
   if (missing.length) {
     const hints = missing.map((m) => `${m} → gợi ý: ${suggest(m, known).join(', ') || '(không có)'}`);
     throw new HarnessError('USES_MISSING', `uses không tồn tại:\n${hints.join('\n')}`, { details: hints });
   }
   const run = readJson(projectPaths(root).runState, null);
-  const uses = (task.uses ?? []).map((u) => ({ path: u, exports: caps.files[u]?.exports ?? [] }));
+  const uses = expanded.paths.map((u) => ({ path: u, exports: caps.files[u]?.exports ?? [] }));
   const ok = { taskId, attempt: run?.taskId === taskId ? run.attempt : task.attempts, at: nowIso(), uses };
   writeJson(sessionFiles(root).discovery, ok);
   return ok;
+}
+
+function expandUses(patterns, known, root) {
+  const paths = new Set();
+  const missing = [];
+  for (const pattern of patterns) {
+    if (/[*?{[]/.test(pattern)) {
+      const matches = known.filter((file) => matchGlob(file, pattern));
+      if (!matches.length) missing.push(pattern);
+      for (const file of matches) paths.add(file);
+      continue;
+    }
+    if (!exists(path.join(root, pattern))) {
+      missing.push(pattern);
+      continue;
+    }
+    paths.add(pattern);
+  }
+  return { paths: [...paths].sort(), missing };
 }

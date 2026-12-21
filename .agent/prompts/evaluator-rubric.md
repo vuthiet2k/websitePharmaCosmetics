@@ -1,4 +1,4 @@
-# Rubric nghiệm thu (spec 8.0.1)
+# Rubric nghiệm thu (spec 10.0.0)
 
 Mỗi mục: PASS / FAIL + bằng chứng. Một FAIL ở mục 1–4 → REJECT.
 

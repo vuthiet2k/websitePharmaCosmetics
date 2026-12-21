@@ -36,9 +36,57 @@ export function fill(text, values) {
   return Object.entries(values).reduce((t, [k, v]) => t.split(k).join(v ?? ''), text);
 }
 
-// Danh sách file vendor của core (managed): core/**, bin/haness.mjs, base config.
+// harness-allow G11 — Thin Kernel excludes Control Plane directories and CLI command wrappers
+const CONTROL_PLANE_DIRS = new Set([
+  'ui',
+  'server',
+  'fleet',
+  'battle',
+  'bench',
+  'compliance',
+  'forge',
+  'healing',
+  'learn',
+  'spec-compiler',
+]);
+const KERNEL_ORCHESTRATOR = new Set([
+  'orchestrator/preflight.mjs',
+  'orchestrator/telemetry.mjs',
+  'orchestrator/worktree.mjs',
+]);
+const CONTROL_PLANE_CLI = new Set([
+  'cli/commands-battle.mjs',
+  'cli/commands-brain.mjs',
+  'cli/commands-ci.mjs',
+  'cli/commands-enterprise.mjs',
+  'cli/commands-fleet.mjs',
+  'cli/commands-forge.mjs',
+  'cli/commands-heal.mjs',
+  'cli/commands-orchestrator.mjs',
+  'cli/commands-spec.mjs',
+]);
+
+export function isControlPlaneCoreFile(rel) {
+  const norm = rel.replace(/\\/g, '/');
+  const top = norm.split('/')[0];
+  if (CONTROL_PLANE_DIRS.has(top)) return true;
+  if (top === 'orchestrator') return !KERNEL_ORCHESTRATOR.has(norm);
+  return CONTROL_PLANE_CLI.has(norm);
+}
+
+function pruneEmptyDirs(dir) {
+  if (!exists(dir)) return;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.isDirectory()) pruneEmptyDirs(path.join(dir, entry.name));
+  }
+  if (fs.readdirSync(dir).length === 0) fs.rmdirSync(dir);
+}
+
+// Danh sách file vendor của Thin Kernel (managed): core/** (trừ control plane), bin/haness.mjs, schemas, base config.
 export function vendorList(brainRoot) {
-  const out = walkFiles(path.join(brainRoot, 'core')).map((f) => ({ src: `core/${f}`, target: `harness/core/${f}` }));
+  const out = walkFiles(path.join(brainRoot, 'core'))
+    .filter((f) => !isControlPlaneCoreFile(f))
+    .map((f) => ({ src: `core/${f}`, target: `harness/core/${f}` }));
   out.push({ src: 'bin/haness.mjs', target: 'harness/bin/haness.mjs' });
   for (const f of walkFiles(path.join(brainRoot, 'spec', 'schemas'))) {
     out.push({ src: `spec/schemas/${f}`, target: `harness/spec/schemas/${f}` });
@@ -119,10 +167,12 @@ export function renderProject(opts) {
   }
   if (opts.vendor !== false && path.resolve(root) !== path.resolve(brainRoot)) {
     for (const v of vendorList(brainRoot)) managedWrite(v.target, readText(path.join(brainRoot, v.src)));
-    for (const stale of Object.keys(prevLock.files).filter((f) => f.startsWith('harness/') && !res.lockFiles[f])) {
+    const staleList = Object.keys(prevLock.files).filter((f) => f.startsWith('harness/') && !res.lockFiles[f]);
+    for (const stale of staleList) {
       fs.rmSync(path.join(root, stale), { force: true });
       res.written.push(`${stale} (xoá)`);
     }
+    if (staleList.length) pruneEmptyDirs(path.join(root, 'harness'));
   }
   const keep = path.join(root, 'tests/protected/.gitkeep');
   if (!exists(keep)) writeText(keep, '');

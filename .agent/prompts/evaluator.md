@@ -1,4 +1,4 @@
-# Vai: EVALUATOR (spec 8.0.1)
+# Vai: EVALUATOR (spec 10.0.0)
 
 Bạn là Evaluator với ngữ cảnh sạch. Bạn **không sửa code**, không đọc transcript của Builder.
 

@@ -1,6 +1,6 @@
 {
   "$generated": {
-    "specVersion": "8.0.1",
+    "specVersion": "10.0.0",
     "adapter": "generic",
     "packs": [
       "startup-fast"
@@ -15,6 +15,9 @@
   },
   "adapter": "generic",
   "enforcement": "enforce",
+  "discipline": {
+    "bootstrapInWorktree": false
+  },
   "runtime": {
     "nodeMin": "22.13.0"
   },
@@ -172,8 +175,8 @@
     "maxTasksPerRun": 2,
     "maxAttemptsPerTask": 4,
     "sameErrorHashLimit": 2,
-    "builderTimeoutMin": 10,
-    "maxWallClockMin": 45,
+    "builderTimeoutMin": 1440,
+    "maxWallClockMin": 1500,
     "maxChangedFiles": 12,
     "maxNewFiles": 5,
     "maxDiffLines": 1200,
@@ -226,14 +229,17 @@
     }
   },
   "orchestrator": {
-    "maxParallel": 5,
+    "maxParallel": 3,
     "worktreeDir": ".agent/worktrees",
     "integrationBranch": "harness/integration",
     "stateFiles": [
       ".agent/feature_list.json",
       ".agent/progress.txt",
       ".agent/decisions.md"
-    ]
+    ],
+    "fullVerifyInterval": 4,
+    "e2eCommand": null,
+    "progressKeep": 5
   },
   "architecture": {
     "boundaries": [],
@@ -244,7 +250,13 @@
     "evaluator": "claude-code",
     "specTest": "claude-code",
     "arena": [],
-    "options": {}
+    "options": {
+      "claude-code": {
+        "model": "opus 5.5"
+      }
+    },
+    "manager": "claude-code",
+    "fallback": []
   },
   "graph": {
     "modules": [],
@@ -328,9 +340,20 @@
     "testExtension": "test.mjs",
     "testTimeoutMs": 120000
   },
-  "bashAllow": [
-    "git add",
-    "git commit",
-    "git pull --rebase"
-  ]
+  "manager": {
+    "enabled": false,
+    "advisoryOnly": true,
+    "autoApprove": false,
+    "maxPivots": 1
+  },
+  "studio": {
+    "safety": "startup-fast",
+    "dailyUsd": 10,
+    "monthlyUsd": 100,
+    "exchangeRate": 25000,
+    "autoPush": false,
+    "autoRun": true,
+    "autoResume": false,
+    "notifications": {}
+  }
 }

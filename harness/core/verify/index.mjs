@@ -61,7 +61,15 @@ export async function verify(opts) {
   const config = opts.config ?? loadConfig(root);
   const enforcement = opts.enforcement ?? config.enforcement ?? 'enforce';
   const runId = opts.runId ?? newRunId('V');
-  const ctx = buildVerifyContext({ root, config, mode, env: opts.env ?? {}, runId, taskId: opts.taskId });
+  const ctx = buildVerifyContext({
+    root,
+    config,
+    mode,
+    env: opts.env ?? {},
+    runId,
+    taskId: opts.taskId,
+    baseCommit: opts.baseCommit,
+  });
   ctx.extra = opts.extra ?? {};
   const gates = [];
   for (const name of opts.only ?? gateOrder(config, opts.profile)) {

@@ -1,37 +1,51 @@
-// CLI `haness`: điều phối lệnh. JSON 1 dòng ra stdout (--pretty để in đẹp); exit code chuẩn docs/06.
-import { parseArgs, emit, EXIT } from '../util/cli.mjs';
+// CLI `haness`: điều phối lệnh Thin Kernel tĩnh + nạp lười Control Plane từ brainRoot.
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { exists } from '../util/fsx.mjs';
+import { parseArgs, emit, EXIT, HarnessError } from '../util/cli.mjs';
 import { makeContext, cliVersion } from './context.mjs';
 import { projectCommands } from './commands-project.mjs';
 import { taskCommands } from './commands-task.mjs';
 import { memoryCommands } from './commands-memory.mjs';
-import { orchestratorCommands } from './commands-orchestrator.mjs';
-import { brainCommands } from './commands-brain.mjs';
-import { fleetCommands } from './commands-fleet.mjs';
-import { battleCommands } from './commands-battle.mjs';
 import { evidenceCommands } from './commands-evidence.mjs';
-import { forgeCommands } from './commands-forge.mjs';
-import { ciCommands } from './commands-ci.mjs';
 import { sandboxCommands } from './commands-sandbox.mjs';
-import { healingCommands } from './commands-heal.mjs';
-import { specCommands } from './commands-spec.mjs';
-import { enterpriseCommands } from './commands-enterprise.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
 
 const registry = {
   ...projectCommands,
   ...taskCommands,
   ...memoryCommands,
-  ...orchestratorCommands,
-  ...brainCommands,
-  ...fleetCommands,
-  ...battleCommands,
   ...evidenceCommands,
-  ...forgeCommands,
-  ...ciCommands,
   ...sandboxCommands,
-  ...specCommands,
-  ...healingCommands,
-  ...enterpriseCommands,
 };
+
+const CONTROL_LOADERS = [
+  ['commands-orchestrator.mjs', 'orchestratorCommands', ['run', 'roadmap']],
+  ['commands-brain.mjs', 'brainCommands', ['graph', 'telemetry', 'learn', 'route', 'metrics']],
+  ['commands-fleet.mjs', 'fleetCommands', ['fleet', 'score', 'ui']],
+  ['commands-battle.mjs', 'battleCommands', ['battle-test']],
+  ['commands-forge.mjs', 'forgeCommands', ['pr']],
+  ['commands-ci.mjs', 'ciCommands', ['ci']],
+  ['commands-heal.mjs', 'healingCommands', ['heal']],
+  ['commands-spec.mjs', 'specCommands', ['spec']],
+  ['commands-enterprise.mjs', 'enterpriseCommands', ['audit-pack', 'bench']],
+];
+
+const CONTROL_COMMANDS = Object.fromEntries(
+  CONTROL_LOADERS.flatMap(([file, exportName, keys]) => keys.map((k) => [k, { file, exportName }])),
+);
+
+async function loadControlHandler(command, ctx) {
+  const spec = CONTROL_COMMANDS[command];
+  if (!spec) return null;
+  const local = path.join(HERE, spec.file);
+  const target = exists(local) ? local : path.join(ctx.brainRoot(), 'core', 'cli', spec.file);
+  if (!exists(target))
+    throw new HarnessError('CONTROL_PLANE_MISSING', `Thiếu module control plane: ${spec.file}`, { exit: EXIT.ENV });
+  const mod = await import(pathToFileURL(target).href);
+  return mod[spec.exportName]?.[command] ?? null;
+}
 
 export function registerCommands(extra) {
   Object.assign(registry, extra);
@@ -39,13 +53,15 @@ export function registerCommands(extra) {
 
 export const HELP = `haness <lệnh> [tuỳ chọn] — Local Agent Harness CLI
 
-Dự án:   init [--adapter x] [--vault id] [--pack p] · onboard [--mode shadow|warn|enforce] [--apply] · preflight · relocate [--fork] · upgrade [--dry-run] · doctor
+Dự án:   init [--adapter x] [--vault id] [--pack p] · onboard [--mode shadow|warn|enforce]
+         [--apply] · preflight · relocate [--fork] · upgrade [--dry-run] · doctor
 Task:    task list|add <file>|plan|start|finish|show <id> · discover [--task id]
          verify [--mode fast|full] [--task id] [--record]
          risk-gate --task id · approve <id> [--reject] [--note ..] (HARNESS_ROLE=human) · commit <id>
 Outer loop: run [--scenario replay.json] [--max-parallel n] — DAG song song, merge queue, evidence
 Bộ nhớ:  memory search <q>|reindex · archive [--compact] [--flush] [--run id] · audit
 Tự học:  graph build|query <kind> [arg] · telemetry [list] [--by f] · learn · route --task id
+         metrics interruptions [--last 5] — tỷ lệ làm phiền (EC-1.5)
 Fleet:   fleet status|outdated|audit|upgrade --dry-run|--apply · pack list|check · score [dir] [--min n]
          ui [--port 4173] [--server] — Mission Control / Enterprise Control Plane
 Tích hợp: mcp (stdio) · hook <tên> (stdin JSON)
@@ -65,13 +81,17 @@ export async function runCli(argv, { cwd = process.cwd(), env = process.env } = 
   const [command, ...rest] = args._;
   args._ = rest;
   if (args.version || command === 'version') return { exit: EXIT.OK, result: { version: cliVersion() } };
-  if (!command || command === 'help' || args.help)
-    return { exit: EXIT.OK, result: { help: HELP, commands: Object.keys(registry) } };
-  const handler = registry[command];
-  if (!handler)
+  if (!command || command === 'help' || args.help) {
+    const commands = [...new Set([...Object.keys(registry), ...Object.keys(CONTROL_COMMANDS)])];
+    return { exit: EXIT.OK, result: { help: HELP, commands } };
+  }
+  if (!registry[command] && !CONTROL_COMMANDS[command])
     return { exit: EXIT.FAIL, result: { error: 'UNKNOWN_COMMAND', message: `Lệnh không biết: ${command}` } };
   const ctx = makeContext({ cwd, env, args });
   try {
+    const handler = registry[command] ?? (await loadControlHandler(command, ctx));
+    if (!handler)
+      return { exit: EXIT.FAIL, result: { error: 'UNKNOWN_COMMAND', message: `Lệnh không biết: ${command}` } };
     return await handler(ctx);
   } catch (err) {
     const exit = err.exit ?? (err.code ? EXIT.FAIL : EXIT.INTERNAL);
