@@ -104,7 +104,16 @@
 			var PC_SEARCH_INDEX = [
 			{%- assign _f = true -%}
 			{%- for l in pc_si_brand.links -%}{%- unless _f -%},{%- endunless -%}{%- assign _f = false -%}{"t":{{ l.title | json }},"u":{{ l.url | json }},"k":"brand"}{%- endfor -%}
-			{%- for l in pc_si_ing.links -%}{%- unless _f -%},{%- endunless -%}{%- assign _f = false -%}{"t":{{ l.title | json }},"u":{{ l.url | json }},"k":"ing"}{%- endfor -%}
+			{%- comment -%} 23/12/2026 (báo cáo nội dung 21/12/2026): bỏ 6 hoạt chất thuốc khỏi gợi ý — cùng danh sách và cách so khớp
+			  với snippets/page_about.bwt (ing_drugs). Mục bị lọc không chạm _f nên dấu phẩy vẫn đúng khi đứng đầu/cuối. {%- endcomment -%}
+			{%- assign pc_ing_drugs = '|minoxidil|clindamycin|dapsone|clascoterone|tazarotene|trifarotene|' -%}
+			{%- for l in pc_si_ing.links -%}
+			{%- assign pc_si_key = l.title | strip | downcase | prepend: '|' | append: '|' -%}
+			{%- unless pc_ing_drugs contains pc_si_key -%}
+			{%- unless _f -%},{%- endunless -%}{%- assign _f = false -%}
+			{"t":{{ l.title | json }},"u":{{ l.url | json }},"k":"ing"}
+			{%- endunless -%}
+			{%- endfor -%}
 			{%- for l in pc_si_cat1.links -%}{%- unless _f -%},{%- endunless -%}{%- assign _f = false -%}{"t":{{ l.title | json }},"u":{{ l.url | json }},"k":"cat"}{%- endfor -%}
 			{%- for l in pc_si_cat2.links -%}{%- unless _f -%},{%- endunless -%}{%- assign _f = false -%}{"t":{{ l.title | json }},"u":{{ l.url | json }},"k":"cat"}{%- endfor -%}
 			{%- for l in pc_si_cat3.links -%}{%- unless _f -%},{%- endunless -%}{%- assign _f = false -%}{"t":{{ l.title | json }},"u":{{ l.url | json }},"k":"cat"}{%- endfor -%}
