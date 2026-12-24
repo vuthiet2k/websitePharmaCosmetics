@@ -1,4 +1,4 @@
-// Lệnh theo task: task (add/plan/list), discover, verify, risk-gate, approve, commit.
+// Lệnh theo task: task (add/plan/list/adopt/rescope), discover, verify, risk-gate, approve, commit.
 import { readJson } from '../util/fsx.mjs';
 import path from 'node:path';
 import { EXIT, HarnessError } from '../util/cli.mjs';
@@ -20,6 +20,11 @@ function requireHarness(ctx) {
     throw new HarnessError('ROLE_FORBIDDEN', `Vai ${role} không được đổi trạng thái task`, { exit: EXIT.BLOCK });
   }
 }
+
+const USAGE =
+  'haness task list | add <file.json> | plan|start|finish|show <id>' +
+  ' | adopt <id> --commit <sha>[,<sha>|a..b] [--note ..]' +
+  ' | rescope <id> [--files a,b] [--uses x,y] [--compact-criteria] [--note ..] (adopt/rescope: HARNESS_ROLE=human)';
 
 export const taskCommands = {
   async task(ctx) {
@@ -51,7 +56,25 @@ export const taskCommands = {
       return { result: { id: arg, ...r, exit: undefined }, exit: r.exit };
     }
     if (sub === 'show') return { result: getTask(root, arg), exit: EXIT.OK };
-    throw new HarnessError('USAGE', 'haness task list | add <file.json> | plan|start|finish|show <id>');
+    if (sub === 'adopt') {
+      const { commit, note } = ctx.args;
+      const commits = commit === true ? [] : commit;
+      // Nạp muộn: kernel mỏng của dự án con không mang theo core/orchestrator.
+      const { adoptTask } = await import('../task-adopt.mjs');
+      const r = adoptTask(root, arg, { env: ctx.env, commits, note, config: ctx.config() });
+      const { task, ...rest } = r;
+      return { result: { id: task.id, status: task.status, commit: task.commit, ...rest }, exit: EXIT.OK };
+    }
+    if (sub === 'rescope') {
+      const { files, uses, note } = ctx.args;
+      const compactCriteria = ctx.args['compact-criteria'] === true;
+      // Nạp muộn như adopt: kernel mỏng cũ của dự án con có thể chưa có module này.
+      const { rescopeTask } = await import('../task-rescope.mjs');
+      const opts = { env: ctx.env, files, uses, note, compactCriteria, config: ctx.config() };
+      const { task, ...rest } = rescopeTask(root, arg, opts);
+      return { result: { id: task.id, status: task.status, risk: task.risk, ...rest }, exit: EXIT.OK };
+    }
+    throw new HarnessError('USAGE', USAGE);
   },
   async discover(ctx) {
     const root = ctx.projectRoot();

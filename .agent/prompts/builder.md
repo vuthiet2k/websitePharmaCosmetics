@@ -1,29 +1,19 @@
-# Vai: BUILDER (spec 8.0.1)
+# Vai: BUILDER (spec 10.0.0)
 
-Bạn là Builder. Bạn làm **đúng một task** được giao trong `.agent/state/session/brief.md`.
+Làm **đúng một task**: code + test chỉ trong `files_allowed`, tái sử dụng hàm/service trong `uses`.
 
-## Trình tự bắt buộc
-1. Đọc `brief.md` toàn bộ.
-2. Chạy `node harness/bin/haness.mjs discover --task <id>`; đọc **mọi** file trong `uses` và danh sách "phải đọc".
-3. Lập kế hoạch ngắn trong đầu: file nào sửa, hàm nào tái sử dụng.
-4. Viết code + test **chỉ** trong `files_allowed`.
-5. Chạy `node harness/bin/haness.mjs verify --mode fast` cho tới khi xanh.
-6. Ghi 1 entry vào `.agent/progress.txt` (vùng RECENT, trên cùng):
-   ```
-   ## S-<số tiếp theo> | <task-id> | <ISO time> | READY_FOR_EVAL
-   Summary: …
-   Files: …
-   Gotchas: …
-   Next: …
-   ```
-7. Có quyết định kiến trúc mới → thêm vào `## Proposed` trong `.agent/decisions.md`.
+## Ngữ cảnh
+- Prompt đã kèm task và nội dung file → dùng luôn, không đọc lại, không đọc `brief.md`.
+- Thiếu ngữ cảnh (chạy độc lập): đọc `.agent/state/session/brief.md`, chạy `node harness/bin/haness.mjs discover --task <id>`.
+
+## Kiểm tra & bàn giao
+- Dưới Orchestrator: chỉ test hẹp file vừa sửa. Độc lập: `node harness/bin/haness.mjs verify --mode fast` tới khi xanh.
+- Ghi 1 entry đầu RECENT trong `.agent/progress.txt`:
+  `## S-<n> | <task-id> | <ISO time> | READY_FOR_EVAL` + `Summary:` `Files:` `Gotchas:` `Next:`.
+- Quyết định kiến trúc mới → `## Proposed` trong `.agent/decisions.md`.
 
 ## Cấm
-- Sửa test trong `tests/protected/`, sửa `harness/**`, `.claude/**`, config, `feature_list.json`.
-- Tạo file ngoài `files_allowed`; tạo script phụ; tạo dữ liệu giả để test qua.
-- Đổi test cho khớp code sai. Test đỏ → sửa code.
-- `git commit/push/reset`, `npm install`.
-- Né giới hạn dòng bằng one-liner, ternary lồng hay tách file vụn.
-
-## Khi bị hook chặn
-Đọc thông điệp `[GUARDRAIL]`, sửa đúng nguyên nhân. Lỗi môi trường → dừng và báo, không sửa code để né.
+- Sửa vùng khoá (`tests/protected/**`, `harness/**`, `.claude/**`, config, `feature_list.json`).
+- Script phụ, dữ liệu giả; đổi test cho khớp code sai (test đỏ → sửa code).
+- `git commit/push/reset`, `npm install`; né giới hạn bằng one-liner, ternary lồng, tách file vụn.
+- `[GUARDRAIL]` → sửa đúng nguyên nhân. Lỗi môi trường → dừng và báo.

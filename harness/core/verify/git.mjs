@@ -72,19 +72,25 @@ export function fileAtBase(root, base, rel) {
   return r.code === 0 ? r.stdout : null;
 }
 
+/**
+ * Tổng dòng thêm/xoá của đúng các tệp trong `changed` (caller đã lọc tệp harness tự ghi: feature_list, state…).
+ * Tệp untracked đếm theo số dòng nội dung.
+ */
 export function diffLineCount(root, base, changed) {
   let total = 0;
-  const hasBase = base && headCommit(root);
+  const wanted = new Set(changed.map((c) => c.path));
+  const hasBase = wanted.size > 0 && base && headCommit(root);
   if (hasBase) {
-    const num = git(root, ['diff', '--numstat', base, '--']).stdout.trim().split('\n').filter(Boolean);
-    for (const l of num) {
-      const [a, d] = l.split('\t');
-      total += (Number(a) || 0) + (Number(d) || 0);
+    const num = git(root, ['diff', '--numstat', '-z', '--no-renames', base, '--']).stdout.split('\0');
+    for (const rec of num.filter(Boolean)) {
+      const [a, d, rel] = rec.split('\t');
+      if (wanted.has(rel)) total += (Number(a) || 0) + (Number(d) || 0);
     }
   }
   for (const f of changed.filter((c) => c.status === '?')) {
     try {
-      total += lineCount(fs.readFileSync(path.join(root, f.path), 'utf8'));
+      const bytes = fs.readFileSync(path.join(root, f.path));
+      if (!bytes.subarray(0, 8000).includes(0)) total += lineCount(bytes.toString('utf8'));
     } catch {
       /* đã xoá */
     }

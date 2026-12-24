@@ -1,6 +1,7 @@
 // A quorum covers every required team/owner, with distinct reviewers and the strictest matched rule count.
 import { matchAny } from '../util/glob.mjs';
 import { identity, loadCodeowners, ownersOf } from './codeowners.mjs';
+import { unmetCriteria } from '../criterion-checks.mjs';
 
 export function approvalRequirements(root, files, config, task = {}, trustedOwners) {
   const governance = config.governance ?? {};
@@ -8,9 +9,10 @@ export function approvalRequirements(root, files, config, task = {}, trustedOwne
   const owners = [...new Set(files.flatMap((file) => ownersOf(file, codeowners)))];
   const matched = (governance.rules ?? []).filter((rule) => files.some((file) => matchAny(file, rule.paths)));
   const teams = [...new Set(matched.flatMap((rule) => rule.requiredTeams ?? []).map(identity))];
-  const required = task.risk === 'high' || matched.length > 0 || owners.length > 0;
+  const criteriaReview = unmetCriteria(task).length > 0;
+  const required = task.risk === 'high' || matched.length > 0 || owners.length > 0 || criteriaReview;
   const minApprovals = required
-    ? Math.max(governance.minApprovals ?? 1, ...matched.map((rule) => rule.minApprovals ?? 1))
+    ? Math.max(criteriaReview ? 1 : 0, governance.minApprovals ?? 1, ...matched.map((rule) => rule.minApprovals ?? 1))
     : 0;
   return { required, minApprovals, requiredTeams: teams, owners, matchedRules: matched.map((r) => r.id ?? r.paths) };
 }

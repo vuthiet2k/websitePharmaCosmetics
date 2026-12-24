@@ -5,24 +5,15 @@ import { readText, readJson, exists } from './util/fsx.mjs';
 import { compareVersions } from './registry.mjs';
 import { loadMachine, resolveBrain, projectPaths, machineFile } from './paths.mjs';
 import { loadParser } from './ast/parser.mjs';
-import { openDb } from './memory/store.mjs';
+import { checkFts5 } from './memory/store.mjs';
 import { diffLock } from './lock.mjs';
 import { loadConfig } from './config.mjs';
 import { loadPacks, checkPacks } from './packs-loader.mjs';
 import { governanceHealth } from './governance/health.mjs';
 import { parsePolyglot } from './ast/polyglot.mjs';
+import { commandCoverage } from './command-coverage.mjs';
 
 const HOOKS = ['pre-edit-guard', 'pre-bash-guard', 'post-read-log', 'stop-gate'];
-
-async function sqliteFts5() {
-  const db = await openDb(':memory:');
-  try {
-    db.exec("INSERT INTO docs VALUES ('a','b','c','xin chao')");
-    return true;
-  } finally {
-    db.close();
-  }
-}
 
 export async function doctor({ root, env = process.env, brainRoot }) {
   const checks = [];
@@ -38,11 +29,8 @@ export async function doctor({ root, env = process.env, brainRoot }) {
   } catch (err) {
     add('ast-parser', false, err.message);
   }
-  try {
-    add('sqlite-fts5', await sqliteFts5(), 'node:sqlite + FTS5');
-  } catch (err) {
-    add('sqlite-fts5', false, err.message);
-  }
+  const sqlite = await checkFts5();
+  add('sqlite-fts5', sqlite.ok, sqlite.detail);
   try {
     for (const file of ['probe.ts', 'probe.tsx', 'probe.js', 'probe.py', 'probe.go', 'probe.rs']) {
       const syntax = await parsePolyglot('', file, env);
@@ -87,6 +75,7 @@ export async function doctor({ root, env = process.env, brainRoot }) {
       const config = loadConfig(root);
       add('config', Boolean(config.adapter), `adapter ${config.adapter} (${config.$source})`);
       for (const check of await governanceHealth(root, config, env)) add(check.name, check.ok, check.detail);
+      for (const check of commandCoverage(root, config)) add(check.name, check.ok, check.detail, 'warning');
       const names = readJson(p.project, {}).packs ?? [];
       if (names.length && brain) {
         const r = checkPacks({

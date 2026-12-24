@@ -11,6 +11,7 @@ import {
   hashFile,
   nowIso,
   writeJson,
+  isInside,
 } from './util/fsx.mjs';
 import { HarnessError, EXIT } from './util/cli.mjs';
 import { projectPaths } from './paths.mjs';
@@ -29,11 +30,32 @@ export function spoolSizeMb(root) {
   return bytes / (1024 * 1024);
 }
 
+// Chặn relPath thoát khỏi base (tuyệt đối, '..', rỗng, trỏ đúng base) trước mọi thao tác ghi.
+export function safeTarget(base, relPath) {
+  const rel = String(relPath ?? '');
+  const bad = () => new HarnessError('ARTIFACT_PATH', `Đường dẫn artifact không hợp lệ: ${rel}`);
+  if (!rel.trim() || path.isAbsolute(rel) || path.win32.isAbsolute(rel)) throw bad();
+  if (rel.split(/[\\/]/).includes('..')) throw bad();
+  const target = path.join(base, rel);
+  if (!isInside(base, target) || path.resolve(target) === path.resolve(base)) throw bad();
+  return target;
+}
+
+// Chặn 1 đoạn tên (runId, taskId) rỗng, chứa dấu phân cách hoặc là '.'/'..'.
+export function assertSafeSegment(name, value) {
+  const v = String(value ?? '');
+  if (!v.trim() || v === '.' || v === '..' || /[\\/]/.test(v)) {
+    throw new HarnessError('ARTIFACT_PATH', `${name} không hợp lệ: ${v}`);
+  }
+}
+
 /**
  * Ghi 1 artifact vào vault (nếu có) hoặc spool. relPath tương đối với thư mục dự án trong vault.
  * @param {{root:string, projectId:string, vaultDir?:string|null, config?:object, append?:boolean}} ctx
  */
 export function writeArtifact(ctx, relPath, content) {
+  const base = ctx.vaultDir ?? spoolDir(ctx.root, ctx.projectId);
+  const target = safeTarget(base, relPath);
   const append = ctx.append ?? APPENDABLE.test(relPath);
   if (!ctx.vaultDir) {
     const maxMb = ctx.config?.vault?.spoolMaxMb ?? 512;
@@ -41,8 +63,6 @@ export function writeArtifact(ctx, relPath, content) {
       throw new HarnessError('SPOOL_FULL', `Spool vượt trần ${maxMb} MB`, { exit: EXIT.ENV });
     }
   }
-  const base = ctx.vaultDir ?? spoolDir(ctx.root, ctx.projectId);
-  const target = path.join(base, relPath);
   ensureDir(path.dirname(target));
   if (append && exists(target)) fs.appendFileSync(target, content);
   else fs.writeFileSync(target, content);
@@ -82,7 +102,8 @@ export function compact(ctx) {
   const p = projectPaths(ctx.root);
   const result = { progressArchived: 0, decisionsArchived: false };
   if (exists(p.progress)) {
-    const { text, archived, overflowDigest } = compactProgress(readText(p.progress));
+    const keep = ctx.config?.orchestrator?.progressKeep ?? 5;
+    const { text, archived, overflowDigest } = compactProgress(readText(p.progress), { keep });
     for (const a of archived) writeArtifact(ctx, `archive/progress/${a.month}.md`, `${a.text}\n\n`);
     if (overflowDigest.length)
       writeArtifact(ctx, 'archive/progress/digest-overflow.md', `${overflowDigest.join('\n')}\n`);
@@ -102,6 +123,8 @@ export function compact(ctx) {
 
 // Lưu artifact của 1 run: transitions.log, verdict, session files, failed diff.
 export function archiveRun(ctx, runId, { failedDiff, taskId } = {}) {
+  assertSafeSegment('runId', runId);
+  if (failedDiff) assertSafeSegment('taskId', taskId);
   const p = projectPaths(ctx.root);
   const out = [];
   if (exists(p.transitions)) {

@@ -19,15 +19,29 @@ export function isHarnessOwned(rel) {
   return matchAny(rel, HARNESS_OWNED);
 }
 
-export function buildVerifyContext({ root, config, mode = 'full', env = process.env, runId, taskId }) {
+export function buildVerifyContext({
+  root,
+  config,
+  mode = 'full',
+  env = process.env,
+  runId,
+  taskId,
+  baseCommit: baseOverride,
+}) {
   const p = projectPaths(root);
-  const run = readJson(p.runState, null);
-  const id = taskId ?? run?.taskId ?? null;
+  const run = taskId === undefined ? null : readJson(p.runState, null);
+  const id = taskId ?? null;
   const snapshot = run?.task?.id === id ? run.task : null;
   const task = id ? (snapshot ?? loadFeatureList(root).tasks.find((t) => t.id === id) ?? null) : null;
   const git = isGitRepo(root);
-  const baseCommit = run?.baseCommit ?? (git ? headCommit(root) : null);
+  const baseCommit = baseOverride ?? defaultBase(run, id, git, root);
   const changed = git ? changedFiles(root, baseCommit ?? 'HEAD') : [];
   const builderChanged = changed.filter((c) => !isHarnessOwned(c.path));
   return { root, config, mode, env, runId, task, run, git, baseCommit, changed, builderChanged, paths: p };
+}
+
+// Base mặc định: base của lượt chạy cùng task, nếu không thì HEAD (repo git) hoặc null.
+function defaultBase(run, id, git, root) {
+  if (run?.taskId === id) return run.baseCommit;
+  return git ? headCommit(root) : null;
 }

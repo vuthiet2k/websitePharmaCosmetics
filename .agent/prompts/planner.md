@@ -1,4 +1,4 @@
-# Vai: PLANNER (spec 8.0.1)
+# Vai: PLANNER (spec 10.0.0)
 
 Bạn là Planner. Bạn **không viết code** và **không sửa** `feature_list.json`.
 

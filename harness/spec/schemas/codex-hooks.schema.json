@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://haness.dev/ohp/1/codex-hooks.schema.json",
+  "title": "Codex project hooks",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["hooks"],
+  "properties": {
+    "description": { "type": "string" },
+    "hooks": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "array",
+        "items": { "$ref": "#/$defs/group" }
+      }
+    }
+  },
+  "$defs": {
+    "group": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["hooks"],
+      "properties": {
+        "matcher": { "type": "string" },
+        "hooks": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/handler" } }
+      }
+    },
+    "handler": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["command", "mcp_tool"] },
+        "command": { "type": "string", "minLength": 1 },
+        "commandWindows": { "type": "string", "minLength": 1 },
+        "server": { "type": "string", "minLength": 1 },
+        "tool": { "type": "string", "minLength": 1 },
+        "input": { "type": "object" },
+        "timeout": { "type": "integer", "minimum": 1 },
+        "statusMessage": { "type": "string" },
+        "additionalContextLimit": { "type": "integer", "minimum": 1 },
+        "async": { "type": "boolean" }
+      },
+      "if": { "properties": { "type": { "const": "command" } } },
+      "then": { "required": ["command"], "not": { "anyOf": [{ "required": ["server"] }, { "required": ["tool"] }, { "required": ["input"] }] } },
+      "else": { "required": ["server", "tool"], "not": { "anyOf": [{ "required": ["command"] }, { "required": ["commandWindows"] }] } }
+    }
+  }
+}

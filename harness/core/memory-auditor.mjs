@@ -25,7 +25,11 @@ export function auditCommits(root, tasks, out) {
     .map((l) => l.split('\t')[1] ?? '');
   const ids = new Set(tasks.map((t) => t.id));
   for (const t of tasks.filter((x) => x.status === 'DONE')) {
-    if (!subjects.some((s) => s.startsWith(`${t.id}:`)))
+    // Historical and compacted tasks can reference a real implementation commit with a different subject.
+    const recorded = typeof t.commit === 'string' && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(t.commit);
+    const reachable =
+      recorded && git(root, ['merge-base', '--is-ancestor', t.commit, 'HEAD'], { allowFail: true }).code === 0;
+    if (!reachable && !subjects.some((s) => s.startsWith(`${t.id}:`)))
       finding(out, 'error', `Task DONE ${t.id} không có commit "${t.id}:"`, 'git log');
   }
   for (const s of subjects) {

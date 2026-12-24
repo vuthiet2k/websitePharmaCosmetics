@@ -29,5 +29,13 @@ export async function run(ctx) {
   }
   if (problems.length)
     return { status: 'FAIL', details: `${problems.length} vi phạm nội dung`, tail: problems.join('\n'), warnings };
+  if (warnings.length) {
+    return {
+      status: 'WARN',
+      details: `${ctx.builderChanged.length} file kiểm (${warnings.length} cảnh báo style)`,
+      tail: warnings.join('\n'),
+      warnings,
+    };
+  }
   return { status: 'PASS', details: `${ctx.builderChanged.length} file kiểm`, warnings };
 }

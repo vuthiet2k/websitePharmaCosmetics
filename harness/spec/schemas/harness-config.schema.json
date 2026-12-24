@@ -39,6 +39,30 @@
     "learn"
   ],
   "properties": {
+    "discipline": {
+      "type": "object",
+      "properties": {
+        "bootstrapInWorktree": { "type": "boolean" },
+        "relaxContentInWorktree": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "manager": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "autoApprove": { "type": "boolean" },
+        "advisoryOnly": { "type": "boolean" },
+        "reviewNormalRisk": { "type": "boolean" },
+        "maxPivots": { "type": "integer", "minimum": 0, "maximum": 20 },
+        "maxTurns": { "type": "integer", "minimum": 1, "maximum": 64 },
+        "timeoutMs": { "type": "integer", "minimum": 10000, "maximum": 1800000 }
+      }
+    },
+    "studio": {
+      "$ref": "studio-settings.schema.json"
+    },
     "adapter": {
       "$ref": "common.schema.json#/$defs/slug"
     },
@@ -273,7 +297,7 @@
       "type": "object",
       "additionalProperties": false,
       "patternProperties": {
-        "^(maxTasksPerRun|maxAttemptsPerTask|sameErrorHashLimit|builderTimeoutMin|maxWallClockMin|maxChangedFiles|maxNewFiles|maxDiffLines|stopGateMaxBlocks)$": {
+        "^(maxTasksPerRun|maxAttemptsPerTask|sameErrorHashLimit|builderTimeoutMin|testTimeoutMin|maxWallClockMin|maxChangedFiles|maxNewFiles|maxDiffLines|stopGateMaxBlocks)$": {
           "type": "integer",
           "minimum": 1
         }
@@ -386,6 +410,19 @@
         },
         "stateFiles": {
           "$ref": "common.schema.json#/$defs/relPaths"
+        },
+        "fullVerifyInterval": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "e2eCommand": {
+          "$ref": "common.schema.json#/$defs/command"
+        },
+        "progressKeep": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
         }
       }
     },
@@ -430,11 +467,19 @@
         "specTest": {
           "$ref": "common.schema.json#/$defs/providerName"
         },
+        "manager": {
+          "$ref": "common.schema.json#/$defs/providerName"
+        },
         "arena": {
           "type": "array",
           "items": {
             "$ref": "common.schema.json#/$defs/providerName"
           }
+        },
+        "fallback": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": { "$ref": "common.schema.json#/$defs/providerName" }
         },
         "options": {
           "type": "object"

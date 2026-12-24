@@ -9,6 +9,20 @@ const DRIVE = '(?<![\\p{L}\\p{N}_])[A-Za-z]:' + '(?:\\\\{1,2}|/)(?=[^\\s])';
 const POSIX = '(?:^|[\\s"\'(=,\\[])/' + '(?:mnt|home|Users|media|Volumes)/';
 export const ABSOLUTE_PATH_RE = new RegExp(`${DRIVE}|${POSIX}`, 'u');
 
+export const STYLE_AND_MARKUP_EXT = new Set([
+  '.css',
+  '.scss',
+  '.sass',
+  '.less',
+  '.html',
+  '.htm',
+  '.liquid',
+  '.jinja',
+  '.jinja2',
+  '.vue',
+  '.svg',
+]);
+
 const splitLines = (t) => (t ?? '').replace(/\r\n/g, '\n').split('\n');
 
 export function pragmaAllows(line, code, config) {
@@ -30,6 +44,10 @@ export function addedLines(before, after) {
   return out;
 }
 
+export function isStyleOrMarkupFile(relPath) {
+  return STYLE_AND_MARKUP_EXT.has(path.extname(relPath).toLowerCase());
+}
+
 export function isSourceFile(relPath, config) {
   return (config.fileTypes?.sourceExt ?? []).includes(path.extname(relPath).toLowerCase());
 }
@@ -46,35 +64,68 @@ function meaningfulLines(text) {
 }
 
 export function checkG03(relPath, after, isNew, config) {
-  if (!isNew || !isSourceFile(relPath, config) || isTestFile(relPath, config)) return [];
+  if (!isNew || !(isSourceFile(relPath, config) || isStyleOrMarkupFile(relPath)) || isTestFile(relPath, config))
+    return [];
   if (matchAny(relPath, config.limits?.minFileLinesExempt ?? [])) return [];
   const min = config.limits?.minFileLines ?? 0;
   const n = meaningfulLines(after);
-  return n < min
-    ? [{ code: 'G03', message: `File mới chỉ ${n} dòng có nghĩa (< ${min}) — gộp vào module có sẵn` }]
-    : [];
+  if (n >= min) return [];
+  const severity = config.rules?.strictMinFileLines ? 'fail' : 'warn';
+  return [{ code: 'G03', severity, message: `File mới chỉ ${n} dòng có nghĩa (< ${min}) — gộp vào module có sẵn` }];
+}
+
+export function linePolicyFor(relPath, config) {
+  const ext = path.extname(relPath).toLowerCase();
+  const isStyle = STYLE_AND_MARKUP_EXT.has(ext);
+  const limits = config.limits?.lineLimits ?? {};
+  const hardLimits = config.limits?.hardLineLimits ?? {};
+  const hasCustom = Object.hasOwn(limits, ext);
+  let soft = limits.default ?? 200;
+  if (hasCustom) soft = limits[ext];
+  else if (isStyle) soft = 1200;
+  let hard = Infinity;
+  if (Object.hasOwn(hardLimits, ext)) hard = hardLimits[ext];
+  else if (!isStyle) hard = Math.max(soft * 2, 400);
+  return { soft, hard, isStyle };
 }
 
 export function lineLimitFor(relPath, config) {
-  const limits = config.limits?.lineLimits ?? {};
-  return limits[path.extname(relPath).toLowerCase()] ?? limits.default ?? Infinity;
+  return linePolicyFor(relPath, config).soft;
 }
 
 export function checkG04(relPath, before, after, config) {
-  if (isAgentNote(relPath, config) || !isSourceFile(relPath, config)) return [];
-  const limit = lineLimitFor(relPath, config);
+  if (isAgentNote(relPath, config) || !(isSourceFile(relPath, config) || isStyleOrMarkupFile(relPath))) return [];
+  const { soft, hard, isStyle } = linePolicyFor(relPath, config);
   const [b, a] = [lineCount(before ?? ''), lineCount(after)];
-  return a > limit && a > b
-    ? [{ code: 'G04', message: `${a} dòng > giới hạn ${limit} và đang lớn thêm — tách theo trách nhiệm` }]
-    : [];
+  if (a <= soft || a <= b) return [];
+  const strict = config.rules?.strictLineLimits === true;
+  const isFail = !isStyle && (strict || a > hard);
+  const severity = isFail ? 'fail' : 'warn';
+  const limit = isFail && !strict ? hard : soft;
+  const hint = isStyle ? 'cân nhắc tách theo nhóm style' : 'tách hàm helper sang module riêng';
+  return [{ code: 'G04', severity, message: `${relPath}: ${a} dòng > giới hạn ${limit} và đang lớn thêm — ${hint}` }];
+}
+
+export function isMinifiedStyleFile(relPath, added) {
+  if (!isStyleOrMarkupFile(relPath)) return false;
+  if (/\.min\.css$/i.test(relPath)) return true;
+  return path.extname(relPath).toLowerCase() === '.css' && added.length <= 3 && added.some((l) => l.text.length > 2000);
 }
 
 export function checkG05(relPath, added, config) {
-  if (isAgentNote(relPath, config) || !isSourceFile(relPath, config)) return [];
+  if (isAgentNote(relPath, config) || !(isSourceFile(relPath, config) || isStyleOrMarkupFile(relPath))) return [];
+  if (isMinifiedStyleFile(relPath, added)) return [];
   const max = config.limits?.maxLineLength ?? Infinity;
+  const isStyle = isStyleOrMarkupFile(relPath);
+  const severity = isStyle ? 'warn' : 'fail';
   return added
     .filter((l) => [...l.text].length > max && !pragmaAllows(l.text, 'G05', config))
-    .map((l) => ({ code: 'G05', line: l.line, message: `Dòng ${l.line} dài ${[...l.text].length} > ${max} ký tự` }));
+    .map((l) => ({
+      code: 'G05',
+      severity,
+      line: l.line,
+      message: `Dòng ${l.line} dài ${[...l.text].length} > ${max} ký tự`,
+    }));
 }
 
 export function checkG10(relPath, added, config) {

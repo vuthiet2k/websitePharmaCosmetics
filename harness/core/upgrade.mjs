@@ -10,6 +10,7 @@ import { loadFeatureList } from './state.mjs';
 import { renderProject } from './render.mjs';
 import { writeLock } from './lock.mjs';
 import { git, isGitRepo } from './verify/git.mjs';
+import { isHarnessOwned } from './verify/context.mjs';
 import { brainVersion } from './init.mjs';
 import { appendEntry } from './progress-format.mjs';
 import { loadPacks } from './packs-loader.mjs';
@@ -19,6 +20,15 @@ import { loadConfig } from './config.mjs';
 import { buildGraph } from './graph/build.mjs';
 
 const BUSY = ['BUILDING', 'STATIC_GATE', 'TESTING', 'EVALUATING'];
+
+/**
+ * File người dùng chưa lưu. File harness tự ghi (feature_list, .agent/state…) luôn có thể lệch do Planner/Studio
+ * và được backup + commit cùng bản nâng cấp, nên không chặn upgrade (pharma kẹt ở 8.0.1 vì feature_list.json).
+ */
+function dirtyUserFiles(root) {
+  const lines = git(root, ['status', '--porcelain', '-z', '--no-renames']).stdout.split('\0').filter(Boolean);
+  return lines.map((l) => l.slice(3)).filter((rel) => !isHarnessOwned(rel));
+}
 
 export function pendingMigrations(brainRoot, from, to) {
   return fs
@@ -83,8 +93,8 @@ export async function upgradeProject(opts) {
     .map((t) => t.id);
   if (busy.length) throw new HarnessError('TASKS_BUSY', `Task đang chạy: ${busy.join(', ')}`);
   const git_ = isGitRepo(root);
-  if (git_ && git(root, ['status', '--porcelain']).stdout.trim())
-    throw new HarnessError('DIRTY', 'git status chưa sạch');
+  const dirty = git_ ? dirtyUserFiles(root) : [];
+  if (dirty.length) throw new HarnessError('DIRTY', `git status chưa sạch: ${dirty.slice(0, 5).join(', ')}`);
   const migrations = pendingMigrations(brainRoot, from, to);
   const terms = migrations.flatMap((v) => conceptTerms(brainRoot, v));
   if (opts.dryRun) return { status: 'DRY_RUN', from, to, migrations, concepts: scanConcepts(root, terms) };

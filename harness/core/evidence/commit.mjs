@@ -6,6 +6,7 @@ import { archiveContext } from '../archiver.mjs';
 import { locateVaultDir } from '../memory/store.mjs';
 import { readLock } from '../lock.mjs';
 import { evidenceUsage } from './usage.mjs';
+import { gateChecks } from '../criterion-checks.mjs';
 
 export function attestCommit({ root, stateRoot, task, config, env, runId }) {
   if (!config.evidence?.requireSigning && config.evidence?.algorithm !== 'ed25519') return null;
@@ -18,9 +19,7 @@ export function attestCommit({ root, stateRoot, task, config, env, runId }) {
     baseCommit: snapshot.baseCommit,
     diff: snapshot.diff,
     files: snapshot.files,
-    gates: Object.entries(task.checks ?? {})
-      .filter(([name]) => !['evaluator', 'risk'].includes(name))
-      .map(([name, status]) => ({ name, status })),
+    gates: gateChecks(task.checks),
     approvals: task.approvals ?? [],
     approval: task.approval,
     attempts: task.attempts,

@@ -3,6 +3,11 @@
 import { runShell } from '../../proc-utils.mjs';
 import { classify } from '../../error-classifier.mjs';
 import { startBackground, waitForUrl } from './server.mjs';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import os from 'node:os';
+import { createRequire } from 'node:module';
+import { readJson, walkFiles } from '../../util/fsx.mjs';
 
 const ok = (name, detail) => ({ name, ok: true, detail });
 const bad = (name, detail) => ({ name, ok: false, detail });
@@ -75,14 +80,51 @@ async function httpApi(ctx) {
 async function playwrightWeb(ctx) {
   const { acc } = ctx;
   return withServer(acc.previewCmd, acc.baseUrl, ctx, async () => {
-    const runner = acc.runnerCmd ?? 'npx playwright test --reporter=line';
-    const step = await shellStep('runner', runner, {
-      ...ctx,
-      cwd: ctx.root,
-      env: { ...ctx.env, BASE_URL: acc.baseUrl },
-    });
-    return { checks: [ok('preview', acc.baseUrl), step.check], envFail: Boolean(step.env) };
+    const scratch = await fs.mkdtemp(path.join(ctx.env.TEMP || ctx.env.TMPDIR || os.tmpdir(), 'haness-acceptance-'));
+    try {
+      const output = process.platform === 'win32' ? '%HANESS_PW_OUTPUT%' : '$HANESS_PW_OUTPUT';
+      const runner = acc.runnerCmd ?? `npx --no-install playwright test --reporter=line --output "${output}"`;
+      const env = { ...ctx.env, BASE_URL: acc.baseUrl, HANESS_PW_OUTPUT: scratch };
+      env.PLAYWRIGHT_LAST_RUN_OUTPUT_FILE = path.join(scratch, 'last-run.json');
+      const step = await shellStep('runner', runner, { ...ctx, cwd: ctx.root, env });
+      return { checks: [ok('preview', acc.baseUrl), step.check], envFail: Boolean(step.env) };
+    } finally {
+      await fs.rm(scratch, { recursive: true, force: true });
+    }
   });
+}
+
+export function acceptancePreflight(root, config, { studioPort } = {}) {
+  const { adapter, config: acc = {} } = config.acceptance ?? {};
+  if (!['playwright-web', 'http-api'].includes(adapter)) return [];
+  const issues = [];
+  const serverField = adapter === 'playwright-web' ? 'previewCmd' : 'startCmd';
+  if (!acc[serverField]?.trim()) issues.push(`Thiếu lệnh mở bản xem thử (${serverField}).`);
+  const url = URL.canParse(acc.baseUrl) ? new URL(acc.baseUrl) : null;
+  if (!url || !['http:', 'https:'].includes(url.protocol)) issues.push('Cần địa chỉ xem thử HTTP hoặc HTTPS.');
+  if (url?.port && Number(url.port) === Number(studioPort)) {
+    issues.push('Cổng xem thử trùng với cổng Studio. Hãy chọn cổng khác.');
+  }
+  const commands = [acc.buildCmd, acc[serverField], acc.runnerCmd, config.commands?.test];
+  const scripts = readJson(path.join(root, 'package.json'), {})?.scripts ?? {};
+  for (const command of commands) {
+    const npmScript = typeof command === 'string' && /^\s*npm(?:\.cmd)?\s+run\s+([\w:-]+)/i.exec(command)?.[1];
+    if (npmScript && !scripts[npmScript]) issues.push(`package.json thiếu script "${npmScript}".`);
+  }
+  if (adapter === 'playwright-web' && !acc.runnerCmd) {
+    const resolve = createRequire(path.resolve(root, 'package.json')).resolve;
+    try {
+      const runner = resolve('@playwright/test/package.json');
+      if (!runner.startsWith(path.resolve(root) + path.sep)) issues.push('Chưa cài Playwright trong dự án.');
+    } catch {
+      issues.push('Chưa cài Playwright trong dự án.');
+    }
+    const files = walkFiles(root, { skipDirs: ['.git', '.agent', 'node_modules', 'harness'] });
+    if (!files.some((file) => /\.(?:spec|test)\.[cm]?[jt]sx?$/i.test(file))) {
+      issues.push('Chưa tìm thấy bài kiểm thử. Hãy thêm bài kiểm thử hoặc chọn chế độ xem thử trong cấu hình.');
+    }
+  }
+  return issues;
 }
 
 const ADAPTERS = { 'cli-smoke': cliSmoke, 'http-api': httpApi, 'playwright-web': playwrightWeb };

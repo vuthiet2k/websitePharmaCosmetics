@@ -20,10 +20,30 @@ export async function openDb(file) {
   }
   ensureDir(path.dirname(file));
   const db = new sqlite.DatabaseSync(file);
-  db.exec(`CREATE VIRTUAL TABLE IF NOT EXISTS docs
-    USING fts5(path, kind, source, content, tokenize='unicode61 remove_diacritics 2');
-    CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);`);
-  return db;
+  try {
+    db.exec(`CREATE VIRTUAL TABLE IF NOT EXISTS docs
+      USING fts5(path, kind, source, content, tokenize='unicode61 remove_diacritics 2');
+      CREATE TABLE IF NOT EXISTS meta (key TEXT PRIMARY KEY, value TEXT);`);
+    return db;
+  } catch (error) {
+    db.close();
+    throw error;
+  }
+}
+
+export async function checkFts5() {
+  try {
+    const db = await openDb(':memory:');
+    try {
+      db.exec("INSERT INTO docs VALUES ('a','b','c','xin chao')");
+      return { ok: true, detail: 'node:sqlite + FTS5' };
+    } finally {
+      db.close();
+    }
+  } catch (error) {
+    const detail = `Node ${process.version}: ${error.message}. Chọn bản Node có SQLite FTS5 rồi chạy haness doctor.`;
+    return { ok: false, detail };
+  }
 }
 
 export function dbFile(root) {
@@ -58,16 +78,31 @@ export function locateVaultDir(root, env = process.env) {
 export async function reindex(root, { vaultDir, env } = {}) {
   const p = projectPaths(root);
   const project = readJson(p.project, null);
-  const file = dbFile(root);
-  fs.rmSync(file, { force: true });
-  const db = await openDb(file);
-  const insert = db.prepare('INSERT INTO docs (path, kind, source, content) VALUES (?, ?, ?, ?)');
   const sources = [];
   const vdir = vaultDir === undefined ? locateVaultDir(root, env) : vaultDir;
   if (vdir) sources.push({ dir: vdir, source: 'vault' });
   if (project) sources.push({ dir: spoolDir(root, project.projectId), source: 'spool' });
+  // Không xoá memory.db: thay nội dung trong 1 transaction để lỗi giữa chừng vẫn giữ chỉ mục cũ.
+  const db = await openDb(dbFile(root));
+  try {
+    db.exec('BEGIN');
+    try {
+      const count = fillDocs(db, p, sources);
+      db.exec('COMMIT');
+      return { documents: count, sources: sources.map((s) => s.source) };
+    } catch (error) {
+      db.exec('ROLLBACK');
+      throw error;
+    }
+  } finally {
+    db.close();
+  }
+}
+
+function fillDocs(db, p, sources) {
+  db.exec('DELETE FROM docs');
+  const insert = db.prepare('INSERT INTO docs (path, kind, source, content) VALUES (?, ?, ?, ?)');
   let count = 0;
-  db.exec('BEGIN');
   for (const { dir, source } of sources) {
     for (const rel of walkFiles(dir).filter((f) => TEXT.test(f))) {
       for (const c of chunks(fs.readFileSync(path.join(dir, rel), 'utf8'))) {
@@ -86,9 +121,7 @@ export async function reindex(root, { vaultDir, env } = {}) {
     }
   }
   db.prepare('INSERT OR REPLACE INTO meta (key, value) VALUES (?, ?)').run('indexedAt', new Date().toISOString());
-  db.exec('COMMIT');
-  db.close();
-  return { documents: count, sources: sources.map((s) => s.source) };
+  return count;
 }
 
 // Biến chuỗi người dùng thành truy vấn FTS5 an toàn (mỗi từ là một cụm trong nháy kép).

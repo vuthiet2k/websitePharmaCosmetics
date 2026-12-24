@@ -32,6 +32,17 @@ function countFindings(gate) {
   return gate.status === 'FAIL' ? 1 : 0;
 }
 
+// Báo tiến độ từng cổng; callback lỗi (ném lỗi hay Promise bị reject) không bao giờ làm hỏng verify.
+function notifyGate(onGate, info) {
+  if (typeof onGate !== 'function') return;
+  try {
+    const out = onGate(info);
+    if (out && typeof out.catch === 'function') out.catch(() => {});
+  } catch {
+    // Non-fatal: callback tiến độ chỉ để hiển thị.
+  }
+}
+
 function recordShadowTelemetry(root, report) {
   try {
     const dir = path.join(root, '.agent', 'state');
@@ -53,7 +64,9 @@ function recordShadowTelemetry(root, report) {
 
 /**
  * @param {{root:string, mode?:'fast'|'full', config?:object, env?:object, taskId?:string, profile?:object,
- *   only?:string[], enforcement?:'shadow'|'warn'|'enforce'}} opts
+ *   only?:string[], enforcement?:'shadow'|'warn'|'enforce',
+ *   onGate?:(g:{name:string,index:number,total:number,status:string,durationMs:number}) => void}} opts
+ *   onGate: gọi trước (status 'RUNNING') và sau mỗi cổng; index đếm từ 1 trên tổng số cổng chạy ở mode này.
  */
 export async function verify(opts) {
   const root = opts.root;
@@ -61,23 +74,34 @@ export async function verify(opts) {
   const config = opts.config ?? loadConfig(root);
   const enforcement = opts.enforcement ?? config.enforcement ?? 'enforce';
   const runId = opts.runId ?? newRunId('V');
-  const ctx = buildVerifyContext({ root, config, mode, env: opts.env ?? {}, runId, taskId: opts.taskId });
+  const ctx = buildVerifyContext({
+    root,
+    config,
+    mode,
+    env: opts.env ?? {},
+    runId,
+    taskId: opts.taskId,
+    baseCommit: opts.baseCommit,
+  });
   ctx.extra = opts.extra ?? {};
-  const gates = [];
+  const planned = [];
   for (const name of opts.only ?? gateOrder(config, opts.profile)) {
     const gate = await loadGate(name, root);
-    if (!gate) {
-      gates.push({ name, status: 'FAIL', details: `Cổng không tồn tại: ${name}` });
-      continue;
-    }
-    if (!gate.meta.modes.includes(mode)) continue;
+    if (!gate || gate.meta.modes.includes(mode)) planned.push({ name, gate });
+  }
+  const gates = [];
+  for (const [i, { name, gate }] of planned.entries()) {
+    const step = { name, index: i + 1, total: planned.length };
+    notifyGate(opts.onGate, { ...step, status: 'RUNNING', durationMs: 0 });
+    const started = Date.now();
     let result;
     try {
-      result = await gate.run(ctx);
+      result = gate ? await gate.run(ctx) : { status: 'FAIL', details: `Cổng không tồn tại: ${name}` };
     } catch (err) {
       result = { status: err.exit === EXIT.ENV ? 'ENV' : 'FAIL', details: `${err.code ?? 'ERROR'}: ${err.message}` };
     }
     gates.push({ name, ...result });
+    notifyGate(opts.onGate, { ...step, status: result.status, durationMs: Date.now() - started });
     if (result.status === 'ENV') break;
   }
   const status = summarize(gates, enforcement);

@@ -2,7 +2,7 @@
 import { runAcceptance as runLocal } from './runtime.mjs';
 import { runSandboxAcceptance } from '../../sandbox/acceptance.mjs';
 
-export { acceptanceAdapters } from './runtime.mjs';
+export { acceptanceAdapters, acceptancePreflight } from './runtime.mjs';
 
 export async function runAcceptance(options) {
   const name = options.config.acceptance?.adapter ?? 'none';

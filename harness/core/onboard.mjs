@@ -81,7 +81,8 @@ export function onboardProject({ brainRoot, root, mode = 'shadow', apply = false
     nextSteps: applied
       ? [
           'Run `haness verify --mode full --pretty` to inspect shadow findings and readiness score.',
-          'Review `.agent/state/shadow-telemetry.jsonl` and switch `enforcement` to `"enforce"` when readyForEnforce is true.',
+          'Review `.agent/state/shadow-telemetry.jsonl` and switch `enforcement` to `"enforce"` ' +
+            'when readyForEnforce is true.',
         ]
       : [`Re-run \`haness onboard --mode ${mode} --apply\` to initialize starter configuration.`],
   };

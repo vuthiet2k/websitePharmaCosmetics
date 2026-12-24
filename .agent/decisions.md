@@ -30,6 +30,11 @@ Bối cảnh: Brain có phiên bản mới.
 Quyết định: Áp migrations 1.0.0 → 8.0.1 (xem CHANGELOG của brain).
 Hệ quả: Render lại file managed/sections/generated.
 
+### D-009 | 2026-12-24 | Nâng harness 8.0.1 → 10.0.0
+Bối cảnh: Brain có phiên bản mới.
+Quyết định: Áp migrations 8.0.1 → 10.0.0 (xem CHANGELOG của brain).
+Hệ quả: Render lại file managed/sections/generated.
+
 ## Proposed
 ### D-006 | 2026-12-06 | Adapter harness cho theme Sapo
 Bối cảnh: Thuật toán detect cho ra node-backend (có package.json, không vue/react), nhưng dự án là theme Liquid .bwt.

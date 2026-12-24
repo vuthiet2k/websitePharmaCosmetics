@@ -2,12 +2,18 @@
 import { createCliProvider } from './cli-provider.mjs';
 import { claudeCode, geminiCli, codexCli } from './cli-adapters.mjs';
 import { createReplayProvider } from './replay.mjs';
+import { createHttpProvider } from './http-provider.mjs';
 
 const FACTORIES = {
   'claude-code': (opts) => createCliProvider(claudeCode, opts),
   'gemini-cli': (opts) => createCliProvider(geminiCli, opts),
   'codex-cli': (opts) => createCliProvider(codexCli, opts),
   replay: (opts) => createReplayProvider(opts),
+  'anthropic-api': (opts) => createHttpProvider('anthropic-api', opts),
+  'openai-api': (opts) => createHttpProvider('openai-api', opts),
+  'gemini-api': (opts) => createHttpProvider('gemini-api', opts),
+  'openrouter-api': (opts) => createHttpProvider('openrouter-api', opts),
+  ollama: (opts) => createHttpProvider('ollama', opts),
 };
 
 export function providerNames() {

@@ -128,6 +128,11 @@ export function runWithTreeTimeout(cmd, args = [], opts = {}) {
     let settled = false;
     if (child.pid) trackPid(pidFile, { pid: child.pid, label: label ?? cmd, ownerPid: process.pid });
     child.stdout.on('data', (d) => {
+      try {
+        opts.onStdout?.(d);
+      } catch {
+        /* Listener failures must not interrupt process supervision. */
+      }
       outputBytes += d.length;
       if (outputBytes <= maxOutputBytes) stdout += d;
       else if (!outputLimitExceeded) {
@@ -136,6 +141,11 @@ export function runWithTreeTimeout(cmd, args = [], opts = {}) {
       }
     });
     child.stderr.on('data', (d) => {
+      try {
+        opts.onStderr?.(d);
+      } catch {
+        /* Listener failures must not interrupt process supervision. */
+      }
       outputBytes += d.length;
       if (outputBytes <= maxOutputBytes) stderr += d;
       else if (!outputLimitExceeded) {
