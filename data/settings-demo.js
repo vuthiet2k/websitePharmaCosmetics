@@ -15,7 +15,7 @@ const demoSettings = {
   // ── section_featured_products (Sản phẩm nổi bật — Swiper) ───────────────
   home_featured_collection:  'san-pham-ban-chay-noi-bat',
   home_featured_title:       'Sản phẩm bán chạy nhất',
-  home_featured_subtitle:    'Được chuyên gia da liễu kiểm chứng — hiệu quả thực sự.',
+  home_featured_subtitle:    'Tuyển chọn bởi chuyên gia chăm sóc da — chính hãng, phù hợp từng làn da.',
   home_featured_eyebrow:     'Best Sellers',
   home_featured_limit:       10,
   home_featured_viewall_text:'Xem tất cả',

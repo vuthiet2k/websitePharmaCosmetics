@@ -35,7 +35,7 @@
         {{ settings.about_hero_title | default: '10 năm đồng hành — Da khoẻ từ gốc' }}
       </h1>
       <p class="text-base sm:text-lg leading-relaxed mb-6 {% if settings.about_hero_bg_img != blank %}text-emerald-100{% else %}text-gray-600{% endif %}">
-        {{ settings.about_hero_desc | default: '400+ thương hiệu nhập khẩu chính ngạch. Phòng trị liệu da ngay tại cửa hàng.' }}
+        {{ settings.about_hero_desc | default: 'Thương hiệu nhập khẩu chính ngạch. Phòng trị liệu da ngay tại cửa hàng.' }}
       </p>
       <div class="flex flex-wrap gap-4">
         {%- if 'Đặt lịch tư vấn & soi da miễn phí' != blank -%}
@@ -333,24 +333,33 @@
     </div>
     {%- if settings.about_ing_menu != blank and linklists[settings.about_ing_menu].links.size > 0 -%}
     {%- assign ing_links = linklists[settings.about_ing_menu].links -%}
-    {%- assign ing_count = ing_links.size -%}
+    {%- assign ing_drugs = '|minoxidil|clindamycin|dapsone|clascoterone|tazarotene|trifarotene|' -%}
+    {%- assign ing_ok = '|' -%}
+    {%- assign ing_count = 0 -%}
+    {%- for link in ing_links -%}
+      {%- assign ing_key = link.title | strip | downcase | prepend: '|' | append: '|' -%}
+      {%- unless ing_drugs contains ing_key -%}
+        {%- assign ing_ok = ing_ok | append: forloop.index | append: '|' -%}
+        {%- assign ing_count = ing_count | plus: 1 -%}
+      {%- endunless -%}
+    {%- endfor -%}
     {%- comment -%} T-16: Marquee 2 hàng ngược chiều, dữ liệu thật từ menu, motion-safe {%- endcomment -%}
-    <p class="text-xs text-brand-deep font-bold mb-4">{{ ing_count }}+ hoạt chất kiểm chứng lâm sàng</p>
+    <p class="text-xs text-brand-deep font-bold mb-4">Hoạt chất nổi bật</p>
     <div class="relative overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)]" aria-label="Danh sách hoạt chất">
       {%- comment -%} Hàng 1: chạy trái {%- endcomment -%}
       <div class="flex gap-3 mb-3 motion-safe:animate-marquee hover:[animation-play-state:paused] w-max" aria-hidden="true">
-        {%- for link in ing_links -%}<a href="{{ link.url }}" class="shrink-0 inline-flex min-h-[44px] items-center px-4 py-2 rounded-full bg-brand-tint text-brand-deep text-sm font-semibold border border-primary/20 hover:bg-primary hover:text-white transition-colors no-underline whitespace-nowrap">{{ link.title }}</a>{%- endfor -%}
-        {%- for link in ing_links -%}<a href="{{ link.url }}" class="shrink-0 inline-flex min-h-[44px] items-center px-4 py-2 rounded-full bg-brand-tint text-brand-deep text-sm font-semibold border border-primary/20 hover:bg-primary hover:text-white transition-colors no-underline whitespace-nowrap" tabindex="-1" aria-hidden="true">{{ link.title }}</a>{%- endfor -%}
+        {%- for link in ing_links -%}{%- assign ing_pos = forloop.index | prepend: '|' | append: '|' -%}{%- if ing_ok contains ing_pos -%}<a href="{{ link.url }}" class="shrink-0 inline-flex min-h-[44px] items-center px-4 py-2 rounded-full bg-brand-tint text-brand-deep text-sm font-semibold border border-primary/20 hover:bg-primary hover:text-white transition-colors no-underline whitespace-nowrap">{{ link.title }}</a>{%- endif -%}{%- endfor -%}
+        {%- for link in ing_links -%}{%- assign ing_pos = forloop.index | prepend: '|' | append: '|' -%}{%- if ing_ok contains ing_pos -%}<a href="{{ link.url }}" class="shrink-0 inline-flex min-h-[44px] items-center px-4 py-2 rounded-full bg-brand-tint text-brand-deep text-sm font-semibold border border-primary/20 hover:bg-primary hover:text-white transition-colors no-underline whitespace-nowrap" tabindex="-1" aria-hidden="true">{{ link.title }}</a>{%- endif -%}{%- endfor -%}
       </div>
       {%- comment -%} Hàng 2: chạy phải (ngược chiều) {%- endcomment -%}
       <div class="flex gap-3 motion-safe:animate-marquee-reverse hover:[animation-play-state:paused] w-max" aria-hidden="true">
-        {%- for link in ing_links -%}<a href="{{ link.url }}" class="shrink-0 inline-flex min-h-[44px] items-center px-4 py-2 rounded-full bg-primary/10 text-brand-deep text-sm font-semibold border border-primary/15 hover:bg-primary hover:text-white transition-colors no-underline whitespace-nowrap" tabindex="-1">{{ link.title }}</a>{%- endfor -%}
-        {%- for link in ing_links -%}<a href="{{ link.url }}" class="shrink-0 inline-flex min-h-[44px] items-center px-4 py-2 rounded-full bg-primary/10 text-brand-deep text-sm font-semibold border border-primary/15 hover:bg-primary hover:text-white transition-colors no-underline whitespace-nowrap" tabindex="-1" aria-hidden="true">{{ link.title }}</a>{%- endfor -%}
+        {%- for link in ing_links -%}{%- assign ing_pos = forloop.index | prepend: '|' | append: '|' -%}{%- if ing_ok contains ing_pos -%}<a href="{{ link.url }}" class="shrink-0 inline-flex min-h-[44px] items-center px-4 py-2 rounded-full bg-primary/10 text-brand-deep text-sm font-semibold border border-primary/15 hover:bg-primary hover:text-white transition-colors no-underline whitespace-nowrap" tabindex="-1">{{ link.title }}</a>{%- endif -%}{%- endfor -%}
+        {%- for link in ing_links -%}{%- assign ing_pos = forloop.index | prepend: '|' | append: '|' -%}{%- if ing_ok contains ing_pos -%}<a href="{{ link.url }}" class="shrink-0 inline-flex min-h-[44px] items-center px-4 py-2 rounded-full bg-primary/10 text-brand-deep text-sm font-semibold border border-primary/15 hover:bg-primary hover:text-white transition-colors no-underline whitespace-nowrap" tabindex="-1" aria-hidden="true">{{ link.title }}</a>{%- endif -%}{%- endfor -%}
       </div>
     </div>
     {%- comment -%} Fallback tĩnh khi prefers-reduced-motion bật {%- endcomment -%}
     <div class="motion-reduce:flex motion-safe:hidden flex-wrap gap-3 mt-3">
-      {%- for link in ing_links -%}<a href="{{ link.url }}" class="px-4 py-2 rounded-full bg-brand-tint text-brand-deep text-sm font-semibold border border-primary/20 hover:bg-primary hover:text-white transition no-underline min-h-[44px] inline-flex items-center">{{ link.title }}</a>{%- endfor -%}
+      {%- for link in ing_links -%}{%- assign ing_pos = forloop.index | prepend: '|' | append: '|' -%}{%- if ing_ok contains ing_pos -%}<a href="{{ link.url }}" class="px-4 py-2 rounded-full bg-brand-tint text-brand-deep text-sm font-semibold border border-primary/20 hover:bg-primary hover:text-white transition no-underline min-h-[44px] inline-flex items-center">{{ link.title }}</a>{%- endif -%}{%- endfor -%}
     </div>
     {%- endif -%}
   </div>
@@ -572,8 +581,8 @@
           {{ settings.store_name | default: store.name }} — Dược mỹ phẩm chính hãng tại Hà Nội
         </h2>
         <p>
-          {{ settings.store_name | default: store.name }} là hệ thống phân phối dược mỹ phẩm chính hãng đặt tại
-          Quận Hoàng Mai, Hà Nội, chuyên các dòng sản phẩm đặc trị được chuyên gia da liễu lựa chọn theo từng
+          {{ settings.store_name | default: store.name }} là nền tảng bán lẻ dược mỹ phẩm chính hãng đặt tại
+          Quận Hoàng Mai, Hà Nội, tuyển chọn các dòng sản phẩm chuyên biệt theo từng
           tình trạng da: mụn viêm, nám &amp; sắc tố, lão hoá, khô thiếu ẩm và da nhạy cảm.
         </p>
         <p>
@@ -586,8 +595,8 @@
         <p>
           Bạn có thể bắt đầu bằng
           <a href="/kham-da-ai" class="underline">khám da cùng chuyên gia AI</a> để nhận gợi ý hoạt chất phù hợp, xem
-          <a href="/dieu-tri-chuyen-nghiep" class="underline">các liệu trình điều trị chuyên sâu</a>, hoặc
-          <a href="/dat-lich-tu-van" class="underline">đặt lịch tư vấn trực tiếp</a> với chuyên gia da liễu.
+          <a href="/dieu-tri-chuyen-nghiep" class="underline">các liệu trình chăm sóc da chuyên sâu</a>, hoặc
+          <a href="/dat-lich-tu-van" class="underline">đặt lịch tư vấn trực tiếp</a> với chuyên gia chăm sóc da.
         </p>
       </div>
 

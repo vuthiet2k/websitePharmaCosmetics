@@ -268,7 +268,7 @@
 
 						{%- if pc_rx_list != blank -%}
 						{%- assign pc_rx_items = pc_rx_list | split: '<li' -%}
-						<div class="pc-rx-facts" data-rx-facts role="group" aria-label="{{ settings.product_rx_facts_title | default: 'Thông tin nhanh' }}">
+						<div class="pc-rx-facts" data-rx-facts role="group" aria-label="{{ 'Thông tin nhanh' }}">
 							{%- assign pc_rx_n = 0 -%}
 							{%- for pc_rx_item in pc_rx_items offset: 1 -%}
 							{%- assign pc_rx_text = pc_rx_item | prepend: '<li' | strip_html | strip -%}
@@ -1141,25 +1141,22 @@
 	{% if settings.product_viewed_enable and pc_pdp_rx != true %}
 	$(document).ready(function ($){
 		var product = {{ product | json }};
-		var alias_pro = '{{ product.alias }}';
-		var array_list = [product];
-		var list_viewed_pro_old = localStorage.getItem('last_viewed_products');
-		var last_viewed_pro_new = "";
-		if(list_viewed_pro_old == null || list_viewed_pro_old == '')
-			last_viewed_pro_new = array_list;
-		else{
-			var list_viewed_pro_old = JSON.parse(localStorage.last_viewed_products);
-			list_viewed_pro_old.splice(5, 1);
-			for (i = 0; i < list_viewed_pro_old.length; i++) {
-				if ( list_viewed_pro_old[i].alias == alias_pro ) {
-					list_viewed_pro_old.splice(i,1);
-					break;
-				}
+		var alias_pro = '{{ product.alias | escape }}'.replace(/^\/+|\/+$/g, '');
+		if (!alias_pro || !product || typeof product !== 'object') return;
+		product.alias = alias_pro;
+		var list_viewed_pro_old = [];
+		try {
+			var raw = localStorage.getItem('last_viewed_products');
+			var parsed = raw ? JSON.parse(raw) : [];
+			if (Array.isArray(parsed)) {
+				list_viewed_pro_old = parsed.filter(function(it) {
+					return it && typeof it.alias === 'string' && it.alias.replace(/^\/+|\/+$/g, '') !== '' && it.alias !== alias_pro;
+				});
 			}
-			list_viewed_pro_old.unshift(array_list[0]);
-			last_viewed_pro_new = list_viewed_pro_old;
-		}
-		localStorage.setItem('last_viewed_products',JSON.stringify(last_viewed_pro_new));
+		} catch (e) { list_viewed_pro_old = []; }
+		list_viewed_pro_old.unshift(product);
+		if (list_viewed_pro_old.length > 12) list_viewed_pro_old = list_viewed_pro_old.slice(0, 12);
+		try { localStorage.setItem('last_viewed_products', JSON.stringify(list_viewed_pro_old)); } catch (e) {}
 	});
 	{% endif %}
 
@@ -1218,7 +1215,7 @@
 {%- if false and pc_pi_cards != blank -%}
 <section class="pc-pdp-ingredients-section">
   <div class="container">
-    <h2 class="pc-section-title pc-pdp-ingredients-title">Thành Phần Hoạt Chất &amp; Cơ Chế Tác Động Y Khoa</h2>
+    <h2 class="pc-section-title pc-pdp-ingredients-title">Thành Phần Hoạt Chất &amp; Cơ Chế Chăm Sóc Da</h2>
     <div class="pc-pdp-ingredients-grid">
       {{ pc_pi_cards }}
     </div>

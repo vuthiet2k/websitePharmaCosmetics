@@ -30,7 +30,7 @@
 									<span>Giỏ hàng của bạn</span>
 								</h1>
 								{%- comment -%} 2026-10-16 (thiết kế giỏ hàng): số sản phẩm dưới tiêu đề, thay dòng "Số sản phẩm" trong khung đơn hàng; JS cập nhật theo 'ajaxCart'. {%- endcomment -%}
-								{%- assign _cart_count_text = settings.cart_count_text | default: '{so} sản phẩm' -%}
+								{%- assign _cart_count_text = '{so} sản phẩm' -%}
 								<p class="cart-head-count" data-cart-count data-template="{{ _cart_count_text | escape }}">{{ _cart_count_text | replace: '{so}', cart.item_count }}</p>
 							</div>
 						</div>
@@ -68,7 +68,7 @@
 						<div class="bg-shadow margin-bottom-20">
 							<div class="ajaxcart__footer">
 								{%- comment -%} 2026-10-16: khung đơn hàng dựng lại theo thiết kế giỏ hàng — Tạm tính · Phí vận chuyển · Mã giảm giá · Tổng thanh toán · Đặt hàng ngay · 4 ô cam kết. {%- endcomment -%}
-								<h2 class="checkout-header"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'clipboard-list', size: 'em' %}</i> {{ settings.cart_summary_title | default: 'Thông tin đơn hàng' | escape }}</h2>
+								<h2 class="checkout-header"><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'clipboard-list', size: 'em' %}</i> {{ 'Thông tin đơn hàng' | escape }}</h2>
 								<div class="checkout-body">
 									<div class="summary-total">
 										{%- include 'cart_initial_ssr', target: 'footer' -%}
@@ -76,15 +76,15 @@
 									{%- comment -%} Phí vận chuyển: phí thật do checkout Sapo tính; ở giỏ chỉ báo "Miễn phí" khi đạt mức settings.cart_freeship_threshold
 									(thay thanh tiến độ freeship cũ), chưa đạt thì báo số tiền còn thiếu; tắt freeship ⇒ "tính ở bước thanh toán". {%- endcomment -%}
 									{%- assign _ship_min = settings.cart_freeship_threshold | default: 0 | plus: 0 -%}
-									<div class="cart-shipping-row" data-cart-shipping data-enabled="{% if settings.cart_freeship_enable and _ship_min > 0 %}1{% else %}0{% endif %}" data-min="{{ _ship_min }}" data-free="{{ settings.cart_shipping_free | default: 'Miễn phí' | escape }}" data-more="{{ settings.cart_shipping_more | default: 'Mua thêm {so_tien} để được miễn phí' | escape }}" data-pending="{{ settings.cart_shipping_pending | default: 'Tính ở bước thanh toán' | escape }}">
+									<div class="cart-shipping-row" data-cart-shipping data-enabled="{% if settings.cart_freeship_enable and _ship_min > 0 %}1{% else %}0{% endif %}" data-min="{{ _ship_min }}" data-free="{{ 'Miễn phí' | escape }}" data-more="{{ 'Mua thêm {so_tien} để được miễn phí' | escape }}" data-pending="{{ 'Tính ở bước thanh toán' | escape }}">
 										<span class="cart-shipping-row__label">{{ 'Phí vận chuyển' | escape }}</span>
 										{%- comment -%} L03b5 (31/10/2026): icon xe cho nhánh «Miễn phí» dựng bằng JS (sự kiện ajaxCart) lấy SVG ui_icon từ template này — không dùng Font Awesome. {%- endcomment -%}
 										<template data-cart-ship-icon><i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'truck', size: 'em' %}</i></template>
 										<span class="cart-shipping-row__value" data-cart-shipping-value>
 											{%- if settings.cart_freeship_enable and _ship_min > 0 -%}
-												{%- if cart.total_price >= _ship_min -%}<i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'truck', size: 'em' %}</i> {{ settings.cart_shipping_free | default: 'Miễn phí' }}
-												{%- else -%}{%- assign _ship_left = _ship_min | minus: cart.total_price | money -%}{{ settings.cart_shipping_more | default: 'Mua thêm {so_tien} để được miễn phí' | replace: '{so_tien}', _ship_left }}{%- endif -%}
-											{%- else -%}{{ settings.cart_shipping_pending | default: 'Tính ở bước thanh toán' }}{%- endif -%}
+												{%- if cart.total_price >= _ship_min -%}<i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'truck', size: 'em' %}</i> {{ 'Miễn phí' }}
+												{%- else -%}{%- assign _ship_left = _ship_min | minus: cart.total_price | money -%}{{ 'Mua thêm {so_tien} để được miễn phí' | replace: '{so_tien}', _ship_left }}{%- endif -%}
+											{%- else -%}{{ 'Tính ở bước thanh toán' }}{%- endif -%}
 										</span>
 									</div>
 									{%if settings.cart_delivery_enable or settings.cart_vat_enable%}
@@ -174,7 +174,7 @@
 										{%- endcapture -%}
 										{%- if _cp_chips != blank -%}
 										<div class="coupon-chips">
-											<span class="coupon-chips__label">{{ settings.cart_coupon_list_label | default: 'Mã đang có' | escape }}:</span>
+											<span class="coupon-chips__label">{{ 'Mã đang có' | escape }}:</span>
 											{{ _cp_chips }}
 										</div>
 										{%- endif -%}
