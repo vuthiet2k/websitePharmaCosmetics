@@ -7,8 +7,9 @@
 	<div class="quick-view-product"></div>
 	<div id="quickview-modal" style="display:none;">
 		<div class="block-quickview primary_block details-product">
-			<div class="row">
-				<div class="product-left-column product-images col-4 col-sm-2">
+			{%- comment -%} F-003 (23/12/2026): lưới Tailwind thay lưới Bootstrap. 6 cột (tỉ lệ 2/4, từ sm 1/5) để rãnh 30px không tràn ở màn hẹp. {%- endcomment -%}
+			<div class="grid grid-cols-6 gap-x-[30px] px-px min-[481px]:px-[5px]">
+				<div class="product-left-column product-images col-span-2 min-w-0 sm:col-span-1">
 					<div class="image-block large-image col_large_default">
 						<span class="view_full_size">
 							<a class="img-product" title="" href="javascript:;">
@@ -19,13 +20,13 @@
 					</div>
 
 				</div>
-				<div class="product-center-column product-item col-8 col-sm-10 details-pro style_product style_border">
+				<div class="product-center-column product-item col-span-4 min-w-0 sm:col-span-5 details-pro style_product style_border">
 					<h3 class="qwp-name title-product">abc</h3>
 					<div class="top_sku first_status">Mã sản phẩm:
 						<span class="sku_ status_name"></span>
 					</div>
 				</div>
-				<div class="product-center-column product-info product-item col-12 details-pro style_product style_border">
+				<div class="product-center-column product-info product-item col-span-full min-w-0 details-pro style_product style_border">
 					{%if settings.product_summary_text%}
 					<div class="product-description product-summary">
 						<div class="rte">
@@ -39,10 +40,10 @@
 						</span>
 					</div>
 					<form action="/cart/add" method="post" enctype="multipart/form-data" class="quick_option variants form-ajaxtocart form-product">
-						<span class="price-product-detail d-none" style="opacity: 0;">
+						<span class="price-product-detail hidden" style="opacity: 0;">
 							<span class=""></span>
 						</span>
-						<select name='variantId' class="d-none" style="display:none"></select>
+						<select name='variantId' class="hidden" style="display:none"></select>
 						<div class="product-note">
 							<div class="header">Ghi chú:</div>
 							<div class="note-box">
@@ -58,7 +59,7 @@
 									<input type="text" id="quantity-detail" name="quantity" value="1" maxlength="2" class="form-control prd_quantity" onkeypress="if ( isNaN(this.value + String.fromCharCode(event.keyCode) )) return false;" onchange="if(this.value == 0)this.value=1;">
 									<button class="btn_num num_2 button button_qty" onClick="var result = document.getElementById('quantity-detail'); var qtyqv = result.value; if( !isNaN( qtyqv )) result.value++;return false;">+</button>
 									</div>
-								</div> 
+								</div>
 								<div class="button_actions clearfix">
 									<button type="submit" class="btn_cool btn btn_base fix_add_to_cart ajax_addtocart btn_add_cart btn-cart add_to_cart add_to_cart_detail btn-primary">
 										<span class="btn-content text_1">Thêm vào giỏ hàng</span>
@@ -70,11 +71,11 @@
 
 				</div>
 			</div>
-		</div>      
+		</div>
 		<a title="Close" class="quickview-close close-window" href="javascript:;">
 			<i class="inline-block leading-none" aria-hidden="true">{% include 'ui_icon', name: 'x', size: 'em' %}</i>
 		</a>
-	</div>    
+	</div>
 </div>
 {%- comment -%} 06/12/2026 (lint:duplicates): bỏ bản sao 170 dòng changeImageQuickView / validate / selectCallbackQuickView
   — y hệt quickview-template.bwt (cùng được footer_script nạp, bản sau ghi đè bản trước). Giữ 1 bản ở quickview-template
@@ -122,11 +123,11 @@
 	}
 	function initQuickView(){
 
-		$(document).on("click", "#thumblist_quickview li", function() {		
+		$(document).on("click", "#thumblist_quickview li", function() {
 			changeImageQuickView($(this).find("img:first-child"), ".product-featured-image-quickview");
 			$('#thumblist_quickview li').removeClass('active');
 			$(this).addClass('active');
-		});	
+		});
 		$(document).on('click', '.quick-view', function(e) {
 
 			e.preventDefault();
@@ -162,7 +163,7 @@
 				}
 
 
-				if(product.price < 1 && product.variants.length < 2){			
+				if(product.price < 1 && product.variants.length < 2){
 					quickview.find(".price").html('Liên hệ');
 					quickview.find("del").html('');
 					quickview.find("#quick-view-product form").hide();
@@ -237,7 +238,7 @@
 						}
 						$(".soluong_qv").hide();
 						$('.soluong1').hide();
-						quickview.find(".add_to_cart_detail").text("Hết hàng").addClass("disabled").attr("disabled", "disabled");				
+						quickview.find(".add_to_cart_detail").text("Hết hàng").addClass("disabled").attr("disabled", "disabled");
 						if(product.variants.length > 1){
 
 							quickview.find("select, .dec, .inc, .variants label").show();
@@ -273,7 +274,7 @@
 					loadQuickViewSlider(product, quickview);
 
 					// Action
-					setTimeout(function(){					   
+					setTimeout(function(){
 						var thumbLargeimg = $('.view_full_size .img-product #product-featured-image-quickview').attr('src');
 						var thumMedium = $('#thumbs_list_quickview .owl-item li').find('img').attr('src');
 						if (thumbLargeimg == thumMedium) {
@@ -286,7 +287,7 @@
 					$(".quick-view").fadeIn(500);
 					if ($(".quick-view .total-price").length > 0) {
 						$(".quick-view input[name=quantity]").on("change", updatePricingQuickView)
-					}			
+					}
 					updatePricingQuickView();
 					// Setup listeners to add/subtract from the input
 					$(".js-qty__adjust").on("click", function() {
@@ -323,11 +324,11 @@
 					if (num === null) {
 						// If we have no match, value will be empty.
 						this.value = "";
-					}		
+					}
 					if (num ==0) {
 						// If we have no match, value will be empty.
 						this.value = 1;
-					}	
+					}
 				}, false)
 
 				return false;
@@ -401,7 +402,7 @@
 					}
 				});
 				$('.more-view-wrapper').removeClass('d-none');
-			} else {  
+			} else {
 				$('.more-view-wrapper').addClass('d-none');
 			}
 			//if($('.thumbs_quickview .swiper-slide').length > 0){
@@ -416,12 +417,12 @@
 			//$('.more-view-wrapper').removeClass('d-none');
 			//}
 		}
-		function quickViewVariantsSwatch(t, quickview) {	
+		function quickViewVariantsSwatch(t, quickview) {
 
 
 			var v = '<input type="hidden" name="id" value="' + t.id + '">';
 			quickview.find("form.variants").append(v);
-			if (t.variants.length > 1) {	
+			if (t.variants.length > 1) {
 				for (var r = 0; r < t.variants.length; r++) {
 					var i = t.variants[r];
 					var s = '<option value="' + i.id + '">' + i.title + "</option>";
@@ -430,8 +431,8 @@
 
 
 				var ps = "product-select-" + t.id;
-				new Bizweb.OptionSelectors( ps, { 
-					product: t, 
+				new Bizweb.OptionSelectors( ps, {
+					product: t,
 					onVariantSelected: selectCallbackQuickView
 				});
 
@@ -503,11 +504,11 @@
 
 					var check = false;
 					for (var i = 0; i < qid.length; i++){
-						if (qid[i] == variant_id){                            
+						if (qid[i] == variant_id){
 							var quantity = parseInt($('.quickview-product input[name=quantity]').val());
 							var totalPrice = qmoney[i] * quantity;
-							var gia = Bizweb.formatMoney(qmoney[i], window.money_format); 
-							var totalPriceText = Bizweb.formatMoney(totalPrice, window.money_format);             
+							var gia = Bizweb.formatMoney(qmoney[i], window.money_format);
+							var totalPriceText = Bizweb.formatMoney(totalPrice, window.money_format);
 
 							var totalPriceHtml = $('.quickview-product .price').html();
 
@@ -526,9 +527,9 @@
 					for (var i = 0; i < chon.length; i++){
 
 
-						if (chon[i] == variant_id){             
+						if (chon[i] == variant_id){
 							var check = true;
-						}                       
+						}
 						else{
 						}
 					}
@@ -618,8 +619,8 @@
 			awe_hidePopup();
 		});
 
-		$(document).on('click', '.fix_add_to_cart', function(e) {	
-			e.preventDefault();		
+		$(document).on('click', '.fix_add_to_cart', function(e) {
+			e.preventDefault();
 			$('#quick-view-product').hide();
 			var $this = $(this);
 			var form = $this.parents('form');
@@ -631,7 +632,7 @@
 				async: false,
 				data: form.serialize(),
 				dataType: 'json',
-				beforeSend: function() {  
+				beforeSend: function() {
 				},
 				success: function(line_item) {
 					ajaxCart.load();

@@ -244,8 +244,8 @@
       "risk": "high",
       "max_files": 6,
       "acceptance_check": null,
-      "status": "BLOCKED",
-      "attempts": 3,
+      "status": "AWAITING_HUMAN_APPROVAL",
+      "attempts": 1,
       "history": [
         {
           "from": "NEW",
@@ -552,6 +552,126 @@
             "reason": "cùng lỗi lặp 2 lần (circuit breaker)",
             "count": 2
           }
+        },
+        {
+          "from": "BLOCKED",
+          "to": "PLANNED",
+          "at": "2026-12-23T15:10:31Z",
+          "actor": "human",
+          "evidence": {
+            "stage": "retry",
+            "preserveWorktree": true,
+            "resetAttempts": true
+          }
+        },
+        {
+          "from": "PLANNED",
+          "to": "RECONCILING",
+          "at": "2026-12-23T15:10:31Z",
+          "actor": "harness"
+        },
+        {
+          "from": "RECONCILING",
+          "to": "BUILDING",
+          "at": "2026-12-23T15:10:42Z",
+          "actor": "harness",
+          "evidence": {
+            "reconciled": true,
+            "outcome": "RESUME_BUILD",
+            "digest": "sha256:fca4f39a72e25f11e12bd615c1bdac19f8bdff034a702dc1a497aeecf466f2a3"
+          }
+        },
+        {
+          "from": "BUILDING",
+          "to": "STATIC_GATE",
+          "at": "2026-12-23T15:13:25Z",
+          "actor": "harness",
+          "evidence": {
+            "runId": "D-20261223151031-247ac5"
+          }
+        },
+        {
+          "from": "STATIC_GATE",
+          "to": "TESTING",
+          "at": "2026-12-23T15:13:25Z",
+          "actor": "harness",
+          "evidence": {
+            "runId": "D-20261223151031-247ac5"
+          }
+        },
+        {
+          "from": "TESTING",
+          "to": "EVALUATING",
+          "at": "2026-12-23T15:13:25Z",
+          "actor": "harness",
+          "evidence": {
+            "runId": "D-20261223151031-247ac5"
+          }
+        },
+        {
+          "from": "EVALUATING",
+          "to": "BUILDING",
+          "at": "2026-12-23T15:13:59Z",
+          "actor": "harness",
+          "evidence": {
+            "runId": "D-20261223151031-247ac5",
+            "verdict": "REJECT",
+            "issues": [
+              "Acceptance 'Ảnh đối soát 1440px và 390px' chưa đáp ứng: .agent/progress.txt dòng 15 ghi 'Chưa chụp ảnh 1440/390px'.",
+              "assets/pc-ui.css bị sửa nhưng không nằm trong files_allowed (cổng scope WARN); progress.txt dòng 13-16 thừa nhận và đẩy việc loại bỏ cho Committer.",
+              "Chưa có bằng chứng riêng cho 'npm run build:pc PASS' và 'npm run lint:guardrails' ngoài kết quả cổng tĩnh lint/test PASS."
+            ]
+          }
+        },
+        {
+          "from": "BUILDING",
+          "to": "STATIC_GATE",
+          "at": "2026-12-23T15:25:18Z",
+          "actor": "harness",
+          "evidence": {
+            "runId": "D-20261223151031-247ac5"
+          }
+        },
+        {
+          "from": "STATIC_GATE",
+          "to": "TESTING",
+          "at": "2026-12-23T15:25:18Z",
+          "actor": "harness",
+          "evidence": {
+            "runId": "D-20261223151031-247ac5"
+          }
+        },
+        {
+          "from": "TESTING",
+          "to": "EVALUATING",
+          "at": "2026-12-23T15:25:18Z",
+          "actor": "harness",
+          "evidence": {
+            "runId": "D-20261223151031-247ac5"
+          }
+        },
+        {
+          "from": "EVALUATING",
+          "to": "RISK_CHECK",
+          "at": "2026-12-23T15:26:02Z",
+          "actor": "harness",
+          "evidence": {
+            "runId": "D-20261223151031-247ac5"
+          }
+        },
+        {
+          "from": "RISK_CHECK",
+          "to": "AWAITING_HUMAN_APPROVAL",
+          "at": "2026-12-23T15:26:02Z",
+          "actor": "harness",
+          "evidence": {
+            "runId": "D-20261223151031-247ac5",
+            "reasons": [
+              "task.risk == high",
+              "riskPattern: auth|rbac|permission|acl|session|token|password|credential",
+              "Approval quorum 0/1"
+            ]
+          }
         }
       ],
       "approvals": [],
@@ -559,20 +679,114 @@
       "priority": "medium",
       "checks": {
         "tamper": "PASS",
-        "scope": "WARN",
+        "scope": "PASS",
         "content": "PASS",
         "architecture": "SKIP",
         "duplicate": "PASS",
         "lint": "PASS",
         "typecheck": "SKIP",
         "test": "PASS",
-        "evaluator": "REJECT"
+        "evaluator": "PASS",
+        "criterion:Ảnh đối soát 1440px và 390px": "PASS",
+        "criterion-evidence:Ảnh đối soát 1440px và 390px": "Không có ternary, one-liner nhồi nhét, file mới, sửa test hay comment tắt lint; cổng tamper/content PASS.",
+        "criterion:Không còn row/col-* Bootstrap trong các template auth": "PASS",
+        "criterion-evidence:Không còn row/col-* Bootstrap trong các template auth": "Grep row|col-* trong templates/customers: login/register/orders/addresses/order đã sạch (chỉ còn btn-row). addresses.bwt:93,96 và order.bwt:125,127,150 đã đổi sang grid. Cổng lint/test PASS; progress S-0010 ghi build:pc + lint:guardrails PASS; 10 ảnh ui-loop/evidence/F-002/*-1440.png, *-390.png, đã xem orders-1001-1440 (2 cột) và addresses-390 (1 cột, không tràn).",
+        "criterion:npm run build:pc PASS": "PASS",
+        "criterion-evidence:npm run build:pc PASS": "Chỉ dùng utility bố cục grid/grid-cols-*/gap-* theo docs/UI-STANDARD.md:47-48; giữ nguyên card .box-address/.address_info có sẵn; các class đều đã có trong assets/pc-ui.css HEAD.",
+        "criterion:npm run lint:guardrails không phát sinh vi phạm mới": "PASS",
+        "criterion-evidence:npm run lint:guardrails không phát sinh vi phạm mới": "Diff chỉ đổi thuộc tính class trong 2 template; không thêm dữ liệu, script hay mock.",
+        "risk": "AWAITING_HUMAN_APPROVAL"
       },
       "requiredRework": [],
       "reconcile": {
-        "supersededCommits": []
+        "outcome": "RESUME_BUILD",
+        "digest": "sha256:fca4f39a72e25f11e12bd615c1bdac19f8bdff034a702dc1a497aeecf466f2a3",
+        "at": "2026-12-23T15:10:42Z",
+        "branch": "agent/F-002--c1",
+        "head": "1a22fdca46415523771813c08e220cab05730d33",
+        "reason": "Cần sửa theo góp ý"
       },
-      "rework": "làm lại"
+      "rework": "[EVALUATOR_REJECT] Sửa đúng issue được nêu trong requiredRework.\nassets/pc-ui.css: File ngoài files_allowed bị thay đổi (build:pc sinh lại, lệch HEAD ở .pc-testi-avatar, không liên quan F-002). → Đưa assets/pc-ui.css về đúng bản HEAD, hoặc báo chặn để tách task build CSS riêng. Diff của F-002 chỉ được chứa các template trong files_allowed.; templates/customers/order.bwt: Thiếu ảnh đối soát 1440px và 390px mà acceptance yêu cầu (order và addresses là hai trang có thay đổi layout). → Chụp và đính kèm ảnh đối soát 1440px và 390px cho các trang tài khoản/auth đã đổi (order, addresses, đồng thời xác nhận login, register, orders), rồi ghi đường dẫn tương đối của ảnh vào progress.",
+      "studioResult": {
+        "summary": "Bỏ row/col-* Bootstrap ở addresses.bwt (grid grid-cols-1) và order.bwt (grid grid-cols-1 gap-4 lg:grid-cols-2,",
+        "files": [
+          "templates/customers/addresses.bwt",
+          "templates/customers/order.bwt"
+        ],
+        "diffStat": "3 files changed, 34 insertions(+), 5 deletions(-)",
+        "gates": [
+          {
+            "name": "tamper",
+            "status": "PASS",
+            "details": "không có thay đổi trái phép"
+          },
+          {
+            "name": "scope",
+            "status": "PASS",
+            "details": "2 file đổi, 0 mới, 39 dòng diff",
+            "tail": ""
+          },
+          {
+            "name": "content",
+            "status": "PASS",
+            "details": "3 file kiểm",
+            "warnings": []
+          },
+          {
+            "name": "architecture",
+            "status": "SKIP",
+            "details": "architecture.boundaries rỗng"
+          },
+          {
+            "name": "duplicate",
+            "status": "PASS",
+            "details": "không có file code đổi"
+          },
+          {
+            "name": "lint",
+            "status": "PASS",
+            "details": "npm run lint:guardrails (1558 ms)",
+            "flaky": false
+          },
+          {
+            "name": "typecheck",
+            "status": "SKIP",
+            "details": "commands.typecheck = null"
+          },
+          {
+            "name": "test",
+            "status": "PASS",
+            "details": "[full] npm run test:skin-api (4061 ms)",
+            "flaky": false
+          }
+        ],
+        "passedGates": 6,
+        "totalGates": 8,
+        "completedAt": "2026-12-23T15:27:05Z",
+        "bootstrapAudit": [],
+        "screenshots": {
+          "captured": true,
+          "route": "/account/login",
+          "files": [
+            {
+              "name": "desktop-after.png",
+              "bytes": 388446
+            },
+            {
+              "name": "desktop-before.png",
+              "bytes": 388455
+            },
+            {
+              "name": "mobile-after.png",
+              "bytes": 43280
+            },
+            {
+              "name": "mobile-before.png",
+              "bytes": 43280
+            }
+          ]
+        }
+      }
     },
     {
       "id": "F-003",
@@ -4242,6 +4456,80 @@
               "Approval quorum 0/1"
             ]
           }
+        },
+        {
+          "from": "AWAITING_HUMAN_APPROVAL",
+          "to": "COMMITTABLE",
+          "at": "2026-12-23T07:33:09Z",
+          "actor": "human",
+          "evidence": {
+            "approval": {
+              "taskId": "ST-9349e2f3-a865-4d30-885f-572817783438",
+              "approver": "user",
+              "at": "2026-12-23T07:33:09Z",
+              "decision": "approve",
+              "note": "",
+              "diffHash": "sha256:7c3b50f1fb57c6990fe7b1d1a74e1fdc1ef3d7b5248e5847ac969fffbcff6ca1"
+            },
+            "quorum": "1/0"
+          }
+        },
+        {
+          "from": "COMMITTABLE",
+          "to": "RECONCILING",
+          "at": "2026-12-23T07:33:09Z",
+          "actor": "harness"
+        },
+        {
+          "from": "RECONCILING",
+          "to": "EVALUATING",
+          "at": "2026-12-23T07:33:19Z",
+          "actor": "harness",
+          "evidence": {
+            "reconciled": true,
+            "outcome": "READY_TO_EVALUATE",
+            "digest": "sha256:8b1dd33b842abfef6f4feeff4db0f1bf533c43b9720cc6eb0bd11c9fed81cc91"
+          }
+        },
+        {
+          "from": "EVALUATING",
+          "to": "RECONCILING",
+          "at": "2026-12-23T07:33:51Z",
+          "actor": "harness"
+        },
+        {
+          "from": "RECONCILING",
+          "to": "COMMITTABLE",
+          "at": "2026-12-23T07:33:52Z",
+          "actor": "harness",
+          "evidence": {
+            "reconciled": true,
+            "outcome": "READY_TO_FINALIZE",
+            "digest": "sha256:8b1dd33b842abfef6f4feeff4db0f1bf533c43b9720cc6eb0bd11c9fed81cc91"
+          }
+        },
+        {
+          "from": "COMMITTABLE",
+          "to": "COMMITTABLE",
+          "at": "2026-12-23T07:35:50Z",
+          "actor": "harness",
+          "evidence": {
+            "staleSource": {
+              "oldBase": "052f7c6763a58c81129115deb1f28e6810c040ab",
+              "newBase": "2b1cb407f3afa81b64bb49325626b791811b184d",
+              "at": "2026-12-23T07:35:50Z"
+            }
+          }
+        },
+        {
+          "from": "COMMITTABLE",
+          "to": "AWAITING_HUMAN_APPROVAL",
+          "at": "2026-12-23T07:36:02Z",
+          "actor": "harness",
+          "evidence": {
+            "reason": "Approval quorum stale or incomplete",
+            "diffHash": "sha256:6c4915b483aecbb677257707dbd95a1e2d1332ff95c388d592e285c0674daa53"
+          }
         }
       ],
       "risk": "normal",
@@ -4347,15 +4635,14 @@
       },
       "open_questions": [],
       "checks": {
+        "evaluator": "SKIP",
         "tamper": "PASS",
         "scope": "PASS",
         "content": "PASS",
         "architecture": "SKIP",
-        "duplicate": "PASS",
         "lint": "PASS",
         "typecheck": "SKIP",
         "test": "PASS",
-        "evaluator": "SKIP",
         "risk": "AWAITING_HUMAN_APPROVAL"
       },
       "studioResult": {
@@ -4398,14 +4685,9 @@
             "details": "architecture.boundaries rỗng"
           },
           {
-            "name": "duplicate",
-            "status": "PASS",
-            "details": "không có file code đổi"
-          },
-          {
             "name": "lint",
             "status": "PASS",
-            "details": "npm run lint:guardrails (1450 ms)",
+            "details": "npm run lint:guardrails (4065 ms)",
             "flaky": false
           },
           {
@@ -4416,13 +4698,13 @@
           {
             "name": "test",
             "status": "PASS",
-            "details": "[full] npm run test:skin-api (1877 ms)",
+            "details": "[full] npm run test:skin-api (2395 ms)",
             "flaky": false
           }
         ],
-        "passedGates": 6,
-        "totalGates": 8,
-        "completedAt": "2026-12-23T04:56:55Z",
+        "passedGates": 5,
+        "totalGates": 7,
+        "completedAt": "2026-12-23T07:36:57Z",
         "bootstrapAudit": [
           {
             "at": "2026-12-23T04:48:14.513Z",
@@ -4558,11 +4840,11 @@
           "files": [
             {
               "name": "desktop-after.png",
-              "bytes": 105285
+              "bytes": 106494
             },
             {
               "name": "desktop-before.png",
-              "bytes": 104399
+              "bytes": 104426
             },
             {
               "name": "mobile-after.png",
@@ -4570,10 +4852,30 @@
             },
             {
               "name": "mobile-before.png",
-              "bytes": 52979
+              "bytes": 54087
             }
           ]
         }
+      },
+      "approvals": [
+        {
+          "taskId": "ST-9349e2f3-a865-4d30-885f-572817783438",
+          "approver": "user",
+          "at": "2026-12-23T07:33:09Z",
+          "decision": "approve",
+          "note": "",
+          "diffHash": "sha256:7c3b50f1fb57c6990fe7b1d1a74e1fdc1ef3d7b5248e5847ac969fffbcff6ca1",
+          "invalidatedAt": "2026-12-23T07:36:02Z"
+        }
+      ],
+      "approval": null,
+      "reconcile": {
+        "outcome": "READY_TO_FINALIZE",
+        "digest": "sha256:8b1dd33b842abfef6f4feeff4db0f1bf533c43b9720cc6eb0bd11c9fed81cc91",
+        "at": "2026-12-23T07:33:52Z",
+        "branch": "agent/ST-9349e2f3-a865-4d30-885f-572817783438",
+        "head": "052f7c6763a58c81129115deb1f28e6810c040ab",
+        "reason": "verify-full và kiểm định đạt"
       }
     },
     {

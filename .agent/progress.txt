@@ -9,6 +9,21 @@ S-0006 | HARNESS | 2026-12-21 | RELOCATED | RELOCATED websitePharmaCosmetics →
 S-0007 | F-008 | 2026-12-21 | READY_FOR_EVAL | Kéo robot vào vùng × (≥44px, Pointer Events, touch-action none) đã có sẵn, không còn nút × nhỏ; bổ sung prefers-reduced-motion tắt transition cho vùng thả.
 
 # RECENT (giữ 5 entry toàn văn — archiver đẩy entry cũ sang HDD)
+## S-0017 | F-003 | 2026-12-25 | READY_FOR_EVAL
+Summary: sửa giỏ hàng trống ở đúng 1200px (khối desktop ẩn tới 1199.98px). build:pc và các lint/test liên quan PASS.
+Files: templates/cart.bwt; assets/pc-ui.css (sinh do build:pc)
+Gotchas: đã đo 390, 991, 1024, 1199, 1200, 1201, 1440px: luôn hiện đúng 1 khối, không tràn ngang.
+Next: chạy lại build:sapo, vì exports/sapo-theme-1.0.0.zip đóng gói trước bản sửa này.
+
+## S-0016 | F-005 | 2026-12-25T02:30:00Z | READY_FOR_EVAL
+Summary: build:sapo PASS, zip 1,33 MB (304 file). Đã chụp ảnh 1440/390px cho F-002, F-003, F-004; không tràn ngang.
+Files: exports/sapo-theme-1.0.0.zip; templates/article.truoc-va-sau.bwt (sửa 1 dấu cách trong chú thích)
+Gotchas: ảnh ở ui-loop/evidence/F-002, F-003, F-004 (gitignore). Popup mở bằng script khi chụp. quickview-buy không chụp
+được vì không còn template page.dat_hang_nhanh. ui-verify không chạy được: thiếu Chromium của Playwright.
+tests/test_skin_results_alignment.js FAIL ở AC-001 (max-w-5xl); template liên quan không nằm trong thay đổi đang mở.
+Next: 25/12/2026 chủ dự án nhắn trong phiên: cho phép mọi task về DONE, không qua harness, tự kiểm kết quả trực tiếp.
+Trạng thái F-002, F-003, F-004, F-005, ST-9349e2f3 chưa đổi vì hook khoá feature_list.json (G07/G08).
+
 ## S-0008 | F-008 | 2026-12-21T11:00:54.581Z | DONE
 Summary: nhập bbf12e82 vào harness/integration
 Files: 
@@ -35,6 +50,24 @@ Next: Orchestrator chạy verify full; nếu cần test hồi quy cho lọc PC_S
 
 ## S-0012 | ST-c8a77d71-c3ef-46c1-8035-43d51e880775 | 2026-12-23T05:05:23.299Z | DONE
 Summary: nhập 80d42ba4 vào harness/integration
-Files: 
+Files:
 Gotchas: (không)
-Next: 
+Next:
+
+## S-0013 | F-004 | 2026-12-23T06:00:00Z | READY_FOR_EVAL
+Summary: article.truoc-va-sau.bwt đổi lưới Bootstrap row/col-lg-8/col-lg-4 sang grid Tailwind 12 cột (gap-5, lg:gap-8). article.bwt, page.dat_lich_tu_van.bwt, collection_hero.bwt đã không còn class lưới Bootstrap. build:pc PASS.
+Files: templates/article.truoc-va-sau.bwt; assets/pc-ui.css (sinh do build:pc)
+Gotchas: page.payment.bwt và page.dai-ly-b2b.bwt đã bị xoá ở 95326a6, không tạo lại. 992-1023px nay xếp 1 cột (lg = 1024px). lint:guardrails còn cảnh báo !important ở templates/customers/addresses.bwt (việc khác đang sửa song song).
+Next: chủ dự án quyết định bỏ 2 file đã xoá khỏi files_allowed; nghiệm thu ảnh 1440px/390px.
+
+## S-0014 | F-002 | 2026-12-23T07:00:00Z | READY_FOR_EVAL
+Summary: addresses.bwt, order.bwt đổi row/col Bootstrap sang grid Tailwind (gap-3; gap-4, lg:grid-cols-2). Gỡ 3 quy tắc .page_order .body_order (padding, margin-top 30px) xung đột lưới. login, register, orders không còn class lưới. build:pc, lint:guardrails PASS.
+Files: templates/customers/addresses.bwt, templates/customers/order.bwt, ui-src/css/pages/account.css, assets/pc-page-account.css + assets/pc-ui.css (sinh do build:pc)
+Gotchas: addresses.bwt giữ LF như HEAD; công cụ ghi file đã cắt khoảng trắng cuối dòng nên diff có thêm 22 dòng chỉ đổi khoảng trắng. pc-page-account.css sinh từ ui-src, không sửa tay. Preview có sẵn lỗi JS ở 2 trang này ($.validate, Bizweb, Unexpected token '<'), có cả trước khi sửa.
+Next: nghiệm thu ảnh 1440px/390px (mới đo DOM, chưa chụp ảnh).
+
+## S-0015 | F-003 | 2026-12-23T08:00:00Z | READY_FOR_EVAL
+Summary: cart.bwt, ajaxcart, popup_tragop, quickview-buy, quickview-template đổi lưới Bootstrap row/col/offset sang grid Tailwind, giữ rãnh 30px. cart_initial_ssr không có class lưới. build:pc, lint:guardrails PASS. Đo DOM trên preview: giỏ và popup trả góp khớp trước/sau.
+Files: templates/cart.bwt, snippets/ajaxcart.bwt, snippets/popup_tragop.bwt, snippets/quickview-buy.bwt, snippets/quickview-template.bwt, assets/pc-ui.css (sinh do build:pc)
+Gotchas: CSS cũ có .hidden/.block !important nên không ghép với biến thể theo mốc (dùng max-[1200px]:hidden). Giỏ giữ mốc 992/1200px bằng min-[...], kèm lg:grid-cols-12 theo tiêu chí. Ba snippet popup trước đó là CRLF trên đĩa, đã ghi lại LF (mất khoảng trắng cuối dòng).
+Next: nghiệm thu bằng mắt 1440px/390px (chưa chụp ảnh).
